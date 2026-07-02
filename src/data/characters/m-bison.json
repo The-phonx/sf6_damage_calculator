@@ -1,0 +1,236 @@
+{
+  "id": "m-bison",
+  "name": "M. Bison",
+  "game": "Street Fighter 6",
+  "health": 10000,
+  "sources": [
+    "https://ultimateframedata.com/sf6/mbison",
+    "https://www.streetfighter.com/6/en-us/character/vega_mbison/movelist"
+  ],
+  "moves": [
+    {
+      "id": "5lp",
+      "name": "Standing Light Punch",
+      "input": "LP",
+      "notation": "5LP",
+      "category": "normal",
+      "damage": 300,
+      "startup": 5,
+      "cancel": ["chain", "special", "super"]
+    },
+    {
+      "id": "5mp",
+      "name": "Standing Medium Punch",
+      "input": "MP",
+      "notation": "5MP",
+      "category": "normal",
+      "damage": 600,
+      "startup": 8,
+      "cancel": ["special", "super", "targetCombo"]
+    },
+    {
+      "id": "5hp",
+      "name": "Standing Heavy Punch",
+      "input": "HP",
+      "notation": "5HP",
+      "category": "normal",
+      "damage": 1000,
+      "startup": 19
+    },
+    {
+      "id": "2lp",
+      "name": "Crouching Light Punch",
+      "input": "Down + LP",
+      "notation": "2LP",
+      "category": "normal",
+      "damage": 300,
+      "startup": 4,
+      "cancel": ["chain", "special", "super"]
+    },
+    {
+      "id": "2mp",
+      "name": "Crouching Medium Punch",
+      "input": "Down + MP",
+      "notation": "2MP",
+      "category": "normal",
+      "damage": 600,
+      "startup": 6,
+      "cancel": ["special", "super"]
+    },
+    {
+      "id": "2hp",
+      "name": "Crouching Heavy Punch",
+      "input": "Down + HP",
+      "notation": "2HP",
+      "category": "normal",
+      "damage": 900,
+      "startup": 10,
+      "cancel": ["special", "super"]
+    },
+    {
+      "id": "2lk",
+      "name": "Crouching Light Kick",
+      "input": "Down + LK",
+      "notation": "2LK",
+      "category": "normal",
+      "damage": 200,
+      "startup": 5,
+      "cancel": ["chain"]
+    },
+    {
+      "id": "2mk",
+      "name": "Crouching Medium Kick",
+      "input": "Down + MK",
+      "notation": "2MK",
+      "category": "normal",
+      "damage": 500,
+      "startup": 8,
+      "cancel": ["special", "super"],
+      "followupScalingPenalty": 0.2,
+      "notes": "Applies 20% damage scaling to follow-up combo hits."
+    },
+    {
+      "id": "jhp",
+      "name": "Jump Heavy Punch",
+      "input": "Jump + HP",
+      "notation": "j.HP",
+      "category": "jump",
+      "damage": 800,
+      "startup": 9
+    },
+    {
+      "id": "6hp",
+      "name": "Psycho Hammer",
+      "input": "Forward + HP",
+      "notation": "6HP",
+      "category": "unique",
+      "damage": 800,
+      "startup": 22
+    },
+    {
+      "id": "4hk",
+      "name": "Evil Knee",
+      "input": "Back + HK",
+      "notation": "4HK",
+      "category": "unique",
+      "damage": 800,
+      "startup": 10,
+      "cancel": ["special", "super"]
+    },
+    {
+      "id": "236lk",
+      "name": "Double Knee Press (Light)",
+      "input": "Quarter-circle forward + LK",
+      "notation": "236LK",
+      "category": "special",
+      "damage": [300, 500],
+      "startup": 13
+    },
+    {
+      "id": "236mk",
+      "name": "Double Knee Press (Medium)",
+      "input": "Quarter-circle forward + MK",
+      "notation": "236MK",
+      "category": "special",
+      "damage": [300, 600],
+      "startup": 17
+    },
+    {
+      "id": "236hk",
+      "name": "Double Knee Press (Heavy)",
+      "input": "Quarter-circle forward + HK",
+      "notation": "236HK",
+      "category": "special",
+      "damage": [500, 700],
+      "startup": 17
+    },
+    {
+      "id": "236kk",
+      "name": "Double Knee Press (Overdrive)",
+      "input": "Quarter-circle forward + KK",
+      "notation": "236KK",
+      "category": "special",
+      "damage": [250, 250, 300],
+      "startup": 17,
+      "followupScalingPenalty": 0.2
+    },
+    {
+      "id": "214lp",
+      "name": "Backfist Combo (Light)",
+      "input": "Quarter-circle back + LP",
+      "notation": "214LP",
+      "category": "special",
+      "damage": [300, 400],
+      "startup": 13,
+      "notes": "Plants a Psycho Mine on hit."
+    },
+    {
+      "id": "214mp",
+      "name": "Backfist Combo (Medium)",
+      "input": "Quarter-circle back + MP",
+      "notation": "214MP",
+      "category": "special",
+      "damage": [300, 500],
+      "startup": 17,
+      "notes": "Plants a Psycho Mine on hit."
+    },
+    {
+      "id": "214hp",
+      "name": "Backfist Combo (Heavy)",
+      "input": "Quarter-circle back + HP",
+      "notation": "214HP",
+      "category": "special",
+      "damage": [300, 600],
+      "startup": 22,
+      "notes": "Plants a Psycho Mine on hit."
+    },
+    {
+      "id": "46mp",
+      "name": "Psycho Crusher (Medium)",
+      "input": "Back charge, forward + MP",
+      "notation": "[4]6MP",
+      "category": "special",
+      "damage": [500, 700],
+      "startup": 18
+    },
+    {
+      "id": "46hp",
+      "name": "Psycho Crusher (Heavy)",
+      "input": "Back charge, forward + HP",
+      "notation": "[4]6HP",
+      "category": "special",
+      "damage": [600, 800],
+      "startup": 21
+    },
+    {
+      "id": "sa1",
+      "name": "Knee Press Nightmare",
+      "input": "QCF QCF + K",
+      "notation": "236236K",
+      "category": "super",
+      "damage": 2000,
+      "startup": 10,
+      "minimumScaling": 0.3
+    },
+    {
+      "id": "sa2",
+      "name": "Psycho Punisher",
+      "input": "QCB QCB + K",
+      "notation": "214214K",
+      "category": "super",
+      "damage": 3000,
+      "startup": 24,
+      "minimumScaling": 0.4
+    },
+    {
+      "id": "sa3",
+      "name": "Unlimited Psycho Crusher",
+      "input": "QCF QCF + P",
+      "notation": "236236P",
+      "category": "super",
+      "damage": 4000,
+      "startup": 10,
+      "minimumScaling": 0.5
+    }
+  ]
+}
