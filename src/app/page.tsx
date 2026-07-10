@@ -23,7 +23,8 @@ const starterCombo: ComboStepInput[] = [
   { moveId: "214lp" },
 ];
 
-const defaultAddedMoveId = "5lp";
+const noneMoveId = "none";
+const defaultAddedMoveId = noneMoveId;
 const lightChainNormalMoveIds = new Set(["5lp", "2lp", "2lk"]);
 const groundTargetComboMoveIds = new Set([
   "tc-shadow-hammer",
@@ -34,6 +35,12 @@ const starterDamageOptions: ComboDamageOptions = {
   ...defaultComboDamageOptions,
   firstMoveHitType: "punishCounter",
 };
+
+interface LimitedJuggleState {
+  active: boolean;
+  endedInKnockdown: boolean;
+  seenMoveIds: Set<string>;
+}
 
 function getFirstMoveHitAdvantageBonus(
   damageOptions: ComboDamageOptions,
@@ -66,15 +73,27 @@ function formatStartupFrame(value: number | undefined): string {
 }
 
 function getMoveLabel(move: MoveData): string {
+  if (move.id === noneMoveId) {
+    return "None";
+  }
+
   return `${move.notation} - ${move.name}`;
+}
+
+function isGroundNormalLikeMove(move: MoveData): boolean {
+  return (
+    move.category === "normal" ||
+    move.category === "unique" ||
+    groundTargetComboMoveIds.has(move.id)
+  );
 }
 
 function usesFrameLinkRules(move: MoveData): boolean {
   return (
-    move.category === "normal" ||
-    move.category === "unique" ||
+    isGroundNormalLikeMove(move) ||
+    (move.id === "drive-parry" && typeof move.startup === "number") ||
     (move.category === "special" && typeof move.startup === "number") ||
-    groundTargetComboMoveIds.has(move.id)
+    (move.category === "super" && typeof move.startup === "number")
   );
 }
 
@@ -88,10 +107,12 @@ function isDriveRushEnhancedStep(
     return false;
   }
 
+  if (getLimitedJuggleStateBefore(combo, index).active) {
+    return false;
+  }
+
   if (
-    move.category !== "normal" &&
-    move.category !== "unique" &&
-    !groundTargetComboMoveIds.has(move.id)
+    !isGroundNormalLikeMove(move)
   ) {
     return false;
   }
@@ -104,6 +125,41 @@ function isDriveRushEnhancedStep(
 
   return Boolean(
     previousStep?.driveRush && canDriveRushCancel(previousStep.moveId),
+  );
+}
+
+function isAfterParryDriveRush(
+  combo: ComboStepInput[],
+  index: number,
+): boolean {
+  const previousStep = combo[index - 1];
+
+  return Boolean(
+    previousStep?.moveId === "drive-parry" &&
+      previousStep.driveRush &&
+      canDriveRushCancel(previousStep.moveId),
+  );
+}
+
+function entersLimitedJuggleStateAtIndex(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+): boolean {
+  return (
+    move.entersLimitedJuggleState === true ||
+    (isGroundNormalLikeMove(move) && isAfterParryDriveRush(combo, index))
+  );
+}
+
+function canComboInLimitedJuggleStateAtIndex(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+): boolean {
+  return (
+    move.canComboInLimitedJuggleState === true ||
+    (isGroundNormalLikeMove(move) && isAfterParryDriveRush(combo, index))
   );
 }
 
@@ -124,6 +180,10 @@ function canCompleteInternalTargetCombo(
     return true;
   }
 
+  if (getLimitedJuggleStateBefore(combo, index).active) {
+    return true;
+  }
+
   return (
     isCounterEnhancedStep(index, damageOptions) ||
     isDriveRushEnhancedStep(combo, move, index, damageOptions)
@@ -136,13 +196,24 @@ function getEffectiveHitAdvantage(
   index: number,
   damageOptions: ComboDamageOptions,
 ): number | undefined {
-  if (typeof move.hitAdvantage !== "number") {
+  const usesPunishCounterHitAdvantage =
+    index === 0 &&
+    damageOptions.firstMoveHitType === "punishCounter" &&
+    typeof move.punishCounterHitAdvantage === "number";
+  const hitAdvantage =
+    usesPunishCounterHitAdvantage
+      ? move.punishCounterHitAdvantage
+      : move.hitAdvantage;
+
+  if (typeof hitAdvantage !== "number") {
     return undefined;
   }
 
   return (
-    move.hitAdvantage +
-    (index === 0 ? getFirstMoveHitAdvantageBonus(damageOptions) : 0) +
+    hitAdvantage +
+    (index === 0 && !usesPunishCounterHitAdvantage
+      ? getFirstMoveHitAdvantageBonus(damageOptions)
+      : 0) +
     (isDriveRushEnhancedStep(combo, move, index, damageOptions)
       ? driveRushHitAdvantageBonus
       : 0)
@@ -206,6 +277,27 @@ function getSelectedMoveFrameData(
     };
   }
 
+  if (move.id === "drive-parry") {
+    return {
+      advantage: "",
+      startup: index > 0 ? `${formatStartupFrame(move.startup)}f` : "",
+    };
+  }
+
+  if (entersLimitedJuggleStateAtIndex(combo, move, index)) {
+    return {
+      advantage: "LJS",
+      startup: index > 0 ? `${formatStartupFrame(move.startup)}f` : "",
+    };
+  }
+
+  if (move.knockdown || move.endsLimitedJuggleStateInKnockdown) {
+    return {
+      advantage: "KD",
+      startup: index > 0 ? `${formatStartupFrame(move.startup)}f` : "",
+    };
+  }
+
   const hitAdvantage = getFrameLinkAdvantage(
     combo,
     move,
@@ -226,7 +318,7 @@ function getMoveById(moveId: string): MoveData | undefined {
 function canDriveRushCancel(moveId: string): boolean {
   const move = getMoveById(moveId);
 
-  if (move?.category === "system") {
+  if (move?.id === "drive-parry") {
     return true;
   }
 
@@ -244,8 +336,123 @@ function canDriveRushCancel(moveId: string): boolean {
   );
 }
 
+function canUseMoveCancel(moveId: string): boolean {
+  const move = getMoveById(moveId);
+
+  return Boolean(
+    move?.cancel?.some(
+      (cancelType) =>
+        cancelType === "special" ||
+        cancelType === "super" ||
+        cancelType.startsWith("sa"),
+    ),
+  );
+}
+
 function canSelectMoveAtIndex(move: MoveData, index: number): boolean {
+  if (move.id === noneMoveId) {
+    return index > 0;
+  }
+
   return index > 0 || move.category !== "system";
+}
+
+function getLimitedJuggleStateBefore(
+  combo: ComboStepInput[],
+  index: number,
+): LimitedJuggleState {
+  let active = false;
+  let endedInKnockdown = false;
+  let seenMoveIds = new Set<string>();
+
+  for (let stepIndex = 0; stepIndex < index; stepIndex += 1) {
+    const move = getMoveById(combo[stepIndex].moveId);
+
+    if (!move) {
+      continue;
+    }
+
+    if (move.category === "system") {
+      continue;
+    }
+
+    if (active && move.endsLimitedJuggleStateInKnockdown) {
+      active = false;
+      endedInKnockdown = true;
+      seenMoveIds = new Set<string>();
+      continue;
+    }
+
+    if (active && !entersLimitedJuggleStateAtIndex(combo, move, stepIndex)) {
+      active = false;
+      endedInKnockdown = false;
+      seenMoveIds = new Set<string>();
+    }
+
+    if (entersLimitedJuggleStateAtIndex(combo, move, stepIndex)) {
+      active = true;
+      endedInKnockdown = false;
+      seenMoveIds.add(move.id);
+    }
+  }
+
+  return { active, endedInKnockdown, seenMoveIds };
+}
+
+function canConnectDuringLimitedJuggle(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  state: LimitedJuggleState,
+): boolean {
+  if (!state.active) {
+    return false;
+  }
+
+  if (
+    entersLimitedJuggleStateAtIndex(combo, move, index) &&
+    state.seenMoveIds.has(move.id)
+  ) {
+    return false;
+  }
+
+  return (
+    move.id === "drive-parry" ||
+    move.category === "special" ||
+    move.category === "super" ||
+    canComboInLimitedJuggleStateAtIndex(combo, move, index)
+  );
+}
+
+function canCancelIntoSuper(
+  previousMove: MoveData,
+  nextMove: MoveData,
+): boolean {
+  if (nextMove.category !== "super") {
+    return false;
+  }
+
+  if (
+    previousMove.category === "normal" &&
+    previousMove.cancel?.includes("super")
+  ) {
+    return true;
+  }
+
+  if (previousMove.category !== "special") {
+    return false;
+  }
+
+  if (previousMove.cancel?.includes("super")) {
+    return true;
+  }
+
+  const superArtLevel = nextMove.superArtLevel;
+
+  return Boolean(
+    superArtLevel &&
+      previousMove.cancel?.includes(`sa${superArtLevel}`.toLowerCase()),
+  );
 }
 
 function canCancelIntoMove(
@@ -255,16 +462,18 @@ function canCancelIntoMove(
   previousMoveIndex: number,
   damageOptions: ComboDamageOptions,
 ): boolean {
-  if (nextMove.category === "special") {
+  if (nextMove.category === "special" || nextMove.category === "super") {
     const hitstun = getEffectiveHitstun(
       combo,
       previousMove,
       previousMoveIndex,
       damageOptions,
     );
+    const cancelType = nextMove.category === "super" ? "super" : "special";
 
     return Boolean(
-      previousMove.cancel?.includes("special") &&
+      previousMove.category !== "special" &&
+        previousMove.cancel?.includes(cancelType) &&
         typeof hitstun === "number" &&
         typeof nextMove.startup === "number" &&
         nextMove.startup + 1 <= hitstun,
@@ -282,6 +491,27 @@ function canLinkNormalAfterPreviousMove(
 ): boolean {
   const previousStep = combo[index - 1];
   const previousMove = previousStep ? getMoveById(previousStep.moveId) : undefined;
+  const limitedJuggleState = getLimitedJuggleStateBefore(combo, index);
+
+  if (limitedJuggleState.endedInKnockdown) {
+    return false;
+  }
+
+  if (limitedJuggleState.active) {
+    return canConnectDuringLimitedJuggle(
+      combo,
+      nextMove,
+      index,
+      limitedJuggleState,
+    );
+  }
+
+  if (
+    nextMove.category === "super" &&
+    previousMove?.category === "special"
+  ) {
+    return canCancelIntoSuper(previousMove, nextMove);
+  }
 
   if (
     !previousMove ||
@@ -365,6 +595,10 @@ function canFrameLinkComboMove(
   index: number,
   damageOptions: ComboDamageOptions,
 ): boolean {
+  if (move.id === noneMoveId) {
+    return true;
+  }
+
   return (
     canCompleteInternalTargetCombo(combo, move, index, damageOptions) &&
     canLinkNormalAfterPreviousMove(combo, move, index, damageOptions)
@@ -464,6 +698,9 @@ export default function Home() {
     starterDamageOptions,
   );
   const [limitNormalLinks, setLimitNormalLinks] = useState(false);
+  const [moveCancelToggles, setMoveCancelToggles] = useState<
+    Record<string, boolean>
+  >({});
 
   const result = useMemo(
     () => calculateComboDamage(mBison, combo, damageOptions),
@@ -477,7 +714,8 @@ export default function Home() {
   const selectedNotation = [
     damageOptions.rawParryDriveRush ? "Parry DR" : undefined,
     ...combo.map((step) => {
-      const notation = getMoveById(step.moveId)?.notation;
+      const move = getMoveById(step.moveId);
+      const notation = move?.id === noneMoveId ? undefined : move?.notation;
 
       if (!notation) {
         return undefined;
@@ -494,29 +732,10 @@ export default function Home() {
   function addMove(moveId: string) {
     setCombo((currentCombo) => {
       const requestedMove = getMoveById(moveId);
-      const move =
-        requestedMove &&
-        canChooseComboMove(
-          currentCombo,
-          requestedMove,
-          currentCombo.length,
-          damageOptions,
-          limitNormalLinks,
-        )
-          ? requestedMove
-          : mBison.moves.find((candidate) =>
-              canChooseComboMove(
-                currentCombo,
-                candidate,
-                currentCombo.length,
-                damageOptions,
-                limitNormalLinks,
-              ),
-            );
 
-      return move
-        ? [...currentCombo, { moveId: move.id, driveRush: false }]
-        : currentCombo;
+      return requestedMove
+        ? [...currentCombo, { moveId: requestedMove.id, driveRush: false }]
+        : [...currentCombo, { moveId: noneMoveId, driveRush: false }];
     });
   }
 
@@ -543,6 +762,9 @@ export default function Home() {
   }
 
   function toggleDriveRush(index: number) {
+    const moveCancelKey = getMoveCancelToggleKey(index);
+    const willEnableDriveRush = !combo[index]?.driveRush;
+
     setCombo((currentCombo) =>
       currentCombo.map((step, stepIndex) =>
         stepIndex === index && canDriveRushCancel(step.moveId)
@@ -550,6 +772,35 @@ export default function Home() {
           : step,
       ),
     );
+
+    if (willEnableDriveRush) {
+      setMoveCancelToggles((currentToggles) => ({
+        ...currentToggles,
+        [moveCancelKey]: false,
+      }));
+    }
+  }
+
+  function getMoveCancelToggleKey(index: number): string {
+    return `${index}:${combo[index]?.moveId ?? ""}`;
+  }
+
+  function toggleMoveCancel(index: number) {
+    const key = getMoveCancelToggleKey(index);
+    const willEnableMoveCancel = !(moveCancelToggles[key] ?? true);
+
+    setMoveCancelToggles((currentToggles) => ({
+      ...currentToggles,
+      [key]: willEnableMoveCancel,
+    }));
+
+    if (willEnableMoveCancel) {
+      setCombo((currentCombo) =>
+        currentCombo.map((step, stepIndex) =>
+          stepIndex === index ? { ...step, driveRush: false } : step,
+        ),
+      );
+    }
   }
 
   function removeMove(index: number) {
@@ -561,6 +812,7 @@ export default function Home() {
   function resetCombo() {
     setCombo(starterCombo);
     setDamageOptions(starterDamageOptions);
+    setMoveCancelToggles({});
   }
 
   function updateFirstMoveHitType(firstMoveHitType: FirstMoveHitType) {
@@ -698,6 +950,10 @@ export default function Home() {
               );
               const isDriveRushCanceling =
                 step.driveRush && canDriveRushCancel(step.moveId);
+              const canToggleMoveCancel = canUseMoveCancel(step.moveId);
+              const moveCancelToggleKey = getMoveCancelToggleKey(index);
+              const isMoveCancelEnabled =
+                moveCancelToggles[moveCancelToggleKey] ?? true;
               const isFrameLinkInvalid =
                 limitNormalLinks &&
                 selectedMove !== undefined &&
@@ -705,7 +961,7 @@ export default function Home() {
 
               return (
                 <div
-                  className={`grid gap-3 rounded-lg border border-white/10 p-3 md:grid-cols-[2.75rem_minmax(0,1fr)] xl:grid-cols-[2.75rem_minmax(0,1fr)_6.5rem] ${
+                  className={`relative grid gap-3 rounded-lg border border-white/10 p-3 md:grid-cols-[2.75rem_minmax(0,1fr)] ${
                     isFrameLinkInvalid
                       ? "bg-red-400/[0.10]"
                       : "bg-white/[0.03]"
@@ -766,17 +1022,31 @@ export default function Home() {
                         &gt;&gt;
                       </button>
                     ) : null}
+                    {canToggleMoveCancel ? (
+                      <button
+                        className={`h-10 w-11 shrink-0 rounded-md border text-sm font-black transition ${
+                          isMoveCancelEnabled
+                            ? "border-sky-300 bg-sky-400 text-neutral-950"
+                            : "border-sky-400/40 bg-sky-500/15 text-sky-200 hover:bg-sky-400/25"
+                        }`}
+                        type="button"
+                        onClick={() => toggleMoveCancel(index)}
+                      >
+                        Sp
+                      </button>
+                    ) : null}
+                    <button
+                      className="h-10 w-11 shrink-0 rounded-md border border-red-300/30 bg-red-500/10 text-lg font-semibold leading-none text-red-200 transition hover:border-red-300/60 hover:bg-red-400/20 disabled:cursor-not-allowed disabled:opacity-40"
+                      type="button"
+                      disabled={combo.length === 1}
+                      onClick={() => removeMove(index)}
+                      aria-label="Remove move"
+                    >
+                      &times;
+                    </button>
                   </div>
-                  <button
-                    className="h-10 rounded-md border border-white/10 px-3 text-sm font-semibold whitespace-nowrap text-stone-300 transition hover:border-red-300 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 md:col-start-2 xl:col-auto"
-                    type="button"
-                    disabled={combo.length === 1}
-                    onClick={() => removeMove(index)}
-                  >
-                    Remove
-                  </button>
                   {index === 0 ? (
-                    <div className="space-y-3 rounded-md border border-white/10 bg-black/20 p-3 md:col-start-2 xl:col-end-4">
+                    <div className="space-y-3 rounded-md border border-white/10 bg-black/20 p-3 md:col-start-2">
                       <div className="text-xs font-bold uppercase tracking-[0.16em] text-stone-400">
                         First Move Modifiers
                       </div>

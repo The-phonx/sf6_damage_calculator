@@ -9,12 +9,22 @@
   ],
   "moves": [
     {
+      "id": "none",
+      "name": "None",
+      "input": "-",
+      "notation": "None",
+      "category": "system",
+      "damage": 0,
+      "notes": "Placeholder row. Does not deal damage or advance combo scaling."
+    },
+    {
       "id": "drive-parry",
       "name": "Drive Parry",
       "input": "MP + MK",
       "notation": "Parry",
       "category": "system",
       "damage": 0,
+      "startup": 11,
       "notes": "System option. Does not deal damage or advance combo scaling. Can be canceled into raw Drive Rush."
     },
     {
@@ -52,8 +62,12 @@
       "category": "normal",
       "damage": 1000,
       "startup": 19,
-      "hitAdvantage": 6,
+      "hitAdvantage": 4,
+      "punishCounterHitAdvantage": 17,
       "hitstun": 24,
+      "canComboInLimitedJuggleState": true,
+      "endsLimitedJuggleStateInKnockdown": true,
+      "cancel": ["super"],
       "starterScalingProfile": "starter20",
       "notes": "Applies 20% starter scaling when beginning a combo."
     },
@@ -168,7 +182,9 @@
       "notation": "2HK",
       "category": "normal",
       "damage": 900,
-      "startup": 11
+      "startup": 11,
+      "canComboInLimitedJuggleState": true,
+      "endsLimitedJuggleStateInKnockdown": true
     },
     {
       "id": "6hp",
@@ -179,7 +195,9 @@
       "damage": 800,
       "startup": 22,
       "hitAdvantage": 3,
-      "hitstun": 26
+      "hitstun": 26,
+      "canComboInLimitedJuggleState": true,
+      "entersLimitedJuggleState": true
     },
     {
       "id": "4hk",
@@ -204,7 +222,9 @@
       "damage": 900,
       "startup": 15,
       "hitAdvantage": 25,
-      "knockdown": true
+      "knockdown": true,
+      "canComboInLimitedJuggleState": true,
+      "endsLimitedJuggleStateInKnockdown": true
     },
     {
       "id": "tc-shadow-hammer",
@@ -299,6 +319,7 @@
       "category": "special",
       "damage": 1200,
       "startup": 14,
+      "cancel": ["sa3"],
       "starterScalingProfile": "starter30",
       "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1200, 500."
     },
@@ -310,6 +331,7 @@
       "category": "special",
       "damage": 1400,
       "startup": 20,
+      "cancel": ["sa3"],
       "starterScalingProfile": "starter30",
       "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1400, 500."
     },
@@ -321,6 +343,7 @@
       "category": "special",
       "damage": 1600,
       "startup": 24,
+      "cancel": ["sa3"],
       "starterScalingProfile": "starter30",
       "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1600, 500."
     },
@@ -332,6 +355,7 @@
       "category": "special",
       "damage": [400, 400, 500],
       "startup": 16,
+      "cancel": ["sa2", "sa3"],
       "starterScalingProfile": "starter30",
       "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1300, 500."
     },
@@ -343,6 +367,9 @@
       "category": "special",
       "damage": [300, 500],
       "startup": 13,
+      "hitAdvantage": 2,
+      "hitstun": 27,
+      "cancel": ["sa3"],
       "starterScalingProfile": "starter30",
       "notes": "Applies 30% starter scaling when beginning a combo."
     },
@@ -354,6 +381,9 @@
       "category": "special",
       "damage": [300, 600],
       "startup": 17,
+      "hitAdvantage": 3,
+      "hitstun": 28,
+      "cancel": ["sa3"],
       "starterScalingProfile": "starter20",
       "notes": "Applies 20% starter scaling when beginning a combo."
     },
@@ -364,7 +394,10 @@
       "notation": "236HK",
       "category": "special",
       "damage": [500, 700],
-      "startup": 17
+      "startup": 17,
+      "hitAdvantage": 3,
+      "hitstun": 28,
+      "cancel": ["sa3"]
     },
     {
       "id": "236kk",
@@ -374,6 +407,9 @@
       "category": "special",
       "damage": [250, 250, 300],
       "startup": 17,
+      "knockdown": true,
+      "entersLimitedJuggleState": true,
+      "cancel": ["sa2", "sa3"],
       "comboedIntoScalingHits": 2,
       "notes": "When comboed into, counts as 2 hits of scaling for the next attack."
     },
@@ -385,6 +421,7 @@
       "category": "special",
       "damage": [300, 400],
       "startup": 13,
+      "cancel": ["sa3"],
       "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 500, 500."
     },
     {
@@ -395,6 +432,7 @@
       "category": "special",
       "damage": [300, 500],
       "startup": 17,
+      "cancel": ["sa3"],
       "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 600, 500."
     },
     {
@@ -405,6 +443,7 @@
       "category": "special",
       "damage": [300, 600],
       "startup": 22,
+      "cancel": ["sa3"],
       "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 700, 500."
     },
     {
@@ -415,6 +454,8 @@
       "category": "special",
       "damage": [400, 400, 400],
       "startup": 17,
+      "entersLimitedJuggleState": true,
+      "cancel": ["sa2", "sa3"],
       "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 400, 500, 400, 400."
     },
     {
@@ -424,7 +465,8 @@
       "notation": "Head Press",
       "category": "special",
       "damage": 800,
-      "startup": 15
+      "startup": 15,
+      "entersLimitedJuggleState": true
     },
     {
       "id": "od-head-press",
@@ -433,7 +475,8 @@
       "notation": "OD Head Press",
       "category": "special",
       "damage": [400, 1600],
-      "startup": 15
+      "startup": 15,
+      "entersLimitedJuggleState": true
     },
     {
       "id": "skull-diver",
@@ -442,7 +485,8 @@
       "notation": "Skull Diver",
       "category": "special",
       "damage": 800,
-      "startup": 12
+      "startup": 12,
+      "entersLimitedJuggleState": true
     },
     {
       "id": "devil-reverse",
@@ -452,6 +496,7 @@
       "category": "special",
       "damage": 800,
       "startup": 16,
+      "entersLimitedJuggleState": true,
       "notes": "Psycho Mine version: 800, 700, 500."
     },
     {
@@ -462,6 +507,7 @@
       "category": "special",
       "damage": [700, 700],
       "startup": 16,
+      "entersLimitedJuggleState": true,
       "notes": "Psycho Mine version: 700, 700, 700, 500."
     },
     {

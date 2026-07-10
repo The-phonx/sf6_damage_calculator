@@ -36,8 +36,12 @@ export interface MoveData {
   damage: DamageValue;
   startup?: number;
   hitAdvantage?: number;
+  punishCounterHitAdvantage?: number;
   hitstun?: number;
   knockdown?: boolean;
+  canComboInLimitedJuggleState?: boolean;
+  entersLimitedJuggleState?: boolean;
+  endsLimitedJuggleStateInKnockdown?: boolean;
   cancel?: string[];
   driveRushCancelable?: boolean;
   driveRushCancelHitAdvantage?: number;
