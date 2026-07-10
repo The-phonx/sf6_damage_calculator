@@ -3,6 +3,7 @@ node_modules/
 out/
 dist/
 coverage/
+deploy/
 
 .env
 .env*.local

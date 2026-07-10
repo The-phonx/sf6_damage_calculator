@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:deploy": "powershell -ExecutionPolicy Bypass -File ./scripts/build-static.ps1",
     "start": "next start",
     "lint": "next lint"
   },

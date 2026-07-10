@@ -4,44 +4,417 @@ import { useMemo, useState } from "react";
 import { mBison } from "@/lib/characters";
 import {
   calculateComboDamage,
+  defaultComboDamageOptions,
   formatScaling,
-  getMoveHits,
 } from "@/lib/damage";
-import type { ComboStepInput, MoveData } from "@/types/combo";
+import type {
+  ComboDamageOptions,
+  ComboStepInput,
+  DamageHitBreakdown,
+  FirstMoveHitType,
+  MoveData,
+} from "@/types/combo";
 
 const starterCombo: ComboStepInput[] = [
-  { moveId: "jhp" },
-  { moveId: "5mp" },
-  { moveId: "2mp" },
-  { moveId: "214mp" },
+  { moveId: "5lp" },
+  { moveId: "236kk" },
+  { moveId: "drive-parry", driveRush: true },
+  { moveId: "tc-shadow-hammer" },
+  { moveId: "214lp" },
 ];
 
+const defaultAddedMoveId = "5lp";
+const lightChainNormalMoveIds = new Set(["5lp", "2lp", "2lk"]);
+const groundTargetComboMoveIds = new Set([
+  "tc-shadow-hammer",
+  "tc-shadow-spear",
+]);
+const driveRushHitAdvantageBonus = 4;
+const starterDamageOptions: ComboDamageOptions = {
+  ...defaultComboDamageOptions,
+  firstMoveHitType: "punishCounter",
+};
+
+function getFirstMoveHitAdvantageBonus(
+  damageOptions: ComboDamageOptions,
+): number {
+  if (damageOptions.firstMoveHitType === "counter") {
+    return 2;
+  }
+
+  if (damageOptions.firstMoveHitType === "punishCounter") {
+    return 4;
+  }
+
+  return 0;
+}
+
+function formatFrameValue(value: number | undefined): string {
+  if (typeof value !== "number") {
+    return "--";
+  }
+
+  return value > 0 ? `+${value}` : `${value}`;
+}
+
+function formatStartupFrame(value: number | undefined): string {
+  if (typeof value !== "number") {
+    return "--";
+  }
+
+  return `${value}`;
+}
+
 function getMoveLabel(move: MoveData): string {
-  const damage = getMoveHits(move).join(" + ");
-  return `${move.notation} - ${move.name} (${damage})`;
+  return `${move.notation} - ${move.name}`;
+}
+
+function usesFrameLinkRules(move: MoveData): boolean {
+  return (
+    move.category === "normal" ||
+    move.category === "unique" ||
+    groundTargetComboMoveIds.has(move.id)
+  );
+}
+
+function isDriveRushEnhancedStep(
+  combo: ComboStepInput[],
+  index: number,
+  damageOptions: ComboDamageOptions,
+): boolean {
+  if (index === 0) {
+    return damageOptions.rawParryDriveRush;
+  }
+
+  const previousStep = combo[index - 1];
+
+  return Boolean(
+    previousStep?.driveRush && canDriveRushCancel(previousStep.moveId),
+  );
+}
+
+function isCounterEnhancedStep(
+  index: number,
+  damageOptions: ComboDamageOptions,
+): boolean {
+  return index === 0 && damageOptions.firstMoveHitType !== "normal";
+}
+
+function canCompleteInternalTargetCombo(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions: ComboDamageOptions,
+): boolean {
+  if (move.id !== "tc-shadow-hammer") {
+    return true;
+  }
+
+  return (
+    isCounterEnhancedStep(index, damageOptions) ||
+    isDriveRushEnhancedStep(combo, index, damageOptions)
+  );
+}
+
+function getEffectiveHitAdvantage(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions: ComboDamageOptions,
+): number | undefined {
+  if (typeof move.hitAdvantage !== "number") {
+    return undefined;
+  }
+
+  return (
+    move.hitAdvantage +
+    (index === 0 ? getFirstMoveHitAdvantageBonus(damageOptions) : 0) +
+    (isDriveRushEnhancedStep(combo, index, damageOptions)
+      ? driveRushHitAdvantageBonus
+      : 0)
+  );
+}
+
+function getSelectedMoveFrameData(
+  combo: ComboStepInput[],
+  moveId: string,
+  index: number,
+  damageOptions: ComboDamageOptions,
+) {
+  const move = getMoveById(moveId);
+
+  if (!move || !usesFrameLinkRules(move)) {
+    return {
+      advantage: "",
+      startup: "",
+    };
+  }
+
+  const hitAdvantage = getEffectiveHitAdvantage(
+    combo,
+    move,
+    index,
+    damageOptions,
+  );
+
+  return {
+    advantage: formatFrameValue(hitAdvantage),
+    startup: index > 0 ? `${formatStartupFrame(move.startup)}f` : "",
+  };
+}
+
+function getMoveById(moveId: string): MoveData | undefined {
+  return mBison.moves.find((move) => move.id === moveId);
+}
+
+function canDriveRushCancel(moveId: string): boolean {
+  const move = getMoveById(moveId);
+
+  if (move?.category === "system") {
+    return true;
+  }
+
+  if (move?.driveRushCancelable) {
+    return true;
+  }
+
+  return (
+    move?.category === "normal" &&
+    Boolean(
+      move.cancel?.some((cancelType) =>
+        ["special", "super"].includes(cancelType),
+      ),
+    )
+  );
+}
+
+function canSelectMoveAtIndex(move: MoveData, index: number): boolean {
+  return index > 0 || move.category !== "system";
+}
+
+function canLinkNormalAfterPreviousMove(
+  combo: ComboStepInput[],
+  nextMove: MoveData,
+  index: number,
+  damageOptions: ComboDamageOptions,
+): boolean {
+  const previousStep = combo[index - 1];
+  const previousMove = previousStep ? getMoveById(previousStep.moveId) : undefined;
+
+  if (
+    !previousMove ||
+    !usesFrameLinkRules(previousMove) ||
+    !usesFrameLinkRules(nextMove) ||
+    previousStep?.driveRush
+  ) {
+    return true;
+  }
+
+  if (
+    previousMove.category === "normal" &&
+    nextMove.category === "normal" &&
+    lightChainNormalMoveIds.has(previousMove.id) &&
+    lightChainNormalMoveIds.has(nextMove.id)
+  ) {
+    return true;
+  }
+
+  if (previousMove.knockdown) {
+    return false;
+  }
+
+  if (
+    typeof previousMove.hitAdvantage !== "number" ||
+    typeof nextMove.startup !== "number"
+  ) {
+    return typeof previousMove.hitAdvantage !== "number";
+  }
+
+  const hitAdvantage = getEffectiveHitAdvantage(
+    combo,
+    previousMove,
+    index - 1,
+    damageOptions,
+  );
+
+  if (typeof hitAdvantage !== "number") {
+    return false;
+  }
+
+  return nextMove.startup <= hitAdvantage;
+}
+
+function canSelectComboMove(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions: ComboDamageOptions,
+  limitNormalLinks: boolean,
+): boolean {
+  return (
+    canSelectMoveAtIndex(move, index) &&
+    (!limitNormalLinks ||
+      (canCompleteInternalTargetCombo(combo, move, index, damageOptions) &&
+        canLinkNormalAfterPreviousMove(combo, move, index, damageOptions)))
+  );
+}
+
+interface DamageDisplayRow {
+  key: string;
+  moveName: string;
+  hitLabel: string;
+  baseDamageLabel: string;
+  scalingLabel: string;
+  damageBonus: number;
+  scaledDamage: number;
+  runningTotal: number;
+}
+
+function shouldGroupDamageHits(hit: DamageHitBreakdown): boolean {
+  return getMoveById(hit.moveId)?.category === "special";
+}
+
+function getHitLabel(hit: DamageHitBreakdown): string {
+  if (getMoveById(hit.moveId)?.category === "targetCombo") {
+    return `TC hit #${hit.hitIndex}`;
+  }
+
+  return hit.hitIndex > 1 ? `Hit ${hit.hitIndex}` : "1 hit";
+}
+
+function createDamageDisplayRows(
+  hits: DamageHitBreakdown[],
+): DamageDisplayRow[] {
+  const rows: DamageDisplayRow[] = [];
+
+  hits.forEach((hit, index) => {
+    const lastRow = rows[rows.length - 1];
+    const canGroup =
+      lastRow &&
+      shouldGroupDamageHits(hit) &&
+      lastRow.key === `${hit.moveId}-${hit.attackIndex}`;
+
+    if (canGroup) {
+      lastRow.hitLabel = `${Number.parseInt(lastRow.hitLabel, 10) + 1} hits`;
+      lastRow.baseDamageLabel = `${lastRow.baseDamageLabel}+${hit.baseDamage}`;
+      lastRow.scaledDamage += hit.scaledDamage;
+      lastRow.runningTotal = hit.runningTotal;
+      return;
+    }
+
+    rows.push({
+      key: shouldGroupDamageHits(hit)
+        ? `${hit.moveId}-${hit.attackIndex}`
+        : `${hit.moveId}-${hit.attackIndex}-${hit.hitIndex}-${index}`,
+      moveName: hit.moveName,
+      hitLabel: getHitLabel(hit),
+      baseDamageLabel: `${hit.baseDamage}`,
+      scalingLabel: formatScaling(hit.scaling),
+      damageBonus: hit.damageBonus,
+      scaledDamage: hit.scaledDamage,
+      runningTotal: hit.runningTotal,
+    });
+  });
+
+  return rows;
 }
 
 export default function Home() {
   const [combo, setCombo] = useState<ComboStepInput[]>(starterCombo);
+  const [damageOptions, setDamageOptions] = useState<ComboDamageOptions>(
+    starterDamageOptions,
+  );
+  const [limitNormalLinks, setLimitNormalLinks] = useState(false);
 
   const result = useMemo(
-    () => calculateComboDamage(mBison, combo),
-    [combo],
+    () => calculateComboDamage(mBison, combo, damageOptions),
+    [combo, damageOptions],
+  );
+  const damageRows = useMemo(
+    () => createDamageDisplayRows(result.hits),
+    [result.hits],
   );
 
-  const selectedNotation = combo
-    .map((step) => mBison.moves.find((move) => move.id === step.moveId)?.notation)
+  const selectedNotation = [
+    damageOptions.rawParryDriveRush ? "Parry DR" : undefined,
+    ...combo.map((step) => {
+      const notation = getMoveById(step.moveId)?.notation;
+
+      if (!notation) {
+        return undefined;
+      }
+
+      return step.driveRush && canDriveRushCancel(step.moveId)
+        ? `${notation} xx DR`
+        : notation;
+    }),
+  ]
     .filter(Boolean)
     .join(" > ");
 
   function addMove(moveId: string) {
-    setCombo((currentCombo) => [...currentCombo, { moveId }]);
+    setCombo((currentCombo) => {
+      const requestedMove = getMoveById(moveId);
+      const move =
+        requestedMove &&
+        canSelectComboMove(
+          currentCombo,
+          requestedMove,
+          currentCombo.length,
+          damageOptions,
+          limitNormalLinks,
+        )
+          ? requestedMove
+          : mBison.moves.find((candidate) =>
+              canSelectComboMove(
+                currentCombo,
+                candidate,
+                currentCombo.length,
+                damageOptions,
+                limitNormalLinks,
+              ),
+            );
+
+      return move
+        ? [...currentCombo, { moveId: move.id, driveRush: false }]
+        : currentCombo;
+    });
   }
 
   function updateMove(index: number, moveId: string) {
+    const move = getMoveById(moveId);
+
+    if (
+      !move ||
+      !canSelectComboMove(
+        combo,
+        move,
+        index,
+        damageOptions,
+        limitNormalLinks,
+      )
+    ) {
+      return;
+    }
+
     setCombo((currentCombo) =>
       currentCombo.map((step, stepIndex) =>
-        stepIndex === index ? { moveId } : step,
+        stepIndex === index
+          ? {
+              moveId,
+              driveRush: canDriveRushCancel(moveId) ? step.driveRush : false,
+            }
+          : step,
+      ),
+    );
+  }
+
+  function toggleDriveRush(index: number) {
+    setCombo((currentCombo) =>
+      currentCombo.map((step, stepIndex) =>
+        stepIndex === index && canDriveRushCancel(step.moveId)
+          ? { ...step, driveRush: !step.driveRush }
+          : step,
       ),
     );
   }
@@ -54,10 +427,57 @@ export default function Home() {
 
   function resetCombo() {
     setCombo(starterCombo);
+    setDamageOptions(starterDamageOptions);
+  }
+
+  function updateFirstMoveHitType(firstMoveHitType: FirstMoveHitType) {
+    setDamageOptions((currentOptions) => ({
+      ...currentOptions,
+      firstMoveHitType: currentOptions.perfectParry
+        ? "punishCounter"
+        : currentOptions.crush
+          ? "normal"
+          : firstMoveHitType,
+    }));
+  }
+
+  function toggleDamageOption(
+    option: "perfectParry" | "crush" | "rawParryDriveRush",
+  ) {
+    setDamageOptions((currentOptions) => {
+      if (option === "perfectParry") {
+        const perfectParry = !currentOptions.perfectParry;
+
+        return {
+          ...currentOptions,
+          firstMoveHitType: perfectParry
+            ? "punishCounter"
+            : currentOptions.firstMoveHitType,
+          perfectParry,
+          crush: perfectParry ? false : currentOptions.crush,
+        };
+      }
+
+      if (option === "rawParryDriveRush") {
+        return {
+          ...currentOptions,
+          rawParryDriveRush: !currentOptions.rawParryDriveRush,
+        };
+      }
+
+      const crush = !currentOptions.crush;
+
+      return {
+        ...currentOptions,
+        firstMoveHitType: crush ? "normal" : currentOptions.firstMoveHitType,
+        perfectParry: crush ? false : currentOptions.perfectParry,
+        crush,
+      };
+    });
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-8 px-5 py-8 sm:px-8 lg:px-10">
+    <main className="mx-auto flex min-h-screen w-full max-w-none flex-col gap-8 px-5 py-8 sm:px-8 lg:px-10">
       <header className="flex flex-col gap-5 border-b border-white/10 pb-7 md:flex-row md:items-end md:justify-between">
         <div className="space-y-3">
           <p className="text-sm font-semibold uppercase tracking-[0.28em] text-red-300">
@@ -65,24 +485,26 @@ export default function Home() {
           </p>
           <div>
             <h1 className="text-4xl font-black tracking-normal text-white sm:text-5xl">
-              连段伤害计算器
+              Combo Damage Calculator
             </h1>
             <p className="mt-3 max-w-2xl text-base leading-7 text-stone-300">
-              第一阶段支持 {mBison.name}。选择招式组成连段，页面会用 JSON 数据和基础补正规则实时计算伤害。
+              Phase one supports {mBison.name}. Build a combo from the move list
+              and calculate damage in real time from JSON data and baseline
+              scaling rules.
             </p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
           <div className="rounded-lg border border-white/10 bg-black/20 px-4 py-3">
-            <div className="text-stone-400">角色</div>
+            <div className="text-stone-400">Character</div>
             <div className="mt-1 font-bold text-white">{mBison.name}</div>
           </div>
           <div className="rounded-lg border border-white/10 bg-black/20 px-4 py-3">
-            <div className="text-stone-400">体力</div>
+            <div className="text-stone-400">Health</div>
             <div className="mt-1 font-bold text-white">{mBison.health}</div>
           </div>
           <div className="rounded-lg border border-white/10 bg-black/20 px-4 py-3">
-            <div className="text-stone-400">招式</div>
+            <div className="text-stone-400">Moves</div>
             <div className="mt-1 font-bold text-white">{mBison.moves.length}</div>
           </div>
         </div>
@@ -92,71 +514,216 @@ export default function Home() {
         <div className="rounded-lg border border-white/10 bg-neutral-950/55 p-5 shadow-2xl shadow-black/30">
           <div className="flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-xl font-bold text-white">连段编辑</h2>
+              <h2 className="text-xl font-bold text-white">Combo Builder</h2>
               <p className="mt-1 text-sm text-stone-400">
-                {selectedNotation || "请选择至少一个招式"}
+                {selectedNotation || "Select at least one move"}
               </p>
             </div>
             <div className="flex gap-2">
+              <button
+                className={`rounded-md border px-3 py-2 text-sm font-semibold transition ${
+                  limitNormalLinks
+                    ? "border-sky-300 bg-sky-400/20 text-sky-100"
+                    : "border-white/15 text-stone-200 hover:border-white/35 hover:bg-white/10"
+                }`}
+                type="button"
+                onClick={() => setLimitNormalLinks((current) => !current)}
+              >
+                Frame Link Limit
+              </button>
               <button
                 className="rounded-md border border-white/15 px-3 py-2 text-sm font-semibold text-stone-200 transition hover:border-white/35 hover:bg-white/10"
                 type="button"
                 onClick={resetCombo}
               >
-                重置
+                Reset
               </button>
               <button
                 className="rounded-md bg-red-500 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-400"
                 type="button"
-                onClick={() => addMove(mBison.moves[0].id)}
+                onClick={() => addMove(defaultAddedMoveId)}
               >
-                添加招式
+                Add Move
               </button>
             </div>
           </div>
 
           <div className="mt-5 space-y-3">
-            {combo.map((step, index) => (
-              <div
-                className="grid gap-3 rounded-lg border border-white/10 bg-white/[0.03] p-3 sm:grid-cols-[2.5rem_1fr_auto]"
-                key={`${step.moveId}-${index}`}
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-md bg-red-500/15 font-black text-red-200">
-                  {index + 1}
+            {combo.map((step, index) => {
+              const frameData = getSelectedMoveFrameData(
+                combo,
+                step.moveId,
+                index,
+                damageOptions,
+              );
+              const isDriveRushEnhanced = isDriveRushEnhancedStep(
+                combo,
+                index,
+                damageOptions,
+              );
+
+              return (
+                <div
+                  className={`grid gap-3 rounded-lg border border-white/10 p-3 md:grid-cols-[2.75rem_minmax(0,1fr)] xl:grid-cols-[2.75rem_minmax(0,1fr)_6.5rem] ${
+                    isDriveRushEnhanced
+                      ? "bg-emerald-400/[0.08]"
+                      : "bg-white/[0.03]"
+                  }`}
+                  key={`${step.moveId}-${index}`}
+                >
+                  <div className="relative z-10 flex h-10 w-11 shrink-0 items-center justify-center rounded-md bg-red-950 font-black text-red-200">
+                    {index + 1}
+                  </div>
+                  <div className="flex min-w-0 gap-1">
+                    {limitNormalLinks ? (
+                      <div className="flex h-10 w-9 shrink-0 items-center justify-center text-base font-medium text-stone-200">
+                        {frameData.startup}
+                      </div>
+                    ) : null}
+                    <select
+                      className="h-10 min-w-0 flex-1 rounded-md border border-white/10 bg-neutral-900 px-3 text-sm text-white outline-none transition focus:border-red-300"
+                      value={step.moveId}
+                      onChange={(event) => updateMove(index, event.target.value)}
+                    >
+                      {mBison.moves
+                        .filter((move) =>
+                          canSelectComboMove(
+                            combo,
+                            move,
+                            index,
+                            damageOptions,
+                            limitNormalLinks,
+                          ),
+                        )
+                        .map((move) => (
+                          <option key={move.id} value={move.id}>
+                            {getMoveLabel(move)}
+                          </option>
+                        ))}
+                    </select>
+                    {limitNormalLinks ? (
+                      <div className="flex h-10 w-9 shrink-0 items-center justify-center text-base font-medium text-stone-200">
+                        {frameData.advantage}
+                      </div>
+                    ) : null}
+                    {canDriveRushCancel(step.moveId) ? (
+                      <button
+                        className={`h-10 w-11 shrink-0 rounded-md border text-sm font-black transition ${
+                          step.driveRush
+                            ? "border-emerald-300 bg-emerald-400 text-neutral-950"
+                            : "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-400/25"
+                        }`}
+                        type="button"
+                        onClick={() => toggleDriveRush(index)}
+                      >
+                        &gt;&gt;
+                      </button>
+                    ) : null}
+                  </div>
+                  <button
+                    className="h-10 rounded-md border border-white/10 px-3 text-sm font-semibold whitespace-nowrap text-stone-300 transition hover:border-red-300 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 md:col-start-2 xl:col-auto"
+                    type="button"
+                    disabled={combo.length === 1}
+                    onClick={() => removeMove(index)}
+                  >
+                    Remove
+                  </button>
+                  {index === 0 ? (
+                    <div className="space-y-3 rounded-md border border-white/10 bg-black/20 p-3 md:col-start-2 xl:col-end-4">
+                      <div className="text-xs font-bold uppercase tracking-[0.16em] text-stone-400">
+                        First Move Modifiers
+                      </div>
+                      <div className="grid gap-2 2xl:grid-cols-[1.35fr_1.35fr]">
+                        <div className="grid gap-px overflow-hidden rounded-md border border-white/10 bg-white/10 sm:grid-cols-3">
+                          {[
+                            ["normal", "Normal"],
+                            ["counter", "Counter"],
+                            ["punishCounter", "Punish Counter"],
+                          ].map(([value, label]) => {
+                            const hitType = value as FirstMoveHitType;
+                            const isActive =
+                              damageOptions.firstMoveHitType === hitType;
+                            const isLocked =
+                              (damageOptions.perfectParry &&
+                                hitType !== "punishCounter") ||
+                              (damageOptions.crush && hitType !== "normal");
+
+                            return (
+                              <button
+                                className={`min-h-10 px-3 text-xs font-bold whitespace-nowrap transition ${
+                                  isActive
+                                    ? "bg-red-500 text-white"
+                                    : isLocked
+                                      ? "bg-neutral-950 text-stone-600"
+                                      : "bg-neutral-900 text-stone-300 hover:bg-white/10"
+                                }`}
+                                disabled={isLocked}
+                                key={value}
+                                type="button"
+                                onClick={() => updateFirstMoveHitType(hitType)}
+                              >
+                                {label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div className="grid gap-2 sm:grid-cols-3">
+                          <button
+                            className={`min-h-10 rounded-md border px-3 text-xs font-bold whitespace-nowrap transition ${
+                              damageOptions.rawParryDriveRush
+                                ? "border-emerald-300 bg-emerald-400/20 text-emerald-100"
+                                : "border-white/10 bg-neutral-900 text-stone-300 hover:bg-white/10"
+                            }`}
+                            type="button"
+                            onClick={() =>
+                              toggleDamageOption("rawParryDriveRush")
+                            }
+                          >
+                            Raw Parry DR
+                          </button>
+                          <button
+                            className={`min-h-10 rounded-md border px-3 text-xs font-bold whitespace-nowrap transition ${
+                              damageOptions.perfectParry
+                                ? "border-sky-300 bg-sky-400/20 text-sky-100"
+                                : "border-white/10 bg-neutral-900 text-stone-300 hover:bg-white/10"
+                            }`}
+                            type="button"
+                            onClick={() => toggleDamageOption("perfectParry")}
+                          >
+                            Perfect Parry
+                          </button>
+                          <button
+                            className={`min-h-10 rounded-md border px-3 text-xs font-bold whitespace-nowrap transition ${
+                              damageOptions.crush
+                                ? "border-amber-300 bg-amber-400/20 text-amber-100"
+                                : "border-white/10 bg-neutral-900 text-stone-300 hover:bg-white/10"
+                            }`}
+                            type="button"
+                            onClick={() => toggleDamageOption("crush")}
+                          >
+                            Crush
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
                 </div>
-                <select
-                  className="h-10 w-full rounded-md border border-white/10 bg-neutral-900 px-3 text-sm text-white outline-none transition focus:border-red-300"
-                  value={step.moveId}
-                  onChange={(event) => updateMove(index, event.target.value)}
-                >
-                  {mBison.moves.map((move) => (
-                    <option key={move.id} value={move.id}>
-                      {getMoveLabel(move)}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  className="h-10 rounded-md border border-white/10 px-3 text-sm font-semibold text-stone-300 transition hover:border-red-300 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-                  type="button"
-                  disabled={combo.length === 1}
-                  onClick={() => removeMove(index)}
-                >
-                  删除
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
         <aside className="rounded-lg border border-white/10 bg-neutral-950/55 p-5 shadow-2xl shadow-black/30">
-          <h2 className="text-xl font-bold text-white">计算结果</h2>
+          <h2 className="text-xl font-bold text-white">Damage Result</h2>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="rounded-lg bg-red-500 px-4 py-4 text-white">
-              <div className="text-sm font-semibold opacity-80">总伤害</div>
+              <div className="text-sm font-semibold opacity-80">Total Damage</div>
               <div className="mt-1 text-4xl font-black">{result.totalDamage}</div>
             </div>
             <div className="rounded-lg border border-white/10 bg-white/[0.04] px-4 py-4">
-              <div className="text-sm font-semibold text-stone-400">剩余体力</div>
+              <div className="text-sm font-semibold text-stone-400">
+                Remaining Health
+              </div>
               <div className="mt-1 text-4xl font-black text-white">
                 {result.remainingHealth}
               </div>
@@ -164,39 +731,41 @@ export default function Home() {
           </div>
 
           <div className="mt-5 overflow-hidden rounded-lg border border-white/10">
-            <div className="grid grid-cols-[1fr_4.5rem_4.5rem] bg-white/[0.06] px-3 py-2 text-xs font-bold uppercase tracking-[0.16em] text-stone-400">
-              <span>Hit</span>
-              <span className="text-right">补正</span>
-              <span className="text-right">伤害</span>
+            <div className="grid grid-cols-[minmax(0,1fr)_5rem_5rem] bg-white/[0.06] px-3 py-2 text-xs font-bold uppercase tracking-[0.16em] text-stone-400">
+              <span>Hit ({result.hits.length})</span>
+              <span className="text-right">Scaling</span>
+              <span className="text-right">Damage</span>
             </div>
-            <div className="max-h-[22rem] overflow-auto">
-              {result.hits.map((hit, index) => (
+            <div>
+              {damageRows.map((row) => (
                 <div
-                  className="grid grid-cols-[1fr_4.5rem_4.5rem] gap-2 border-t border-white/10 px-3 py-3 text-sm"
-                  key={`${hit.moveId}-${hit.hitIndex}-${index}`}
+                  className="grid grid-cols-[minmax(0,1fr)_5rem_5rem] gap-2 border-t border-white/10 px-3 py-3 text-sm"
+                  key={row.key}
                 >
-                  <div>
-                    <div className="font-semibold text-white">
-                      {hit.moveName}
-                      {hit.hitIndex > 1 ? ` #${hit.hitIndex}` : ""}
+                  <div className="min-w-0">
+                    <div className="break-words font-semibold text-white">
+                      {row.moveName}
+                      <span className="ml-2 whitespace-nowrap text-xs font-bold text-stone-500">
+                        {row.hitLabel}
+                      </span>
                     </div>
                     <div className="mt-1 text-xs text-stone-500">
-                      基础 {hit.baseDamage} / 累计 {hit.runningTotal}
+                      Base {row.baseDamageLabel} / Total {row.runningTotal}
+                      {row.damageBonus > 1
+                        ? ` / Bonus ${formatScaling(row.damageBonus)}`
+                        : ""}
                     </div>
                   </div>
-                  <div className="text-right font-semibold text-stone-300">
-                    {formatScaling(hit.scaling)}
+                  <div className="whitespace-nowrap text-right font-semibold text-stone-300">
+                    {row.scalingLabel}
                   </div>
-                  <div className="text-right font-black text-red-200">
-                    {hit.scaledDamage}
+                  <div className="whitespace-nowrap text-right font-black text-red-200">
+                    {row.scaledDamage}
                   </div>
                 </div>
               ))}
             </div>
           </div>
-          <p className="mt-4 text-xs leading-5 text-stone-500">
-            当前算法为第一阶段简化模型：每次命中后补正降低 10%，最低 10%；招式可通过 JSON 覆盖后续补正和最低补正。
-          </p>
         </aside>
       </section>
     </main>

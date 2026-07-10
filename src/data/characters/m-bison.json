@@ -9,6 +9,15 @@
   ],
   "moves": [
     {
+      "id": "drive-parry",
+      "name": "Drive Parry",
+      "input": "MP + MK",
+      "notation": "Parry",
+      "category": "system",
+      "damage": 0,
+      "notes": "System option. Does not deal damage or advance combo scaling. Can be canceled into raw Drive Rush."
+    },
+    {
       "id": "5lp",
       "name": "Standing Light Punch",
       "input": "LP",
@@ -16,7 +25,9 @@
       "category": "normal",
       "damage": 300,
       "startup": 5,
-      "cancel": ["chain", "special", "super"]
+      "hitAdvantage": 4,
+      "cancel": ["chain", "special", "super"],
+      "starterScalingProfile": "lightNormalOr2mk"
     },
     {
       "id": "5mp",
@@ -26,6 +37,7 @@
       "category": "normal",
       "damage": 600,
       "startup": 8,
+      "hitAdvantage": 6,
       "cancel": ["special", "super", "targetCombo"]
     },
     {
@@ -35,7 +47,42 @@
       "notation": "5HP",
       "category": "normal",
       "damage": 1000,
-      "startup": 19
+      "startup": 19,
+      "hitAdvantage": 6,
+      "starterScalingProfile": "starter20",
+      "notes": "Applies 20% starter scaling when beginning a combo."
+    },
+    {
+      "id": "5lk",
+      "name": "Standing Light Kick",
+      "input": "LK",
+      "notation": "5LK",
+      "category": "normal",
+      "damage": 300,
+      "startup": 4,
+      "hitAdvantage": 3,
+      "driveRushCancelable": true,
+      "starterScalingProfile": "lightNormalOr2mk"
+    },
+    {
+      "id": "5mk",
+      "name": "Standing Medium Kick",
+      "input": "MK",
+      "notation": "5MK",
+      "category": "normal",
+      "damage": 700,
+      "startup": 10,
+      "hitAdvantage": 2
+    },
+    {
+      "id": "5hk",
+      "name": "Standing Heavy Kick",
+      "input": "HK",
+      "notation": "5HK",
+      "category": "normal",
+      "damage": 900,
+      "startup": 13,
+      "hitAdvantage": 6
     },
     {
       "id": "2lp",
@@ -45,7 +92,9 @@
       "category": "normal",
       "damage": 300,
       "startup": 4,
-      "cancel": ["chain", "special", "super"]
+      "hitAdvantage": 4,
+      "cancel": ["chain", "special", "super"],
+      "starterScalingProfile": "lightNormalOr2mk"
     },
     {
       "id": "2mp",
@@ -55,6 +104,7 @@
       "category": "normal",
       "damage": 600,
       "startup": 6,
+      "hitAdvantage": 5,
       "cancel": ["special", "super"]
     },
     {
@@ -65,6 +115,7 @@
       "category": "normal",
       "damage": 900,
       "startup": 10,
+      "hitAdvantage": 0,
       "cancel": ["special", "super"]
     },
     {
@@ -75,7 +126,9 @@
       "category": "normal",
       "damage": 200,
       "startup": 5,
-      "cancel": ["chain"]
+      "hitAdvantage": 4,
+      "cancel": ["chain"],
+      "starterScalingProfile": "lightNormalOr2mk"
     },
     {
       "id": "2mk",
@@ -85,9 +138,99 @@
       "category": "normal",
       "damage": 500,
       "startup": 8,
+      "hitAdvantage": -2,
       "cancel": ["special", "super"],
-      "followupScalingPenalty": 0.2,
-      "notes": "Applies 20% damage scaling to follow-up combo hits."
+      "starterScalingProfile": "lightNormalOr2mk",
+      "notes": "Uses light-normal/2MK starter scaling when beginning a combo."
+    },
+    {
+      "id": "2hk",
+      "name": "Crouching Heavy Kick",
+      "input": "Down + HK",
+      "notation": "2HK",
+      "category": "normal",
+      "damage": 900,
+      "startup": 11
+    },
+    {
+      "id": "6hp",
+      "name": "Psycho Hammer",
+      "input": "Forward + HP",
+      "notation": "6HP",
+      "category": "unique",
+      "damage": 800,
+      "startup": 22,
+      "hitAdvantage": 3
+    },
+    {
+      "id": "4hk",
+      "name": "Evil Knee",
+      "input": "Back + HK",
+      "notation": "4HK",
+      "category": "unique",
+      "damage": 800,
+      "startup": 10,
+      "hitAdvantage": 4,
+      "cancel": ["special", "super"],
+      "driveRushCancelable": true
+    },
+    {
+      "id": "3hk",
+      "name": "Hover Kick",
+      "input": "Down-forward + HK",
+      "notation": "3HK",
+      "category": "unique",
+      "damage": 900,
+      "startup": 15,
+      "hitAdvantage": 25,
+      "knockdown": true
+    },
+    {
+      "id": "tc-shadow-hammer",
+      "name": "Shadow Hammer",
+      "input": "MP, Forward + HP",
+      "notation": "5MP > 6HP",
+      "category": "targetCombo",
+      "damage": [600, 800],
+      "startup": 8,
+      "hitAdvantage": 3
+    },
+    {
+      "id": "tc-shadow-spear",
+      "name": "Shadow Spear",
+      "input": "MP, Down + HK",
+      "notation": "5MP > 2HK",
+      "category": "targetCombo",
+      "damage": [600, 700],
+      "startup": 8,
+      "hitAdvantage": 3
+    },
+    {
+      "id": "tc-hell-attack",
+      "name": "Hell Attack",
+      "input": "Jump MP, MP",
+      "notation": "j.MP > j.MP",
+      "category": "targetCombo",
+      "damage": [700, 700],
+      "startup": 8
+    },
+    {
+      "id": "jlp",
+      "name": "Jump Light Punch",
+      "input": "Jump + LP",
+      "notation": "j.LP",
+      "category": "jump",
+      "damage": 300,
+      "startup": 5
+    },
+    {
+      "id": "jmp",
+      "name": "Jump Medium Punch",
+      "input": "Jump + MP",
+      "notation": "j.MP",
+      "category": "jump",
+      "damage": 700,
+      "startup": 8
     },
     {
       "id": "jhp",
@@ -99,23 +242,75 @@
       "startup": 9
     },
     {
-      "id": "6hp",
-      "name": "Psycho Hammer",
-      "input": "Forward + HP",
-      "notation": "6HP",
-      "category": "unique",
-      "damage": 800,
-      "startup": 22
+      "id": "jlk",
+      "name": "Jump Light Kick",
+      "input": "Jump + LK",
+      "notation": "j.LK",
+      "category": "jump",
+      "damage": 300,
+      "startup": 5
     },
     {
-      "id": "4hk",
-      "name": "Evil Knee",
-      "input": "Back + HK",
-      "notation": "4HK",
-      "category": "unique",
+      "id": "jmk",
+      "name": "Jump Medium Kick",
+      "input": "Jump + MK",
+      "notation": "j.MK",
+      "category": "jump",
+      "damage": 500,
+      "startup": 7
+    },
+    {
+      "id": "jhk",
+      "name": "Jump Heavy Kick",
+      "input": "Jump + HK",
+      "notation": "j.HK",
+      "category": "jump",
       "damage": 800,
-      "startup": 10,
-      "cancel": ["special", "super"]
+      "startup": 10
+    },
+    {
+      "id": "46lp",
+      "name": "Psycho Crusher (Light)",
+      "input": "Back charge, forward + LP",
+      "notation": "[4]6LP",
+      "category": "special",
+      "damage": 1200,
+      "startup": 14,
+      "starterScalingProfile": "starter30",
+      "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1200, 500."
+    },
+    {
+      "id": "46mp",
+      "name": "Psycho Crusher (Medium)",
+      "input": "Back charge, forward + MP",
+      "notation": "[4]6MP",
+      "category": "special",
+      "damage": 1400,
+      "startup": 20,
+      "starterScalingProfile": "starter30",
+      "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1400, 500."
+    },
+    {
+      "id": "46hp",
+      "name": "Psycho Crusher (Heavy)",
+      "input": "Back charge, forward + HP",
+      "notation": "[4]6HP",
+      "category": "special",
+      "damage": 1600,
+      "startup": 24,
+      "starterScalingProfile": "starter30",
+      "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1600, 500."
+    },
+    {
+      "id": "46pp",
+      "name": "Psycho Crusher (Overdrive)",
+      "input": "Back charge, forward + PP",
+      "notation": "[4]6PP",
+      "category": "special",
+      "damage": [400, 400, 500],
+      "startup": 16,
+      "starterScalingProfile": "starter30",
+      "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1300, 500."
     },
     {
       "id": "236lk",
@@ -124,7 +319,9 @@
       "notation": "236LK",
       "category": "special",
       "damage": [300, 500],
-      "startup": 13
+      "startup": 13,
+      "starterScalingProfile": "starter30",
+      "notes": "Applies 30% starter scaling when beginning a combo."
     },
     {
       "id": "236mk",
@@ -133,7 +330,9 @@
       "notation": "236MK",
       "category": "special",
       "damage": [300, 600],
-      "startup": 17
+      "startup": 17,
+      "starterScalingProfile": "starter20",
+      "notes": "Applies 20% starter scaling when beginning a combo."
     },
     {
       "id": "236hk",
@@ -152,7 +351,8 @@
       "category": "special",
       "damage": [250, 250, 300],
       "startup": 17,
-      "followupScalingPenalty": 0.2
+      "comboedIntoScalingHits": 2,
+      "notes": "When comboed into, counts as 2 hits of scaling for the next attack."
     },
     {
       "id": "214lp",
@@ -162,7 +362,7 @@
       "category": "special",
       "damage": [300, 400],
       "startup": 13,
-      "notes": "Plants a Psycho Mine on hit."
+      "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 500, 500."
     },
     {
       "id": "214mp",
@@ -172,7 +372,7 @@
       "category": "special",
       "damage": [300, 500],
       "startup": 17,
-      "notes": "Plants a Psycho Mine on hit."
+      "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 600, 500."
     },
     {
       "id": "214hp",
@@ -182,25 +382,90 @@
       "category": "special",
       "damage": [300, 600],
       "startup": 22,
-      "notes": "Plants a Psycho Mine on hit."
+      "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 700, 500."
     },
     {
-      "id": "46mp",
-      "name": "Psycho Crusher (Medium)",
-      "input": "Back charge, forward + MP",
-      "notation": "[4]6MP",
+      "id": "214pp",
+      "name": "Backfist Combo (Overdrive)",
+      "input": "Quarter-circle back + PP",
+      "notation": "214PP",
       "category": "special",
-      "damage": [500, 700],
-      "startup": 18
+      "damage": [400, 400, 400],
+      "startup": 17,
+      "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 400, 500, 400, 400."
     },
     {
-      "id": "46hp",
-      "name": "Psycho Crusher (Heavy)",
-      "input": "Back charge, forward + HP",
-      "notation": "[4]6HP",
+      "id": "head-press",
+      "name": "Head Press",
+      "input": "During Shadow Rise + K",
+      "notation": "Head Press",
       "category": "special",
-      "damage": [600, 800],
-      "startup": 21
+      "damage": 800,
+      "startup": 15
+    },
+    {
+      "id": "od-head-press",
+      "name": "Head Press (Overdrive)",
+      "input": "During OD Shadow Rise + K, or KK during Shadow Rise",
+      "notation": "OD Head Press",
+      "category": "special",
+      "damage": [400, 1600],
+      "startup": 15
+    },
+    {
+      "id": "skull-diver",
+      "name": "Somersault Skull Diver",
+      "input": "After Head Press + P",
+      "notation": "Skull Diver",
+      "category": "special",
+      "damage": 800,
+      "startup": 12
+    },
+    {
+      "id": "devil-reverse",
+      "name": "Devil Reverse",
+      "input": "During Shadow Rise + P",
+      "notation": "Devil Reverse",
+      "category": "special",
+      "damage": 800,
+      "startup": 16,
+      "notes": "Psycho Mine version: 800, 700, 500."
+    },
+    {
+      "id": "od-devil-reverse",
+      "name": "Devil Reverse (Overdrive)",
+      "input": "During OD Shadow Rise + P, or PP during Shadow Rise",
+      "notation": "OD Devil Reverse",
+      "category": "special",
+      "damage": [700, 700],
+      "startup": 16,
+      "notes": "Psycho Mine version: 700, 700, 700, 500."
+    },
+    {
+      "id": "psycho-mine",
+      "name": "Psycho Mine",
+      "input": "Psycho Mine detonation",
+      "notation": "Mine",
+      "category": "special",
+      "damage": 500
+    },
+    {
+      "id": "throw-forward",
+      "name": "Forward Throw",
+      "input": "Forward/Neutral + LP + LK",
+      "notation": "Throw",
+      "category": "throw",
+      "damage": 1200,
+      "startup": 5
+    },
+    {
+      "id": "throw-back",
+      "name": "Back Throw",
+      "input": "Back + LP + LK",
+      "notation": "Back Throw",
+      "category": "throw",
+      "damage": 1200,
+      "startup": 5
     },
     {
       "id": "sa1",
@@ -210,6 +475,7 @@
       "category": "super",
       "damage": 2000,
       "startup": 10,
+      "superArtLevel": 1,
       "minimumScaling": 0.3
     },
     {
@@ -220,6 +486,7 @@
       "category": "super",
       "damage": 3000,
       "startup": 24,
+      "superArtLevel": 2,
       "minimumScaling": 0.4
     },
     {
@@ -230,7 +497,9 @@
       "category": "super",
       "damage": 4000,
       "startup": 10,
-      "minimumScaling": 0.5
+      "superArtLevel": 3,
+      "minimumScaling": 0.5,
+      "notes": "Critical Art damage is 4500."
     }
   ]
 }
