@@ -1,0 +1,18 @@
+{
+    "title":  "Street Fighter 6/M.Bison/Data",
+    "pageid":  79191,
+    "slug":  "data",
+    "source":  "https://wiki.supercombo.gg/w/Street_Fighter_6/M.Bison/Data",
+    "api":  "https://wiki.supercombo.gg/api.php?action=parse\u0026page=Street%20Fighter%206%2FM.Bison%2FData\u0026prop=wikitext\u0026format=json",
+    "wikitextFile":  "pages/data.wikitext",
+    "fetchedAt":  "2026-07-10T16:58:45.3209575Z",
+    "revision":  {
+                     "revid":  365750,
+                     "parentid":  365742,
+                     "timestamp":  "2026-06-06T23:29:39Z",
+                     "user":  "Spabobin",
+                     "comment":  "/* [2]8KK~P or [2]8K~PP */"
+                 },
+    "bytes":  93367,
+    "lines":  2441
+}

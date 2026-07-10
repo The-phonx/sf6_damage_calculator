@@ -26,6 +26,8 @@
       "damage": 300,
       "startup": 5,
       "hitAdvantage": 4,
+      "hitstun": 17,
+      "driveRushCancelHitAdvantage": 5,
       "cancel": ["chain", "special", "super"],
       "starterScalingProfile": "lightNormalOr2mk"
     },
@@ -38,6 +40,8 @@
       "damage": 600,
       "startup": 8,
       "hitAdvantage": 6,
+      "hitstun": 24,
+      "driveRushCancelHitAdvantage": 14,
       "cancel": ["special", "super", "targetCombo"]
     },
     {
@@ -49,6 +53,7 @@
       "damage": 1000,
       "startup": 19,
       "hitAdvantage": 6,
+      "hitstun": 24,
       "starterScalingProfile": "starter20",
       "notes": "Applies 20% starter scaling when beginning a combo."
     },
@@ -61,7 +66,9 @@
       "damage": 300,
       "startup": 4,
       "hitAdvantage": 3,
+      "hitstun": 15,
       "driveRushCancelable": true,
+      "driveRushCancelHitAdvantage": 5,
       "starterScalingProfile": "lightNormalOr2mk"
     },
     {
@@ -72,7 +79,8 @@
       "category": "normal",
       "damage": 700,
       "startup": 10,
-      "hitAdvantage": 2
+      "hitAdvantage": 2,
+      "hitstun": 22
     },
     {
       "id": "5hk",
@@ -82,7 +90,8 @@
       "category": "normal",
       "damage": 900,
       "startup": 13,
-      "hitAdvantage": 6
+      "hitAdvantage": 6,
+      "hitstun": 29
     },
     {
       "id": "2lp",
@@ -93,6 +102,8 @@
       "damage": 300,
       "startup": 4,
       "hitAdvantage": 4,
+      "hitstun": 16,
+      "driveRushCancelHitAdvantage": 5,
       "cancel": ["chain", "special", "super"],
       "starterScalingProfile": "lightNormalOr2mk"
     },
@@ -105,6 +116,8 @@
       "damage": 600,
       "startup": 6,
       "hitAdvantage": 5,
+      "hitstun": 22,
+      "driveRushCancelHitAdvantage": 12,
       "cancel": ["special", "super"]
     },
     {
@@ -116,6 +129,8 @@
       "damage": 900,
       "startup": 10,
       "hitAdvantage": 0,
+      "hitstun": 27,
+      "driveRushCancelHitAdvantage": 17,
       "cancel": ["special", "super"]
     },
     {
@@ -127,6 +142,7 @@
       "damage": 200,
       "startup": 5,
       "hitAdvantage": 4,
+      "hitstun": 16,
       "cancel": ["chain"],
       "starterScalingProfile": "lightNormalOr2mk"
     },
@@ -139,6 +155,8 @@
       "damage": 500,
       "startup": 8,
       "hitAdvantage": -2,
+      "hitstun": 20,
+      "driveRushCancelHitAdvantage": 8,
       "cancel": ["special", "super"],
       "starterScalingProfile": "lightNormalOr2mk",
       "notes": "Uses light-normal/2MK starter scaling when beginning a combo."
@@ -160,7 +178,8 @@
       "category": "unique",
       "damage": 800,
       "startup": 22,
-      "hitAdvantage": 3
+      "hitAdvantage": 3,
+      "hitstun": 26
     },
     {
       "id": "4hk",
@@ -171,8 +190,10 @@
       "damage": 800,
       "startup": 10,
       "hitAdvantage": 4,
+      "hitstun": 25,
       "cancel": ["special", "super"],
-      "driveRushCancelable": true
+      "driveRushCancelable": true,
+      "driveRushCancelHitAdvantage": 15
     },
     {
       "id": "3hk",
@@ -193,7 +214,8 @@
       "category": "targetCombo",
       "damage": [600, 800],
       "startup": 8,
-      "hitAdvantage": 3
+      "hitAdvantage": 3,
+      "hitstun": 27
     },
     {
       "id": "tc-shadow-spear",
@@ -203,7 +225,8 @@
       "category": "targetCombo",
       "damage": [600, 700],
       "startup": 8,
-      "hitAdvantage": 3
+      "hitAdvantage": 3,
+      "hitstun": 27
     },
     {
       "id": "tc-hell-attack",

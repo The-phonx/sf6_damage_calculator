@@ -1,0 +1,71 @@
+== Introduction ==
+
+A mysterious, violent man cloaked in tattered rags, he is said to resemble the feared dictator known as Bison. With no memories or identity, he wanders the world, following only the cruel desires of his fractured mind and the raging Psycho Power within his fist. 
+
+'''M. Bison''' is a bully style character with '''oppressive special moves''' that can dominate the neutral, and '''powerful normals''' that make opponents think twice about contesting. He benefits from the system mechanics of SF6 more than most other characters - his iconic '''Double Knee Press''' (or Scissor Kick) is no longer a charge motion, and its strong frame data makes it a safe tool to pester opponents with when properly spaced. Drive Rush allows him to turn many of his errant hits into devastating combos, and OD '''Psycho Crusher''' is a fantastic anti-fireball tool that can beat many projectiles on reaction. His '''Hell Attack''' target combo (j.MP~j.MP) can punish poor jumps and leads to very high juggle damage on a successful callout.
+
+Once he's in, Bison has excellent pressure normals such as 5HP or 4HK that let him maintain advantage and whittle down the opponent's Drive Gauge until they crack. A key skill for playing Bison is gauging your opponent's temperament; waiting for the moment they run out of patience, then swatting them down for daring to press a button.
+
+While many of these strengths existed in previous iterations of the character, SF6 Bison has plenty of unique tools that bring him to another level. 6HP is an overhead that's on the slow side, but can easily catch opponents who've been conditioned to guard his plus-on-block normals. It even leads into a full combo when used from Drive Rush, giving Bison another layer of mixup beyond his usual repertoire.
+
+Last but certainly not least is his new special, '''Backfist Combo''', which implements the Psycho Mine from his SFV V-Trigger 2 into his moveset. Finishing combos with this attack leaves your opponent in a very dangerous position, as the mine explosion can either make certain moves safe (such as Psycho Crusher) or dramatically increase the combo damage off his more common starters. If his opponent makes the wrong guess, optimised Bison combos can absolutely shred their lifebar in one violent swing.
+
+Bison's main weakness is that, like most dictators, he is much weaker when he isn't in control. He lacks an invincible OD reversal, and while his supers have some invulnerability a savvy opponent can thwart your escape with a meaty jab. If you find yourself on the back foot as Bison, you'll have to rely on patient defense and the system mechanics until you find another opening to exert your dominance.
+
+If you want to control the pace of a match and make your opponent second guess every decision they make, give in to the Psycho Power and let M. Bison take the reins.
+
+
+{{ ReasonsToPick
+| pick=
+* '''The Purity of Unarmed Combat:''' Spectacular normals for poking, pressuring, and punishing alike.
+* '''War of Attrition:''' Plus frames combined with frame traps to enforce Bison's offense and chip away at the Drive Gauge.
+* '''High Mobility:''' Many ways to approach the opponent and circumvent projectiles.
+* '''Incomparable Power:''' Ridiculous combo damage when combining Psycho Mines with resources.
+| avoid=
+* '''Driven Back by Pitchforks:''' Having to outwit opponents that recognize when moves are unsafe or interruptable.
+* '''Limited Reversals:''' Only having Super Arts to get out of disadvantageous situations.
+* '''Uncontrolled Detonation:''' Managing Psycho Mines to make sure you make the most out of their explosions.
+}}
+
+===Classic & Modern Versions Comparison===
+
+{| class="wikitable" style="margin-left: auto; margin-right: auto;"
+|+ style="text-align:center;" | List of differences with Modern M. Bison
+|-
+! style="text-align:left;" | Missing Normals
+|
+* Standing Light Kick {{clr|L|(5LK)}}
+* Standing Heavy Kick {{clr|H|(5HK)}}
+|-
+! style="text-align:left;" | Missing Command Normals
+|
+* Hover Kick {{clr|H|(3HK)}}
+|-
+! style="text-align:left;" | Shortcut-Only Specials
+|
+* N/A
+|-
+! style="text-align:left;" | Assist Combos
+|
+* A[{{clr|L|L}}~{{clr|L|L}}~{{clr|L|L}}]: {{clr|L|2LK}} ~ {{clr|L|5LP}} ~ {{clr|L|L Double Knee Press}}
+** On Block: stops at {{clr|L|5LP}}
+** '''Auto-hitconfirm''' if opponent is hit by the 2nd light in the string
+* A[{{clr|M|M}}~{{clr|M|M}}~{{clr|M|M}}]: {{clr|M|2MP}} ~ {{clr|OD|OD Backfist Combo}} ~ {{clr|SA|SA2}}
+** On Block: stops at {{clr|OD|OD Backfist Combo}}
+** Burnout: {{clr|M|2MP}} ~ {{clr|M|M Backfist Combo}}
+* A[{{clr|H|H}} ~ {{clr|H|H}} ~ {{clr|H|H}} ~ {{clr|H|H}} ~ {{clr|H|H}}]: {{clr|M|5MP}} ~ {{clr|M|2MP}} ~ {{clr|OD|OD Double Knee Press}} ~ {{clr|M|M Psycho Crusher Attack}} ~ {{clr|SA|SA3}}
+** Burnout: {{clr|M|5MP}} ~ {{clr|M|2MP}} ~ {{clr|M|M Double Knee Press}} ~ {{clr|SA|SA3}}
+** On Block: stops at {{clr|M|2MP}}
+|-
+! style="text-align:left;" | Miscellaneous Changes
+|
+* Must let go of Auto button when performing 2nd hit of Shadow Hammer (A[{{clr|H|H}}]~{{clr|H|6H}}) / Shadow Spear (A[{{clr|H|H}}]~{{clr|H|2H}})
+* Shin Bison can only perform the PPP versions of Bison Warp with 6{{clr|L|L}}{{clr|M|M}}{{clr|H|H}} / 4{{clr|L|L}}{{clr|M|M}}{{clr|H|H}}
+** Cannot teleport in front of opponent, and backwards teleport is the short version
+|}
+
+<noinclude>
+[[Category:Street Fighter 6]]
+[[Category:M. Bison]]
+{{Navbox-SF6}}
+</noinclude>

@@ -80,9 +80,22 @@ function usesFrameLinkRules(move: MoveData): boolean {
 
 function isDriveRushEnhancedStep(
   combo: ComboStepInput[],
+  move: MoveData | undefined,
   index: number,
   damageOptions: ComboDamageOptions,
 ): boolean {
+  if (!move || move.category === "special" || move.category === "super") {
+    return false;
+  }
+
+  if (
+    move.category !== "normal" &&
+    move.category !== "unique" &&
+    !groundTargetComboMoveIds.has(move.id)
+  ) {
+    return false;
+  }
+
   if (index === 0) {
     return damageOptions.rawParryDriveRush;
   }
@@ -113,7 +126,7 @@ function canCompleteInternalTargetCombo(
 
   return (
     isCounterEnhancedStep(index, damageOptions) ||
-    isDriveRushEnhancedStep(combo, index, damageOptions)
+    isDriveRushEnhancedStep(combo, move, index, damageOptions)
   );
 }
 
@@ -130,7 +143,49 @@ function getEffectiveHitAdvantage(
   return (
     move.hitAdvantage +
     (index === 0 ? getFirstMoveHitAdvantageBonus(damageOptions) : 0) +
-    (isDriveRushEnhancedStep(combo, index, damageOptions)
+    (isDriveRushEnhancedStep(combo, move, index, damageOptions)
+      ? driveRushHitAdvantageBonus
+      : 0)
+  );
+}
+
+function getFrameLinkAdvantage(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions: ComboDamageOptions,
+): number | undefined {
+  if (
+    combo[index]?.driveRush &&
+    canDriveRushCancel(move.id) &&
+    typeof move.driveRushCancelHitAdvantage === "number"
+  ) {
+    return (
+      move.driveRushCancelHitAdvantage +
+      (index === 0 ? getFirstMoveHitAdvantageBonus(damageOptions) : 0) +
+      (isDriveRushEnhancedStep(combo, move, index, damageOptions)
+        ? driveRushHitAdvantageBonus
+        : 0)
+    );
+  }
+
+  return getEffectiveHitAdvantage(combo, move, index, damageOptions);
+}
+
+function getEffectiveHitstun(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions: ComboDamageOptions,
+): number | undefined {
+  if (typeof move.hitstun !== "number") {
+    return undefined;
+  }
+
+  return (
+    move.hitstun +
+    (index === 0 ? getFirstMoveHitAdvantageBonus(damageOptions) : 0) +
+    (isDriveRushEnhancedStep(combo, move, index, damageOptions)
       ? driveRushHitAdvantageBonus
       : 0)
   );
@@ -151,7 +206,7 @@ function getSelectedMoveFrameData(
     };
   }
 
-  const hitAdvantage = getEffectiveHitAdvantage(
+  const hitAdvantage = getFrameLinkAdvantage(
     combo,
     move,
     index,
@@ -193,9 +248,27 @@ function canSelectMoveAtIndex(move: MoveData, index: number): boolean {
   return index > 0 || move.category !== "system";
 }
 
-function canCancelIntoMove(previousMove: MoveData, nextMove: MoveData): boolean {
+function canCancelIntoMove(
+  combo: ComboStepInput[],
+  previousMove: MoveData,
+  nextMove: MoveData,
+  previousMoveIndex: number,
+  damageOptions: ComboDamageOptions,
+): boolean {
   if (nextMove.category === "special") {
-    return previousMove.cancel?.includes("special") ?? false;
+    const hitstun = getEffectiveHitstun(
+      combo,
+      previousMove,
+      previousMoveIndex,
+      damageOptions,
+    );
+
+    return Boolean(
+      previousMove.cancel?.includes("special") &&
+        typeof hitstun === "number" &&
+        typeof nextMove.startup === "number" &&
+        nextMove.startup + 1 <= hitstun,
+    );
   }
 
   return false;
@@ -213,13 +286,35 @@ function canLinkNormalAfterPreviousMove(
   if (
     !previousMove ||
     !usesFrameLinkRules(previousMove) ||
-    !usesFrameLinkRules(nextMove) ||
-    previousStep?.driveRush
+    !usesFrameLinkRules(nextMove)
   ) {
     return true;
   }
 
-  if (canCancelIntoMove(previousMove, nextMove)) {
+  if (previousStep?.driveRush && canDriveRushCancel(previousStep.moveId)) {
+    const driveRushCancelAdvantage = getFrameLinkAdvantage(
+      combo,
+      previousMove,
+      index - 1,
+      damageOptions,
+    );
+
+    return (
+      typeof driveRushCancelAdvantage === "number" &&
+      typeof nextMove.startup === "number" &&
+      nextMove.startup <= driveRushCancelAdvantage
+    );
+  }
+
+  if (
+    canCancelIntoMove(
+      combo,
+      previousMove,
+      nextMove,
+      index - 1,
+      damageOptions,
+    )
+  ) {
     return true;
   }
 
@@ -243,7 +338,7 @@ function canLinkNormalAfterPreviousMove(
     return typeof previousMove.hitAdvantage !== "number";
   }
 
-  const hitAdvantage = getEffectiveHitAdvantage(
+  const hitAdvantage = getFrameLinkAdvantage(
     combo,
     previousMove,
     index - 1,
@@ -258,6 +353,25 @@ function canLinkNormalAfterPreviousMove(
 }
 
 function canSelectComboMove(
+  move: MoveData,
+  index: number,
+): boolean {
+  return canSelectMoveAtIndex(move, index);
+}
+
+function canFrameLinkComboMove(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions: ComboDamageOptions,
+): boolean {
+  return (
+    canCompleteInternalTargetCombo(combo, move, index, damageOptions) &&
+    canLinkNormalAfterPreviousMove(combo, move, index, damageOptions)
+  );
+}
+
+function canChooseComboMove(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
@@ -265,10 +379,22 @@ function canSelectComboMove(
   limitNormalLinks: boolean,
 ): boolean {
   return (
-    canSelectMoveAtIndex(move, index) &&
+    canSelectComboMove(move, index) &&
     (!limitNormalLinks ||
-      (canCompleteInternalTargetCombo(combo, move, index, damageOptions) &&
-        canLinkNormalAfterPreviousMove(combo, move, index, damageOptions)))
+      canFrameLinkComboMove(combo, move, index, damageOptions))
+  );
+}
+
+function canShowMoveOption(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions: ComboDamageOptions,
+  limitNormalLinks: boolean,
+): boolean {
+  return (
+    move.id === combo[index]?.moveId ||
+    canChooseComboMove(combo, move, index, damageOptions, limitNormalLinks)
   );
 }
 
@@ -370,7 +496,7 @@ export default function Home() {
       const requestedMove = getMoveById(moveId);
       const move =
         requestedMove &&
-        canSelectComboMove(
+        canChooseComboMove(
           currentCombo,
           requestedMove,
           currentCombo.length,
@@ -379,7 +505,7 @@ export default function Home() {
         )
           ? requestedMove
           : mBison.moves.find((candidate) =>
-              canSelectComboMove(
+              canChooseComboMove(
                 currentCombo,
                 candidate,
                 currentCombo.length,
@@ -399,13 +525,7 @@ export default function Home() {
 
     if (
       !move ||
-      !canSelectComboMove(
-        combo,
-        move,
-        index,
-        damageOptions,
-        limitNormalLinks,
-      )
+      !canChooseComboMove(combo, move, index, damageOptions, limitNormalLinks)
     ) {
       return;
     }
@@ -563,6 +683,7 @@ export default function Home() {
 
           <div className="mt-5 space-y-3">
             {combo.map((step, index) => {
+              const selectedMove = getMoveById(step.moveId);
               const frameData = getSelectedMoveFrameData(
                 combo,
                 step.moveId,
@@ -571,15 +692,22 @@ export default function Home() {
               );
               const isDriveRushEnhanced = isDriveRushEnhancedStep(
                 combo,
+                selectedMove,
                 index,
                 damageOptions,
               );
+              const isDriveRushCanceling =
+                step.driveRush && canDriveRushCancel(step.moveId);
+              const isFrameLinkInvalid =
+                limitNormalLinks &&
+                selectedMove !== undefined &&
+                !canFrameLinkComboMove(combo, selectedMove, index, damageOptions);
 
               return (
                 <div
                   className={`grid gap-3 rounded-lg border border-white/10 p-3 md:grid-cols-[2.75rem_minmax(0,1fr)] xl:grid-cols-[2.75rem_minmax(0,1fr)_6.5rem] ${
-                    isDriveRushEnhanced
-                      ? "bg-emerald-400/[0.08]"
+                    isFrameLinkInvalid
+                      ? "bg-red-400/[0.10]"
                       : "bg-white/[0.03]"
                   }`}
                   key={`${step.moveId}-${index}`}
@@ -600,7 +728,7 @@ export default function Home() {
                     >
                       {mBison.moves
                         .filter((move) =>
-                          canSelectComboMove(
+                          canShowMoveOption(
                             combo,
                             move,
                             index,
@@ -615,7 +743,13 @@ export default function Home() {
                         ))}
                     </select>
                     {limitNormalLinks ? (
-                      <div className="flex h-10 w-9 shrink-0 items-center justify-center text-base font-medium text-stone-200">
+                      <div
+                        className={`flex h-10 w-9 shrink-0 items-center justify-center text-base font-medium ${
+                          isDriveRushEnhanced || isDriveRushCanceling
+                            ? "text-emerald-300"
+                            : "text-stone-200"
+                        }`}
+                      >
                         {frameData.advantage}
                       </div>
                     ) : null}

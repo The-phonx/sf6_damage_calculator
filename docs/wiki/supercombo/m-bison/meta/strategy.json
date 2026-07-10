@@ -1,0 +1,18 @@
+{
+    "title":  "Street Fighter 6/M.Bison/Strategy",
+    "pageid":  79193,
+    "slug":  "strategy",
+    "source":  "https://wiki.supercombo.gg/w/Street_Fighter_6/M.Bison/Strategy",
+    "api":  "https://wiki.supercombo.gg/api.php?action=parse\u0026page=Street%20Fighter%206%2FM.Bison%2FStrategy\u0026prop=wikitext\u0026format=json",
+    "wikitextFile":  "pages/strategy.wikitext",
+    "fetchedAt":  "2026-07-10T16:58:45.3209575Z",
+    "revision":  {
+                     "revid":  352827,
+                     "parentid":  343445,
+                     "timestamp":  "2026-02-08T21:07:50Z",
+                     "user":  "Ghostfeint",
+                     "comment":  "Making the category consistent"
+                 },
+    "bytes":  13210,
+    "lines":  226
+}

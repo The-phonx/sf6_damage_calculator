@@ -1,0 +1,331 @@
+{{Character Subnav SF6 | chara=M.Bison | tag=Bison }}
+{{#vardefine:player|M.Bison}}
+{{Ambox | border=yellow | icon=Icon_warning.png | type=Matchup Favorability| info=Favorability ratings are based on data collected by [https://twitter.com/catcammy6/status/2033688620955992534 @CatCammy6] on Twitter based on ranked matches of similarly-skilled high rank players. This should not be taken as 100% factual, as even highly ranked players may lack information due to the rarity of certain matchups. These stats may also differ from those found at other levels of play.<br>'''Most recent data update:''' 16 March 2026}}
+<!--- Use {{sf6-adv|VM/M/E/P/VP|x%}} template for matchup win percentage. VM <45 / M 45-48 / E 48-52 / P 52-55 / VP >55  --->
+
+'''Click the character's portrait to open their Wiki page.'''
+
+=====<font style="visibility:hidden; float:right">A.K.I.</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = A.K.I.
+| icon         = A.K.I.
+| favorability = {{sf6-adv|E|51.7%}}
+
+
+| data         = 
+A volatile matchup. 
+Her poison pressure is more consistent with its ease of application. Be aware of your health when you have the poison applied. One mistake at 60-70% can lead to death if she has the right resources.
+  
+Light whip (horizontal slash parallel to the ground) can be countered with drive impact. Some A.K.I players tend to do 2 successive whips with next to no delay in between. 
+
+L. Nightshade pulse (bubble projectile) has very long recovery. There is a decent window to ex crusher. DO NOT allow A.K.I to do this move for free after she hits sa1. You can punish with either ex crusher or sa2 (psycho punisher). If she does OD nightshade pulse, you will '''NOT''' be able to punish her. Should you OD crusher on her OD pulse and she tries to drive impact, you can cancel the OD crusher into sa2 or sa3 to beat it.
+
+Her double kick attack (heel strike) is minus on block (-3). If you are going to mash a 4f normal, be aware that she can land an easy perfect parry. Heel strike is commonly used after A.K.I st.hk, but it is '''NOT''' a true blockstring. If the A.K.I player is mindlessly doing the string, you can drive impact after the st.hk for a big punish. 
+
+You must respect A.K.I's anti air game. Her cr.hk is a fairly consistent anti air, countering mid to long range jump ins. She can also use her M. Serpent Lash and H. Serpent Lash to cover angles her cr.hk does not. Use shadow rise to alter your jump and bait out a response. 
+
+Her cr.mk is +1 on block by default, making it +4 if she does it from drive rush. '''Do not try to press after you block drive rush cr.mk'''. She uses this in tandem with her overhead to set up a powerful high low mixup, which becomes dangerous when you are affected by poison. 
+
+Her st.lk is a reliable answer to your l. knee press. Be sure of your spacing or risk getting punished.
+
+Her airborne 2.hp is attack that can only be used from a '''forward jump'''. It can only hit as a cross up. Keep in this in mind when she tries to do a corner reset. 
+
+
+}}
+
+=====<font style="visibility:hidden; float:right">Akuma</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Akuma
+| icon         = Akuma
+| favorability = {{sf6-adv|E|50.5%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Alex</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Alex
+| icon         = Alex
+| favorability = {{sf6-adv|E|?%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Blanka</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Blanka
+| icon         = Blanka
+| favorability = {{sf6-adv|M|47.6%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">C.Viper</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = C.Viper
+| icon         = Cviper
+| favorability = {{sf6-adv|P|52.5%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Cammy</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Cammy
+| icon         = Cammy
+| favorability = {{sf6-adv|M|47.7%}}
+| data         = 
+'''Beating Cammy's {{clr|SA|SA3}} Startup''': {{clr|H|HP Psycho Crusher ([4]6HP)}} hits Cammy
+* Useful if Cammy uses {{clr|SA|SA3}} on reaction to your {{clr|DR|Drive Rush}}; in neutral, you can just jump away.
+* Works because {{clr|SA|SA3}} is airborne for all of its active frames
+}}
+
+=====<font style="visibility:hidden; float:right">Chun-Li</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Chun-Li
+| icon         = Chun-Li
+| favorability = {{sf6-adv|E|50.6%}}
+| data         = 
+'''Serenity Stream''' stance will low-profile the following moves:
+* {{clr|L|5LP}}, {{clr|L|j.LP}}, {{clr|M|j.MP}}
+}}
+
+=====<font style="visibility:hidden; float:right">Dee Jay</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = DeeJay
+| icon         = DeeJay
+| favorability = {{sf6-adv|E|51.5%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Dhalsim</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Dhalsim
+| icon         = Dhalsim
+| favorability = {{sf6-adv|E|51.5%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Ed</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Ed
+| icon         = Ed
+| favorability = {{sf6-adv|M|45.6%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">E.Honda</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = E.Honda
+| icon         = Ehonda
+| favorability = {{sf6-adv|M|46.3%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Elena</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Elena
+| icon         = Elena
+| favorability = {{sf6-adv|E|50.3%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Guile</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Guile
+| icon         = Guile
+| favorability = {{sf6-adv|VP|55.5%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Ingrid</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Ingrid
+| icon         = Ingrid
+| favorability = {{sf6-adv|E|?%}}
+| data         = 
+
+}}
+
+=====<font style="visibility:hidden; float:right">Jamie</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Jamie
+| icon         = Jamie
+| favorability = {{sf6-adv|E|49.1%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">JP</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = JP
+| icon         = JP
+| favorability = {{sf6-adv|P|52.4%}}
+| data         = 
+<big>'''OD Amnesia Bombs:'''</big><br>
+* After blocking/parrying the first bomb, '''{{clr|M|instant j.MP/j.MK}}''' makes the second bomb whiff
+* Be careful if JP is nearby, as he can hit you during your prejump frames for a combo
+}}
+
+=====<font style="visibility:hidden; float:right">Juri</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Juri
+| icon         = Juri
+| favorability = {{sf6-adv|E|49.6%}}
+| data         = 
+You can scissor kick over her projectiles. It takes a little timing, and the version you use will vary. You can do this to catch them by surprise if they eagerly follow up behind it, but be aware that you may be punished depending on the distance if blocked or whiffed. 
+ 
+Her {{clr|M|5MP}} is plus {{sf6-adv|P|+2 on block}}. 
+
+Her {{clr|H|5HK}} is strong, but if they spam it too much you can drive impact through it. Do not allow them to press it mindlessly. 
+
+}}
+
+=====<font style="visibility:hidden; float:right">Ken</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Ken
+| icon         = Ken
+| favorability = {{sf6-adv|M|45.9%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Kimberly</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Kimberly
+| icon         = Kimberly
+| favorability = {{sf6-adv|M|47.3%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Lily</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Lily
+| icon         = Lily
+| favorability = {{sf6-adv|E|50.7%}}
+| data         = 
+
+You can drive impact her windstock {{clr|M|M}}/{{clr|H|H}} attacks, but be aware she can cancel in to {{clr|SA|SA3}} if she has it. 
+
+The closer she hits her condor spire, the more unsafe it becomes. You can use Psycho Crusher to beat this move outright.
+ 
+Her divekick is heavily unsafe on block, anywhere from -19 to -24. This is independent of whether she uses any resources to execute the attack. 
+
+If Lily is full screen, her approach becomes predictable, usually using an enhanced/OD Condor Spire to close the distance.  
+}}
+
+=====<font style="visibility:hidden; float:right">Luke</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Luke
+| icon         = Luke
+| favorability = {{sf6-adv|E|48.3%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">M.Bison</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = M.Bison
+| icon         = Mbison
+| favorability = {{sf6-adv|E|50%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Mai</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Mai
+| icon         = Mai
+| favorability = {{sf6-adv|E|49.7%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Manon</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Manon
+| icon         = Manon
+| favorability = {{sf6-adv|VM|44.9%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Marisa</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Marisa
+| icon         = Marisa
+| favorability = {{sf6-adv|E|51.1%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Rashid</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Rashid
+| icon         = Rashid
+| favorability = {{sf6-adv|E|48.8%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Ryu</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Ryu
+| icon         = Ryu
+| favorability = {{sf6-adv|E|48.6%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Sagat</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Sagat
+| icon         = Sagat
+| favorability = {{sf6-adv|E|51.8%}}
+| data         = 
+The matchup is fairly straight forward.
+Sagat wants to keep you at a range where his {{clr|M|5MK}} is not whiffed, forcing you to take risky decisions (potentially unsafe Scissor Kicks, more committal pokes in {{clr|M|5MK}} and {{clr|H|5HP}}, whiffing buttons) and making it difficult for you to punish his fireballs and buttons. It is a tightrope walk. 
+
+
+Sagat's normals are heavily disjointed, but leave lingering hurtboxes on whiff. Use your superior walk speed to make him whiff a normal, and punish him for it. Once you get in, do not recklessly swing at him. Play tactfully. You do not want to risk getting sloppy on offense, allowing him to turn the tables with a reversal or Perfect Parry.
+
+ 
+A new addition to Sagat's moveset is the Tiger Nexus, a Jinrai-type attack with three followups:
+* {{clr|L|[L]}} - an overhead kick that is unsafe on block
+* {{clr|M|[M]}} - a high kick (whiffs on crouch) that is {{sf6-adv|VP|+4 on Block}}
+* {{clr|H|[H]}} - a knee strike that gives advantage if blocked and launches on hit 
+You can mash and hit Sagat before either {{clr|M|[M]}} or {{clr|H|[H]}} are executed, but the {{clr|L|[L]}} follow up will hit you if you mash. 
+You CANNOT {{clr|DR|Drive Impact}} the {{clr|L|[L]}} or {{clr|M|[M]}} follow ups AFTER Sagat has already executed the move. You must do it before, during the initial knee strike of Tiger Nexus.
+ 
+
+Tiger Knee gives more advantage against crouching opponents, so be aware to change your stance when Sagat launches the attack. You can also opt to try and perfect parry it. 
+
+
+Tiger shot is more of an ancillary tool in Sagat's kit, as his projectile zoning is weaker in this game. 
+{{clr|L|L Shot}} is a very committal move from Sagat, allowing a counterattack with a plethora of options ({{clr|OD|OD Crusher}}, jumping in, {{clr|DR|Drive Impact}}). 
+{{clr|M|M}} and {{clr|H|H}} Shot are a bit stronger, but can be avoided by crouching. You CAN slide under his High Tiger Shots on reaction. 
+Sagat's projectile zoning (and other projectile zoning, for the most part) is weaker the further away you are. The more distance there is, the easier it is to react to them. This is why staying in his preferred range is dangerous, as it enables the unhindered use of all of his tools. 
+
+
+If Sagat throws any fireball after a throw tech, you can bypass it with {{clr|OD|OD Crusher}}. If he tries to throw a Low Shot, you can simply jump over and get a full punish. 
+
+
+If Sagat throws a fireball after hitting you with a {{clr|DR|Drive Reversal}}:
+* {{clr|L|[L]}} can be punished by {{clr|OD|OD Crusher}}
+* {{clr|M|[M]}} allows him to Tiger Uppercut the {{clr|OD|OD Crusher}}
+* {{clr|H|[H]}} {{clr|OD|[OD {{clr|L|L}}]}} {{clr|OD|[OD {{clr|M|M}}{{clr|H|H}}]}} beats it outright on wakeup
+
+
+Tiger Uppercut is self explanatory. {{clr|L|[L Uppercut]}} is the most commonly used anti air. You can bait out anti airs using Shadow Rise and its follow ups. In a pickle (for general use against characters with a DP), you can do {{clr|OD|OD Rise}} into {{clr|OD|OD Stomp}} and bait out a DP. Typically, they'll see the {{clr|OD|OD}} flash and assume you are trying to make a gimmicky play, and react to it. 
+
+Sagat does not have a natural throw loop. He must use {{clr|DR|Drive Rush}} to create one. 
+}}
+
+=====<font style="visibility:hidden; float:right">Terry</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Terry
+| icon         = Terry
+| favorability = {{sf6-adv|M|45.7%}}
+| data         = 
+}}
+
+=====<font style="visibility:hidden; float:right">Zangief</font>=====
+{{MatchupData-SF6 | player ={{#var:player}}
+| character    = Zangief
+| icon         = Zangief
+| favorability = {{sf6-adv|M|43.1%}}
+| data         = 
+}}
+
+
+{{Character Subnav SF6 | chara=M.Bison | tag=Bison }}
+{{Navbox-SF6}}
+[[Category:Street Fighter 6]]
+[[Category:M. Bison]]

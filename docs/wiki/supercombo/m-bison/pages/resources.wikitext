@@ -1,0 +1,127 @@
+{{Character Subnav SF6 | chara=M.Bison | tag=Bison }}
+
+== Patch History ==
+'''[https://wiki.supercombo.gg/w/Street_Fighter_6/Patch_Notes SF6 Full Patch History]'''
+<tabber> 
+|-| 2.0202 =
+{| class="wikitable" style="margin:auto;width:100%"
+|
+* Devil Reverse + Psycho Mine ([2]8K~P + Mine)
+** Fixed issue where the Psycho Mine would stay embedded if a {{clr|DR|Drive Reversal}} was performed after blocking the 2nd hit
+* Devil Reverse + Psycho Mine ([2]8K/{{clr|OD|KK}}~P + Mine) / Somersault Skull Diver ([2]8K/{{clr|OD|KK}}~K~P + Mine)
+** Fixed issue where the attack could not hit from behind under some circumstances, causing M. Bison to whiff through the opponent's body
+|-| 1.10 =
+{| class="wikitable" style="margin:auto;width:100%"
+|
+* {{clr|L|5LP}} active frames 3 -> 2; recovery 9 -> 11; total duration 16 -> 17; hitstun 16 -> 17 (no change to Hit Advantage)
+** Block Advantage {{sf6-adv|M|-2}} -> {{sf6-adv|M|-3}}; Perfect Parry Advantage {{sf6-adv|VM|-10}} -> {{sf6-adv|VM|-11}}
+** {{clr|DR|Drive Rush}} cancel occurs 1f later (after 1st recovery frame); {{clr|DR|DR Cancel}} Block Advantage {{sf6-adv|M|-1}} -> {{sf6-adv|M|-2}}
+* {{clr|L|2LP}} {{clr|DR|Drive Rush}} momentum lasts 1f longer (stays closer, but harder to shimmy on block)
+* {{clr|L|2LK}} can now be chained 1f earlier (can no longer interrupt a chain into {{clr|L|5LP}}/{{clr|L|2LK}})
+* {{clr|M|5MK}} active frames 4 -> 3; recovery 16 -> 17 (no change to total duration); recovery hurtbox expanded forward and downward (can be whiff punished more reliably, especially with low pokes)
+* {{clr|H|5HP}} shifts Bison forward farther during startup, making his hurtbox easier to counterpoke; recovery on whiff/armor increased 17 -> 20
+** Only safe to {{clr|DR|DI}} if absorbed on the final 4 startup frames <br><br>
+
+* {{clr|L|LP Psycho Crusher Attack}} ({{clr|L|[4]6LP}}) startup reduced 16 -> 14; Knockdown advantage increased +20(+35) -> +24(+39) (can now cancel from lights and get midscreen oki)
+** Extends a large combo-only hitbox on the 1st active frame for consistency in max range cancels
+* {{clr|M|MP Psycho Crusher Attack}} ({{clr|M|[4]6MP}}) Knockdown advantage increased +20(+35) -> +24(+39)
+* {{clr|L|LP Backfist Combo}} ({{clr|L|214LP}}) hit recovery 25 -> 28; KD Advantage +24 -> +21; farther knockback on hit (much worse midscreen oki)
+* {{clr|M|MP Backfist Combo}} ({{clr|M|214MP}}) hit recovery 26 -> 29; KD Advantage +23 -> +20; farther knockback on hit (much worse midscreen oki)
+* {{clr|OD|OD Backfist Combo}} ({{clr|OD|214PP}}) extends a combo-only hitbox on 1st hit for consistency; final hit knockdown leaves opponent closer
+|-| 1.09 =
+{| class="wikitable" style="margin:auto;width:100%"
+|
+* {{clr|DR|Drive Impact}}
+** Forward movement now begins on frame 2 instead of frame 13
+** Hitbox, hurtbox, armor box, and collision box adjusted to keep overall range and properties similar to before
+|-| 1.08 =
+{| class="wikitable" style="margin:auto;width:100%"
+|
+* {{clr|H|2HK}}
+** Blockstun decreased 18 → 17
+** Block Advantage decreased {{sf6-adv|VM|-11}} → {{sf6-adv|VM|-12}}
+* {{clr|L|j.LK}}
+** Cross-up hitbox extended backwards to match {{clr|M|j.MK}}
+* {{clr|H|Evil Knee}} ({{clr|H|4HK}})
+** Drive Damage on Block decreased 5000 → 3000
+* {{clr|OD|OD Double Knee Press}} ({{clr|OD|236KK}})
+** Now counts as 2 hits of scaling when comboed into
+* {{clr|M|MP Psycho Crusher}} ({{clr|M|[4]6MP}})
+** Drive Gain increased 2500 → 3500 (regular) / 4500 → 5500 (Mine Detonation)
+* {{clr|H|HP Psycho Crusher}} ({{clr|H|[4]6HP}})
+** Drive Gain increased 3000 → 5000 (regular) / 5000 → 7000 (Mine Detonation)
+* {{clr|OD|OD Psycho Crusher}} ({{clr|OD|[4]6PP}})
+** Damage on Mine Detonation decreased 2000 → 1600 (no change to Chip damage)
+** Drive Damage on Block decreased 10000 → 5000 (regular) / 13000 → 8000 (Mine Detonation)
+* Shadow Rise ([2]8K)
+** New hurtbox around M. Bison's feet added to meterless versions (invincible to projectiles)
+* Devil Reverse ([2]8K~P)
+** Downward hitbox reduced
+** Arm hurtbox is expanded forward on frame 9~ and forward/downward during active frames
+* Devil Reverse + Psycho Mine ([2]8K~P + Mine)
+** Blockstun increased 76 → 80 (total) 
+** Landing recovery reduced 10 → 8
+*** These combined changes improve the Block Advantage by 6f and the KD Advantage by 2f
+** Fixed bug where Psycho Mine would not detonate at the lowest height
+|-| 1.07 =
+{| class="wikitable" style="margin:auto;width:100%"
+|
+* Fixed issue where Psycho Mine could remain embedded after detonation, allowing two activations in one combo
+** Applied to {{clr|OD|OD Psycho Crusher Attack}} and Regular/{{clr|OD|OD}} Devil Reverse
+* {{clr|DR|Drive Reversal}}
+** Reduced horizontal range of the attack hitbox and proximity guard hitbox
+* Double Knee Press (236K)
+** Reduced pushback on block and reduced the recovery hurtbox width by the same amount
+** No real change to the punishable ranges, but follow-up combos are more consistent when a punish does connect
+*** This also makes it harder for M. Bison to set up a spacing trap afterwards
+** Fixed issue where if only the 1st hit connected, M. Bison would incur 5f extra whiff recovery that was intended for a fully-whiffed version
+* Psycho Crusher Attack ([4]6P/{{clr|OD|PP}})
+** Fixed issue where the hurtbox after passing through the opponent was different while in Burnout
+* Psycho Crusher Attack + Psycho Mine ([4]6P + Mine)
+** Can now only be canceled into {{clr|SA|SA3}} after connecting with the opponent
+*** This fixes an issue where after colliding with a projectile, the Psycho Crusher would whiff along with the {{clr|SA|SA3}}
+*** Now must connect with the opponent before the {{clr|SA|SA3}} cancel can occur
+** Fixed issue where the attack would be canceled mid-animation if it collided with a projectile after hitting the opponent
+* {{clr|OD|OD Psycho Crusher Attack + Psycho Mine}} ({{clr|OD|[4]6PP + Mine}})
+** After the first 2 attacks are Perfect Parried, the 3rd hit will only trigger a Mine detonation on hit
+** Fixed issue where extra combo scaling was applied to follow-ups when only this 3rd hit connected
+* Backfist Combo + Psycho Mine (214P + Mine)
+** Fixed issue where the Mine would detonate when the first hit was Perfect Parried and the 2nd hit whiffed
+* {{clr|OD|OD Backfist Combo + Psycho Mine}} ({{clr|OD|214PP + Mine}})
+** Detonation occurs 2 frames later and tweaked the hitstun/blockstun properties (less likely to whiff when the opponent is launched high on the screen)
+** Fixed issue where the Mine would detonate when any hit was Perfect Parried and later hits whiffed
+*** The Mine will still detonate after a Perfect Parry if any later hits connect on hit, block, parry, or armor
+* {{clr|OD|OD Devil Reverse}} / Devil Reverse + Psycho Mine ([2]8K~{{clr|OD|PP}} or [2]8K~P/{{clr|OD|PP}} + Mine)
+** Expanded collision box downward after the 1st hit connects
+** Fixed issue that caused later hits to occur on the wrong side of the opponent
+* {{clr|SA|SA1}} ({{clr|SA|236236K}})
+** Fixed issue where the timer would not stop during the attack
+* {{clr|SA|SA2}} ({{clr|SA|214214K}})
+** Fixed issue that caused the timer to stop for longer than intended after the cinematic on hit
+** This also affects other elements like Drive Gauge recovery
+** Fixed training mode bug that prevented wake-up reversals from coming out after the cinematic
+|-| 1.06 =
+{| class="wikitable" style="margin:auto;width:100%"
+|
+* M. Bison Released
+|}
+</tabber>
+
+== Players to Watch ==
+{| class="wikitable"
+|-
+! Name !! CFN !! Social !! Twitch !! Youtube !! Notes
+|-
+| [https://liquipedia.net/fighters/??? Name] || [https://www.streetfighter.com/6/buckler/profile/??? CFN] || [https://twitter.com/??? X] || [https://www.twitch.tv/??? Twitch] || [https://www.youtube.com/??? YouTube] || Notes
+|}
+
+== Documents ==
+
+== Videos ==
+
+== Plain Text ==
+=== Psycho Mine - Avatar Characters ===
+Any cinematic move can remove the Psycho Mine from the opponent, even ones you wouldn't expect (unlike the regular version of M. Bison where only {{clr|SA|Supers}} and {{clr|OD|OD Head Press}} do this).
+
+{{Navbox-SF6}}
+[[Category: Street Fighter 6]]

@@ -1,0 +1,18 @@
+{
+    "title":  "Street Fighter 6/M.Bison/Combos",
+    "pageid":  79192,
+    "slug":  "combos",
+    "source":  "https://wiki.supercombo.gg/w/Street_Fighter_6/M.Bison/Combos",
+    "api":  "https://wiki.supercombo.gg/api.php?action=parse\u0026page=Street%20Fighter%206%2FM.Bison%2FCombos\u0026prop=wikitext\u0026format=json",
+    "wikitextFile":  "pages/combos.wikitext",
+    "fetchedAt":  "2026-07-10T16:58:45.3209575Z",
+    "revision":  {
+                     "revid":  367694,
+                     "parentid":  356934,
+                     "timestamp":  "2026-06-28T13:26:14Z",
+                     "user":  "SlimBalls",
+                     "comment":  ""
+                 },
+    "bytes":  57778,
+    "lines":  737
+}

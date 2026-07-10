@@ -1,0 +1,226 @@
+{{TOClimit|3}}
+{{Character Subnav SF6 | chara=M.Bison | tag=Bison }}
+
+== Neutral ==
+TO-DO
+
+<br>
+
+== Offense ==
+=== Frame Traps ===
+TO-DO
+
+<br>
+
+=== Okizeme and Mixups ===
+After '''Backfist Combo''', Bison can use an immediate '''Psycho Crusher''' to gain frame advantage on block. This is susceptible to Perfect Parry as well as any reversals with full or anti-air invincibility. It can also lose to {{clr|DR|Drive Impact}} if you use the wrong strength. In order to stay safe from {{clr|DR|DI}}, use these routes:
+* {{clr|L|LP Backfist}}, {{clr|L|LP Crusher}}
+* {{clr|H|HP Backfist}}, {{clr|M|MP Crusher}}
+Be aware that the first route into {{clr|L|LP Crusher}} oki can be backdashed midscreen by most of the cast. If there is any notable pushback before Backfist Combo (e.g. {{clr|L|2LK}}, {{clr|L|2LP}}, {{clr|L|5LK}} > {{clr|L|LP Backfist}}), then this route whiffs on everyone's backdash (except Marisa after {{clr|L|LP Backfist}}, {{clr|L|LP Crusher}}). If the opponent demonstrates that they are willing to backdash in this oki scenario, it may be worth using {{clr|H|HP Crusher}} despite the risk of {{clr|DR|DI}}. Be aware that {{clr|L|LP Backfist}}, {{clr|L|LP Crusher}} allows Bison to recover on the last possible frame against {{clr|DR|DI}, and as such will lose if {{clr|L|LP Crusher}} is not executed on time. 
+
+
+
+'''A special note of Frame Kills''': When next to a grounded opponent {{clr|L|5LK}} will still cause pushback on Bison. This property is not shared by {{clr|L|5LP}}, {{clr|L|2LP}}, or {{clr|L|2Lk}}. Due to this {{clr|L|5LP}} is the preferred Frame Kill as it allows Bison to Shimmy the opponent, allowing for more options and ambiguity to his Okizeme.
+
+
+'''Knockdown Advantage:''' All scenarios assume that opponent will Back Rise midscreen when possible, unless otherwise stated.
+
+{| class="wikitable"
+! style="width: 12%"| Knockdown !! style="width: 10%"| KD Adv. !! Oki/Notes
+|-
+| '''Forward Throw''' || +21 || In Corner:
+* +2 after Forward Dash for a Strike/Throw mix. 
+*Immediate {{clr|H|6HP}} is a risky mix up option unless timing the overhead with a Psycho Mine Detonation (See {{clr|H|HP Backfist}} for details)
+*Also allows for manual timing of a Strike/Throw/Shimmy mix. 
+*Can {{clr|4|Drive Rush}}, {{clr|H|4HK}} for an automatic meaty that is {{clr|VP|+9oH}} and {{clr|VP|+6oB}}
+Midscreen:
+*Can {{clr|4|Drive Rush}} with {{clr|H|4HK}}, {{clr|M|5MP}}, or {{clr|M|2MK}}for Midscreen Pressure but no Strike/Throw Mix vs Back Rise.
+
+|-
+| '''Back Throw''' || +18 || ?
+|-
+|-
+| '''{{clr|L|LP}}/{{clr|M|MP}} Psycho Crusher''' || {{clr|L|LP}}/{{clr|M|MP}} +24  || Midscreen:
+* +5 after Forward Dash allowing for:
+     a. Throw: Beats anything that isn't a throw, delay throw, or jump while also safe vs Back dash
+     b. {{clr|M|5MP}}: Beats all normals and throws, +0 on block
+     c. {{clr|H|4HK}}: Loses to 4f normals, beats throws, delayed throws, and delayed buttons, +1 on block
+In Corner:
+* +9 after Frame Kill {{clr|L|5LK}} allowing for:
+     a. Shimmy
+     b. {{clr|M|5MP}}: This hits Meaty for {{clr|VP|+8oH}} and {{clr|VP|+2oB}}, and is safe against {{clr|4|Drive Reversal}}
+     c. All of the Midscreen Oki
+|-
+|-
+| '''{{clr|L|LP Backfist}}''' || {{clr|L|214LP}} +21 || In Corner:
+*{{clr|H|6HP}}
+* +5 after Frame Kill {{clr|L|2LK}}
+     a. Throw: Beats anything that isn't a throw, delay throw, or jump while also safe vs Back dash
+     b. {{clr|M|5MP}}: Beats all normals and throws, +0 on block
+     c. {{clr|H|4HK}}: Loses to 4f normals, beats throws, delayed throws, and delayed buttons, +1 on block
+* +6 after Frame Kill {{clr|L|5LK}}
+     a. Shimmy
+     b. {{clr|M|5MP}}: Beats all normals and throws, +0 on block
+     c. Throw with slight delay
+* +2 after Forward Dash for Strike/Throw 
+|-
+|-
+| '''{{clr|M|MP Backfist}}''' || {{clr|M|214MP}} +20 || In Corner:
+*{{clr|H|6HP}}
+* +5 after Frame Kill {{clr|L|5LK}}
+     a. Throw: Beats anything that isn't a throw, delay throw, or jump while also safe vs Back dash
+     b. {{clr|M|5MP}}: Beats all normals and throws, +0 on block
+     c. {{clr|H|4HK}}: Loses to 4f normals, beats throws, delayed throws, and delayed buttons, +1 on block
+     d. Shimmy
+|-
+|-
+| '''{{clr|H|HP Backfist}}''' || {{clr|H|214HP}} +31 || 
+Midscreen: 
+*{{clr|M|MP Crusher}} gives Bison a way to close the gap without spending {{clr|4|Drive Gauge}}, while beating {{clr|4|Drive Impact}} and ending at +6 on block, though not without risk as it will lose to air invincible moves
+*{{clr|4|Drive Rush}} into Throw, {{clr|M|5MP}}, {{clr|H|4HK}}, are Bison's primary ways to close the gap as they are +4 and +5 on block while leading to high damage combos due to the Psycho Mine
+In Corner:
+*Forward Dash leaves Bison at +12 Point blank, allowing for Manually timed Throw/Shimmy or an auto timed Meaty {{clr|H|4HK}}.
+*Forward Dash, {{clr|H|4HK}} hits for {{clr|VP|+7oH/+4oB}}, leading to a variety of combos on hit hit and a dangerous strike/throw on block (throw is safe vs back dash)
+     Post Meaty {{clr|H|4HK}}, Throw:
+     a. Immediate {{clr|H|6HP}}
+     b. Delay {{clr|M|2MK}} > {{clr|L|236LK}}
+     After either of these options connect with the opponent, the Psycho Mine will Detonate, 
+     leading to a juggle combo on hit and Double Digit frame advantage on block.
+     Due to the threat of the above 50/50 mix (or just having a bomb planted on them), the opponent may 
+     attempt to parry or invincible reversal, so Throw and Shimmy are both valid options here. 
+|-
+|-
+| '''{{clr|OD|OD Backfist}}''' || {{clr|OD|214PP}} +24 || 
+Midscreen: TBD
+
+In Corner:
+* +9 after Frame Kill {{clr|L|5LK}} allowing for:
+     a. Shimmy
+     b. {{clr|M|5MP}}: This hits Meaty for {{clr|VP|+8oH}} and {{clr|VP|+2oB}}, and is safe against {{clr|4|Drive Reversal}}
+     c. Manually timed Throw
+|-
+
+| '''{{clr|4|Drive Impact}}'''<br>(No Crumple) || +35 || ?
+|-
+| '''{{clr|4|Drive Reversal}}''' || +23 || ?
+|-
+| '''{{clr|H|2HK}}''' || HKD +?<br>HKD +? (CH/PC)<br>KD +? (Juggle) || ?
+|-
+| '''{{clr|10|SA1}}''' || +11 || No Oki even in corner
+|-
+| '''{{clr|10|SA2}}''' || +23 || +4 after forward dash, but only close enough for Strike/Throw in corner
+|-
+| '''{{clr|10|SA3/CA}}''' || +15 || No Oki even in corner
+|}
+
+<br>
+
+=== vs. Burnout ===
+TO-DO
+
+<br>
+
+=== Drive Rush ===
+When canceling a normal into Drive Rush on block and following it up with another normal, there may be an interruptible gap in the blockstring. The following table lists these blockstring gaps when performed at the fastest possible timing. 
+
+{| class="wikitable"
+|-
+! Gap Value !! Meaning
+|-
+| {{SF6-Gap|N|0}} || '''True Blockstring''' (no gap) if input with fastest button timing; can still lose to [[Street_Fighter_6/Gauges#Drive_Reversal|Drive Reversal]]
+|-
+| {{SF6-Gap|S|1 to 4}} || Small blockstring gap; opponent can interrupt with an invincible reversal; a 4f gap can trade with 4f normal attack
+|-
+| {{SF6-Gap|L|5+}} || Large blockstring gap; opponent can interrupt without an invincible attack
+|-
+! colspan="2" | <div class="mw-collapsible mw-collapsed" data-expandtext="Absolute Guard - Video Explanation" data-collapsetext="Click to Hide Video"><div style="width:100%; padding-top:2em;">{{#ev:youtube|https://www.youtube.com/watch?v=Fbb-iXHqFw4||center}}</div></div>
+|}
+
+{| class="wikitable"
+|+ style="text-align: center | Drive Rush Cancel - Blockstring Gaps
+|-
+! !! {{clr|L|5LK}}/{{clr|L|2LP}} !! {{clr|L|5LP}}/{{clr|L|2LK}} !! {{clr|M|2MP}} !! {{clr|M|5MP}}/{{clr|M|2MK}} !! {{clr|M|5MK}}/{{clr|H|2HP}}/{{clr|H|4HK}} !! {{clr|H|2HK}} !! {{clr|H|5HK}} !! {{clr|H|3HK}} !! {{clr|H|5HP}} !! {{clr|H|6HP}}
+|- style="text-align: center
+! {{clr|L|5LP}}{{clr|DR|~DRC}}
+| {{SF6-Gap|L|6}} || {{SF6-Gap|L|7}} || {{SF6-Gap|L|8}} || {{SF6-Gap|L|10}} || {{SF6-Gap|L|12}} || {{SF6-Gap|L|13}} || {{SF6-Gap|L|15}} || {{SF6-Gap|L|17}} || {{SF6-Gap|L|21}} || {{SF6-Gap|L|24}}
+|- style="text-align: center
+! {{clr|L|2LP}}{{clr|DR|~DRC}}
+| {{SF6-Gap|L|5}} || {{SF6-Gap|L|6}} || {{SF6-Gap|L|7}} || {{SF6-Gap|L|9}} || {{SF6-Gap|L|11}} || {{SF6-Gap|L|12}} || {{SF6-Gap|L|14}} || {{SF6-Gap|L|16}} || {{SF6-Gap|L|20}} || {{SF6-Gap|L|23}}
+|- style="text-align: center
+! {{clr|L|5LK}}{{clr|DR|~DRC}}
+| {{SF6-Gap|S|3}} || {{SF6-Gap|S|4}} || {{SF6-Gap|L|5}} || {{SF6-Gap|L|7}} || {{SF6-Gap|L|9}} || {{SF6-Gap|L|10}} || {{SF6-Gap|L|12}} || {{SF6-Gap|L|14}} || {{SF6-Gap|L|18}} || {{SF6-Gap|L|21}}
+|- style="text-align: center
+! {{clr|M|2MK}}{{clr|DR|~DRC}}
+| {{SF6-Gap|N|0}} || {{SF6-Gap|S|1}} || {{SF6-Gap|S|2}} || {{SF6-Gap|S|4}} || {{SF6-Gap|L|6}} || {{SF6-Gap|L|7}} || {{SF6-Gap|L|9}} || {{SF6-Gap|L|11}} || {{SF6-Gap|L|15}} || {{SF6-Gap|L|18}} 
+|- style="text-align: center
+! {{clr|M|2MP}}{{clr|DR|~DRC}}
+| {{SF6-Gap|N|0}} || {{SF6-Gap|N|0}} || {{SF6-Gap|N|0}} || {{SF6-Gap|S|2}} || {{SF6-Gap|S|4}} || {{SF6-Gap|L|5}} || {{SF6-Gap|L|7}} || {{SF6-Gap|L|9}} || {{SF6-Gap|L|13}} || {{SF6-Gap|L|16}}
+|- style="text-align: center
+! {{clr|M|5MP}}{{clr|DR|~DRC}}
+| {{SF6-Gap|N|0}} || {{SF6-Gap|N|0}} || {{SF6-Gap|N|0}} || {{SF6-Gap|N|0}} || {{SF6-Gap|S|2}} || {{SF6-Gap|S|3}} || {{SF6-Gap|L|5}} || {{SF6-Gap|L|7}} || {{SF6-Gap|L|11}} || {{SF6-Gap|L|14}}
+|- style="text-align: center
+! {{clr|H|2HP}}{{clr|DR|~DRC}}
+| {{SF6-Gap|N|0}} || {{SF6-Gap|N|0}} || {{SF6-Gap|N|0}} || {{SF6-Gap|N|0}} || {{SF6-Gap|S|2}} || {{SF6-Gap|S|3}} || {{SF6-Gap|L|5}} || {{SF6-Gap|L|7}} || {{SF6-Gap|L|11}} || {{SF6-Gap|L|14}}
+|- style="text-align: center
+! {{clr|H|4HK}}{{clr|DR|~DRC}}
+| {{SF6-Gap|N|0}} || {{SF6-Gap|N|0}} || {{SF6-Gap|N|0}} || {{SF6-Gap|N|0}} || {{SF6-Gap|N|0}} || {{SF6-Gap|N|0}} || {{SF6-Gap|S|1}} || {{SF6-Gap|S|3}} || {{SF6-Gap|L|7}} || {{SF6-Gap|L|10}}
+|}
+
+
+The following table lists the general BnB combo routes when canceling a button into Drive Rush on hit. 
+
+{| class="wikitable"
+|+ style="text-align: center;" | Drive Rush Cancel - Combo Routes
+|-
+! Starter !! Hit Adv. !! Combo Route
+|-
+| {{clr|L|5LP}}{{clr|DR|~DRC}} || rowspan="3" style="text-align: center;" | {{sf6-adv|VP|+5}} || rowspan="3" | {{clr|L|5LP}}/{{clr|L|2LP}} ...
+|-
+| {{clr|L|5LK}}{{clr|DR|~DRC}}
+|-
+| {{clr|L|2LP}}{{clr|DR|~DRC}}
+|-
+| {{clr|M|2MK}}{{clr|DR|~DRC}} || style="text-align: center;" | {{sf6-adv|VP|+8}} || ?
+|-
+| {{clr|M|2MP}}{{clr|DR|~DRC}} || style="text-align: center;" | {{sf6-adv|VP|+12}} || ?
+|-
+| {{clr|M|5MP}}{{clr|DR|~DRC}} || style="text-align: center;" | {{sf6-adv|VP|+14}} || ?
+|-
+| {{clr|H|4HK}}{{clr|DR|~DRC}} || style="text-align: center;" | {{sf6-adv|VP|+15}} || ?
+|-
+| {{clr|H|2HP}}{{clr|DR|~DRC}} || style="text-align: center;" | {{sf6-adv|VP|+17}} || ?
+|}
+
+<br>
+
+== Defense ==
+=== Reversals ===
+* [[Street_Fighter_6/M.Bison#Level 1 Super (236236K)|'''{{clr|SA|SA1}} (236236K)''']] - Strike/Throw invincible with great range. The slow startup allows many characters to safely meaty with a light normal, and it loses to meaty projectiles.
+* [[Street_Fighter_6/M.Bison#Level 3 Super (236236P)|'''{{clr|SA|SA3/CA}} (236236P)''']] - Fully invincible, making it Bison's most consistent reversal. Like {{clr|SA|SA1}}, the slow startup can allow opponents to pressure with a safe meaty light normal.
+
+<br>
+
+=== Anti-Airs ===
+* [[Street_Fighter_6/M.Bison#2HP|'''{{clr|H|2HP}}''']] - Somewhat slow, but has a very consistent vertical hitbox. Causes a knockdown if the opponent hits a button during their jump.
+* [[Street_Fighter_6/M.Bison#5HK|'''{{clr|H|5HK}}''']] - Decent hitbox for ranged jump-ins, but slow and hard to use. Grants a much stronger juggle follow-up if it lands as a {{clr|PC|Punish Counter}}.
+* [[Street_Fighter_6/M.Bison#j.MP~j.MP|'''{{clr|M|j.MP}}~{{clr|M|j.MP}}''']] - A very strong air-to-air sequence that can be delayed for better advantage, guaranteeing a juggle after landing.
+* [[Street_Fighter_6/M.Bison#Psycho Crusher Attack (&#91;4&#93;6P)|'''Psycho Crusher Attack (&#91;4&#93;6P)''']] - Slow startup and requires charge, but gives great damage and allows a cancel into {{clr|SA|SA3}}. Great at punishing opponents who can stop their jump momentum like Cammy or Kimberly. The {{clr|OD|OD}} version is the most consistent overall for its speed, range, and safety if the opponent manages to land and block.
+
+<br>
+
+=== Anti-Projectile ===
+* [[Street_Fighter_6/M.Bison#Psycho Crusher Attack (&#91;4&#93;6P)|'''Psycho Crusher Attack (&#91;4&#93;6P)''']] - Meterless versions can clash with projectiles before continuing on to hit the opponent, but in practice this is difficult to use. The {{clr|OD|OD}} version will pass straight through fireballs and move more quickly, making it a more viable reaction counter. Even if you are too late, {{clr|OD|OD Psycho Crusher}} is safe on block, making it a low-risk option.
+* [[Street_Fighter_6/M.Bison#Devil Reverse (&#91;2&#93;8K~P)|'''Devil Reverse (&#91;2&#93;8K~P)''']] - If you are already jumping with Shadow Rise, holding forward during Devil Reverse may allow you to punish a fireball on reaction. 
+* [[Street_Fighter_6/M.Bison#Level 2 Super (214214K)|'''{{clr|SA|SA2}} (214214K)''']] - Relatively slow, but allows Bison to reach any spot on the screen with full invincibility. With good reactions, you can shut down the opponent's projectile game entirely.
+
+<br>
+
+== Fighting vs. M.Bison ==
+TO-DO
+
+<br>
+
+{{Character Subnav SF6 | chara=M.Bison | tag=Bison }}
+{{Navbox-SF6}}
+[[Category:Street Fighter 6]]
+[[Category:M. Bison]]

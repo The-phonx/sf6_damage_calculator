@@ -36,9 +36,11 @@ export interface MoveData {
   damage: DamageValue;
   startup?: number;
   hitAdvantage?: number;
+  hitstun?: number;
   knockdown?: boolean;
   cancel?: string[];
   driveRushCancelable?: boolean;
+  driveRushCancelHitAdvantage?: number;
   starterScalingProfile?: StarterScalingProfile;
   followupScalingPenalty?: number;
   comboedIntoScalingHits?: number;
