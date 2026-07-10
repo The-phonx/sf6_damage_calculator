@@ -652,32 +652,32 @@ export default function Home() {
                 {selectedNotation || "Select at least one move"}
               </p>
             </div>
-            <div className="flex gap-2">
-              <button
-                className={`rounded-md border px-3 py-2 text-sm font-semibold transition ${
-                  limitNormalLinks
-                    ? "border-sky-300 bg-sky-400/20 text-sky-100"
-                    : "border-white/15 text-stone-200 hover:border-white/35 hover:bg-white/10"
-                }`}
-                type="button"
-                onClick={() => setLimitNormalLinks((current) => !current)}
-              >
+            <div className="flex flex-col items-start gap-2 sm:items-end">
+              <div className="flex shrink-0 gap-2">
+                <button
+                  className="h-10 w-24 shrink-0 rounded-md border border-white/15 text-sm font-semibold text-stone-200 transition hover:border-white/35 hover:bg-white/10"
+                  type="button"
+                  onClick={resetCombo}
+                >
+                  Reset
+                </button>
+                <button
+                  className="h-10 w-28 shrink-0 rounded-md bg-red-500 text-sm font-semibold text-white transition hover:bg-red-400"
+                  type="button"
+                  onClick={() => addMove(defaultAddedMoveId)}
+                >
+                  Add Move
+                </button>
+              </div>
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-stone-300">
+                <input
+                  checked={limitNormalLinks}
+                  className="h-4 w-4 accent-sky-400"
+                  type="checkbox"
+                  onChange={() => setLimitNormalLinks((current) => !current)}
+                />
                 Frame Link Limit
-              </button>
-              <button
-                className="rounded-md border border-white/15 px-3 py-2 text-sm font-semibold text-stone-200 transition hover:border-white/35 hover:bg-white/10"
-                type="button"
-                onClick={resetCombo}
-              >
-                Reset
-              </button>
-              <button
-                className="rounded-md bg-red-500 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-400"
-                type="button"
-                onClick={() => addMove(defaultAddedMoveId)}
-              >
-                Add Move
-              </button>
+              </label>
             </div>
           </div>
 
