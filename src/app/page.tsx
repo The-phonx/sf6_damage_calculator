@@ -73,6 +73,7 @@ function usesFrameLinkRules(move: MoveData): boolean {
   return (
     move.category === "normal" ||
     move.category === "unique" ||
+    (move.category === "special" && typeof move.startup === "number") ||
     groundTargetComboMoveIds.has(move.id)
   );
 }
@@ -192,6 +193,14 @@ function canSelectMoveAtIndex(move: MoveData, index: number): boolean {
   return index > 0 || move.category !== "system";
 }
 
+function canCancelIntoMove(previousMove: MoveData, nextMove: MoveData): boolean {
+  if (nextMove.category === "special") {
+    return previousMove.cancel?.includes("special") ?? false;
+  }
+
+  return false;
+}
+
 function canLinkNormalAfterPreviousMove(
   combo: ComboStepInput[],
   nextMove: MoveData,
@@ -207,6 +216,10 @@ function canLinkNormalAfterPreviousMove(
     !usesFrameLinkRules(nextMove) ||
     previousStep?.driveRush
   ) {
+    return true;
+  }
+
+  if (canCancelIntoMove(previousMove, nextMove)) {
     return true;
   }
 
