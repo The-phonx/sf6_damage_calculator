@@ -14,5 +14,9 @@
   {
     "notation": "PC 5HK > 4HK >> [4]6HP >> 236236P",
     "damage": 5560
+  },
+  {
+    "notation": "PC 236HK > 2MP xx DR > 5MP > 2HP xx DR > 5HK > 4HK >> [4]6HP >> 236236P",
+    "damage": 6318
   }
 ]
