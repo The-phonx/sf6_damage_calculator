@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { mBison } from "@/lib/characters";
 import {
   calculateComboDamage,
@@ -49,6 +49,7 @@ const temporarilyHiddenMoveIds = new Set([
   "throw-back",
 ]);
 const driveRushHitAdvantageBonus = 4;
+const uncanceledDriveParryStartup = 45;
 const starterDamageOptions: ComboDamageOptions = {
   ...defaultComboDamageOptions,
   firstMoveHitType: "punishCounter",
@@ -63,6 +64,23 @@ interface LimitedJuggleState {
   active: boolean;
   endedInKnockdown: boolean;
   seenMoveIds: Set<string>;
+}
+
+interface TooltipProps {
+  children: ReactNode;
+  className?: string;
+  label: string;
+}
+
+function Tooltip({ children, className = "", label }: TooltipProps) {
+  return (
+    <div className={`group relative ${className}`}>
+      {children}
+      <div className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-neutral-950 px-2.5 py-1.5 text-xs font-semibold text-stone-100 opacity-0 shadow-xl shadow-black/40 transition duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+        {label}
+      </div>
+    </div>
+  );
 }
 
 function getFirstMoveHitAdvantageBonus(
@@ -186,6 +204,16 @@ function isAfterParryDriveRush(
   );
 }
 
+function isAfterAirborneParryDriveRush(
+  combo: ComboStepInput[],
+  index: number,
+): boolean {
+  return (
+    isAfterParryDriveRush(combo, index) &&
+    getLimitedJuggleStateBefore(combo, index).active
+  );
+}
+
 function entersLimitedJuggleStateAtIndex(
   combo: ComboStepInput[],
   move: MoveData,
@@ -193,7 +221,7 @@ function entersLimitedJuggleStateAtIndex(
 ): boolean {
   return (
     move.entersLimitedJuggleState === true ||
-    (isGroundNormalLikeMove(move) && isAfterParryDriveRush(combo, index))
+    (isGroundNormalLikeMove(move) && isAfterAirborneParryDriveRush(combo, index))
   );
 }
 
@@ -204,7 +232,7 @@ function canComboInLimitedJuggleStateAtIndex(
 ): boolean {
   return (
     move.canComboInLimitedJuggleState === true ||
-    (isGroundNormalLikeMove(move) && isAfterParryDriveRush(combo, index))
+    (isGroundNormalLikeMove(move) && isAfterAirborneParryDriveRush(combo, index))
   );
 }
 
@@ -364,6 +392,55 @@ function getMoveCancelFrameAdvantage(
   return hitAdvantage + move.activeFrames + move.recoveryFrames - 1;
 }
 
+function getEffectiveStartup(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+): number | undefined {
+  if (move.id === "drive-parry" && !combo[index]?.driveRush) {
+    return uncanceledDriveParryStartup;
+  }
+
+  return move.startup;
+}
+
+function getParryFrameAdvantage(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions: ComboDamageOptions,
+  moveCancelToggles: MoveCancelToggles,
+): number | undefined {
+  const previousMove = getMoveById(combo[index - 1]?.moveId);
+
+  if (
+    move.id !== "drive-parry" ||
+    !previousMove
+  ) {
+    return undefined;
+  }
+
+  const parryStartup = getEffectiveStartup(combo, move, index);
+
+  if (typeof parryStartup !== "number") {
+    return undefined;
+  }
+
+  const previousAdvantage = getFrameLinkAdvantage(
+    combo,
+    previousMove,
+    index - 1,
+    damageOptions,
+    moveCancelToggles,
+  );
+
+  if (typeof previousAdvantage !== "number") {
+    return undefined;
+  }
+
+  return previousAdvantage - parryStartup;
+}
+
 function getFrameLinkAdvantage(
   combo: ComboStepInput[],
   move: MoveData,
@@ -371,6 +448,16 @@ function getFrameLinkAdvantage(
   damageOptions: ComboDamageOptions,
   moveCancelToggles: MoveCancelToggles,
 ): number | undefined {
+  if (move.id === "drive-parry") {
+    return getParryFrameAdvantage(
+      combo,
+      move,
+      index,
+      damageOptions,
+      moveCancelToggles,
+    );
+  }
+
   if (
     combo[index]?.driveRush &&
     canDriveRushCancel(move.id) &&
@@ -408,10 +495,22 @@ function getSelectedMoveFrameData(
     };
   }
 
+  const startupLabel = `${formatStartupFrame(
+    getEffectiveStartup(combo, move, index),
+  )}f`;
+
   if (move.id === "drive-parry") {
     return {
-      advantage: "",
-      startup: index > 0 ? `${formatStartupFrame(move.startup)}f` : "",
+      advantage: formatFrameValue(
+        getParryFrameAdvantage(
+          combo,
+          move,
+          index,
+          damageOptions,
+          moveCancelToggles,
+        ),
+      ),
+      startup: startupLabel,
     };
   }
 
@@ -419,7 +518,7 @@ function getSelectedMoveFrameData(
     if (usesAirborneMoveCancelContext(combo, move, index)) {
       return {
         advantage: formatFrameValue(undefined),
-        startup: index > 0 ? `${formatStartupFrame(move.startup)}f` : "",
+        startup: startupLabel,
       };
     }
 
@@ -433,14 +532,14 @@ function getSelectedMoveFrameData(
 
     return {
       advantage: formatFrameValue(moveCancelAdvantage),
-      startup: index > 0 ? `${formatStartupFrame(move.startup)}f` : "",
+      startup: startupLabel,
     };
   }
 
   if (entersLimitedJuggleStateAtIndex(combo, move, index)) {
     return {
       advantage: "LJS",
-      startup: index > 0 ? `${formatStartupFrame(move.startup)}f` : "",
+      startup: startupLabel,
     };
   }
 
@@ -452,7 +551,7 @@ function getSelectedMoveFrameData(
   ) {
     return {
       advantage: "KD",
-      startup: index > 0 ? `${formatStartupFrame(move.startup)}f` : "",
+      startup: startupLabel,
     };
   }
 
@@ -466,7 +565,7 @@ function getSelectedMoveFrameData(
 
   return {
     advantage: formatFrameValue(hitAdvantage),
-    startup: index > 0 ? `${formatStartupFrame(move.startup)}f` : "",
+    startup: startupLabel,
   };
 }
 
@@ -792,6 +891,22 @@ function canLinkNormalAfterPreviousMove(
     !usesFrameLinkRules(nextMove)
   ) {
     return true;
+  }
+
+  if (previousMove.id === "drive-parry") {
+    const parryAdvantage = getFrameLinkAdvantage(
+      combo,
+      previousMove,
+      index - 1,
+      damageOptions,
+      moveCancelToggles,
+    );
+
+    return (
+      typeof parryAdvantage === "number" &&
+      typeof nextMove.startup === "number" &&
+      nextMove.startup <= parryAdvantage
+    );
   }
 
   if (previousStep?.driveRush && canDriveRushCancel(previousStep.moveId)) {
@@ -1278,6 +1393,8 @@ export default function Home() {
               );
               const isDriveRushCanceling =
                 step.driveRush && canDriveRushCancel(step.moveId);
+              const isDriveRushStartup =
+                selectedMove?.id === "drive-parry" && isDriveRushCanceling;
               const canToggleMoveCancel =
                 limitNormalLinks && canUseMoveCancel(step.moveId);
               const moveCancelToggleKey = getMoveCancelToggleKey(combo, index);
@@ -1311,9 +1428,20 @@ export default function Home() {
                   </div>
                   <div className="flex min-w-0 gap-1">
                     {limitNormalLinks ? (
-                      <div className="flex h-10 w-9 shrink-0 items-center justify-center text-base font-medium text-stone-200">
-                        {frameData.startup}
-                      </div>
+                      <Tooltip
+                        className="h-10 w-9 shrink-0"
+                        label="Startup frames"
+                      >
+                        <div
+                          className={`flex h-full w-full items-center justify-center text-base font-medium ${
+                            isDriveRushStartup
+                              ? "text-emerald-300"
+                              : "text-stone-200"
+                          }`}
+                        >
+                          {frameData.startup}
+                        </div>
+                      </Tooltip>
                     ) : null}
                     <select
                       className="h-10 min-w-0 flex-1 rounded-md border border-white/10 bg-neutral-900 px-3 text-sm text-white outline-none transition focus:border-red-300"
@@ -1338,44 +1466,59 @@ export default function Home() {
                         ))}
                     </select>
                     {limitNormalLinks ? (
-                      <div
-                        className={`flex h-10 w-9 shrink-0 items-center justify-center text-base font-medium ${
-                          isMoveCancelAdvantage
-                            ? "text-sky-300"
-                            : isDriveRushEnhanced || isDriveRushCanceling
-                            ? "text-emerald-300"
-                            : "text-stone-200"
-                        }`}
+                      <Tooltip
+                        className="h-10 w-9 shrink-0"
+                        label="Hit advantage / combo state"
                       >
-                        {frameData.advantage}
-                      </div>
+                        <div
+                          className={`flex h-full w-full items-center justify-center text-base font-medium ${
+                            isMoveCancelAdvantage
+                              ? "text-sky-300"
+                              : isDriveRushEnhanced || isDriveRushCanceling
+                              ? "text-emerald-300"
+                              : "text-stone-200"
+                          }`}
+                        >
+                          {frameData.advantage}
+                        </div>
+                      </Tooltip>
                     ) : null}
                     <div className="ml-auto flex h-10 w-[5.75rem] shrink-0 items-center justify-end gap-1">
                       {canDriveRushCancel(step.moveId) ? (
-                        <button
-                          className={`h-10 w-11 rounded-md border text-sm font-black transition ${
-                            step.driveRush
-                              ? "border-emerald-300 bg-emerald-400 text-neutral-950"
-                              : "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-400/25"
-                          }`}
-                          type="button"
-                          onClick={() => toggleDriveRush(index)}
+                        <Tooltip
+                          className="h-10 w-11"
+                          label="Drive Rush cancel"
                         >
-                          &gt;&gt;
-                        </button>
+                          <button
+                            className={`h-full w-full rounded-md border text-sm font-black transition ${
+                              step.driveRush
+                                ? "border-emerald-300 bg-emerald-400 text-neutral-950"
+                                : "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-400/25"
+                            }`}
+                            type="button"
+                            onClick={() => toggleDriveRush(index)}
+                          >
+                            &gt;&gt;
+                          </button>
+                        </Tooltip>
                       ) : null}
                       {canToggleMoveCancel ? (
-                        <button
-                          className={`h-10 w-11 rounded-md border text-sm font-black transition ${
-                            isMoveCancelEnabled
-                              ? "border-sky-300 bg-sky-400 text-neutral-950"
-                              : "border-sky-400/40 bg-sky-500/15 text-sky-200 hover:bg-sky-400/25"
-                          }`}
-                          type="button"
-                          onClick={() => toggleMoveCancel(index)}
+                        <Tooltip
+                          className="h-10 w-11"
+                          label="Special/Super cancel"
                         >
-                          SpC
-                        </button>
+                          <button
+                            className={`h-full w-full rounded-md border text-sm font-black transition ${
+                              isMoveCancelEnabled
+                                ? "border-sky-300 bg-sky-400 text-neutral-950"
+                                : "border-sky-400/40 bg-sky-500/15 text-sky-200 hover:bg-sky-400/25"
+                            }`}
+                            type="button"
+                            onClick={() => toggleMoveCancel(index)}
+                          >
+                            SpC
+                          </button>
+                        </Tooltip>
                       ) : null}
                     </div>
                     <button
@@ -1482,7 +1625,7 @@ export default function Home() {
             </div>
             <div className="rounded-lg border border-white/10 bg-white/[0.04] px-4 py-4">
               <div className="text-sm font-semibold text-stone-400">
-                Remaining Health
+                Remaining Opponent Health
               </div>
               <div className="mt-1 text-4xl font-black text-white">
                 {result.remainingHealth}
