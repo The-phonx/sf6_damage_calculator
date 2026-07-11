@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { mBison } from "@/lib/characters";
 import {
   calculateComboDamage,
@@ -22,6 +22,13 @@ const starterCombo: ComboStepInput[] = [
   { moveId: "tc-shadow-hammer" },
   { moveId: "214lp" },
   { moveId: "sa3" },
+];
+
+const recommendedCombos = [
+  "CH 5LP >> 236KK > Parry xx DR > 5MP > 6HP > 214LP",
+  "CH 5MP xx DR > 5HK > 4HK >> 214HP",
+  "PC 5HP > Parry xx DR > 2MP > 5MP >> 214HP",
+  "PC 5HK > 4HK >> [4]6HP >> 236236P"
 ];
 
 const noneMoveId = "none";
@@ -50,6 +57,7 @@ const temporarilyHiddenMoveIds = new Set([
 ]);
 const driveRushHitAdvantageBonus = 4;
 const uncanceledDriveParryStartup = 45;
+const fiveHkCrumpleGroundStartupWindow = 7;
 const starterDamageOptions: ComboDamageOptions = {
   ...defaultComboDamageOptions,
   firstMoveHitType: "punishCounter",
@@ -81,6 +89,265 @@ function Tooltip({ children, className = "", label }: TooltipProps) {
       </div>
     </div>
   );
+}
+
+interface ParsedNotation {
+  combo: ComboStepInput[];
+  damageOptions: Pick<
+    ComboDamageOptions,
+    "firstMoveHitType" | "rawParryDriveRush"
+  >;
+  moveCancelToggles: MoveCancelToggles;
+}
+
+interface MoveNotationCandidate {
+  move: MoveData;
+  notation: string;
+}
+
+const notationMoveCandidates: MoveNotationCandidate[] = mBison.moves
+  .filter((move) => move.id !== noneMoveId)
+  .map((move) => ({
+    move,
+    notation: move.notation.toLowerCase(),
+  }))
+  .sort((left, right) => right.notation.length - left.notation.length);
+
+function skipNotationSpaces(text: string, position: number): number {
+  let nextPosition = position;
+
+  while (text[nextPosition] === " ") {
+    nextPosition += 1;
+  }
+
+  return nextPosition;
+}
+
+function hasNotationBoundary(text: string, position: number): boolean {
+  return position >= text.length || /[\s>]/.test(text[position]);
+}
+
+function consumeNotationToken(
+  text: string,
+  position: number,
+  token: string,
+): number | undefined {
+  const normalizedToken = token.toLowerCase();
+
+  if (!text.slice(position).toLowerCase().startsWith(normalizedToken)) {
+    return undefined;
+  }
+
+  const nextPosition = position + token.length;
+
+  return hasNotationBoundary(text, nextPosition) ? nextPosition : undefined;
+}
+
+function consumeNotationOperator(
+  text: string,
+  position: number,
+): { nextPosition: number; usesMoveCancel: boolean } | undefined {
+  const nextPosition = skipNotationSpaces(text, position);
+
+  if (text.slice(nextPosition, nextPosition + 2) === ">>") {
+    return { nextPosition: nextPosition + 2, usesMoveCancel: true };
+  }
+
+  if (text[nextPosition] === ">") {
+    return { nextPosition: nextPosition + 1, usesMoveCancel: false };
+  }
+
+  return undefined;
+}
+
+function consumeFirstMoveHitTypeNotation(
+  text: string,
+  position: number,
+): { firstMoveHitType: FirstMoveHitType; nextPosition: number } | undefined {
+  const counterPosition = consumeNotationToken(text, position, "CH");
+
+  if (counterPosition !== undefined) {
+    return {
+      firstMoveHitType: "counter",
+      nextPosition: skipNotationSpaces(text, counterPosition),
+    };
+  }
+
+  const punishCounterPosition = consumeNotationToken(text, position, "PC");
+
+  if (punishCounterPosition !== undefined) {
+    return {
+      firstMoveHitType: "punishCounter",
+      nextPosition: skipNotationSpaces(text, punishCounterPosition),
+    };
+  }
+
+  return undefined;
+}
+
+function consumeMoveNotation(
+  text: string,
+  position: number,
+): { move: MoveData; nextPosition: number } | undefined {
+  const nextPosition = skipNotationSpaces(text, position);
+
+  for (const candidate of notationMoveCandidates) {
+    if (!text.slice(nextPosition).toLowerCase().startsWith(candidate.notation)) {
+      continue;
+    }
+
+    const endPosition = nextPosition + candidate.notation.length;
+
+    if (hasNotationBoundary(text, endPosition)) {
+      return { move: candidate.move, nextPosition: endPosition };
+    }
+  }
+
+  return undefined;
+}
+
+function consumeDriveRushSuffix(
+  text: string,
+  position: number,
+): { nextPosition: number; driveRush: boolean } {
+  const nextPosition = skipNotationSpaces(text, position);
+  const driveRushSuffix = "xx dr";
+
+  if (text.slice(nextPosition).toLowerCase().startsWith(driveRushSuffix)) {
+    return {
+      driveRush: true,
+      nextPosition: nextPosition + driveRushSuffix.length,
+    };
+  }
+
+  return { driveRush: false, nextPosition: position };
+}
+
+function parseNotationToCombo(notation: string): ParsedNotation | undefined {
+  const text = notation.trim().replace(/\s+/g, " ");
+
+  if (!text) {
+    return undefined;
+  }
+
+  const combo: ComboStepInput[] = [];
+  const damageOptions: ParsedNotation["damageOptions"] = {
+    firstMoveHitType: "normal",
+    rawParryDriveRush: false,
+  };
+  const moveCancelPairs: number[] = [];
+  let position = 0;
+  let pendingMoveCancel = false;
+  let hasParsedMove = false;
+
+  const rawParryDriveRushPosition = consumeNotationToken(
+    text,
+    position,
+    "Parry DR",
+  );
+
+  if (rawParryDriveRushPosition !== undefined) {
+    damageOptions.rawParryDriveRush = true;
+    position = skipNotationSpaces(text, rawParryDriveRushPosition);
+
+    const operator = consumeNotationOperator(text, position);
+
+    if (operator) {
+      position = operator.nextPosition;
+      pendingMoveCancel = operator.usesMoveCancel;
+    }
+  }
+
+  while (position < text.length) {
+    position = skipNotationSpaces(text, position);
+
+    if (!hasParsedMove) {
+      const hitType = consumeFirstMoveHitTypeNotation(text, position);
+
+      if (hitType) {
+        damageOptions.firstMoveHitType = hitType.firstMoveHitType;
+        position = hitType.nextPosition;
+      }
+    }
+
+    const parsedMove = consumeMoveNotation(text, position);
+
+    if (!parsedMove) {
+      return undefined;
+    }
+
+    const driveRushSuffix = consumeDriveRushSuffix(
+      text,
+      parsedMove.nextPosition,
+    );
+
+    if (
+      driveRushSuffix.driveRush &&
+      !canDriveRushCancel(parsedMove.move.id)
+    ) {
+      return undefined;
+    }
+
+    const driveRush = driveRushSuffix.driveRush;
+    const stepIndex = combo.length;
+
+    if (pendingMoveCancel) {
+      const previousStep = combo[stepIndex - 1];
+      const previousMove = previousStep
+        ? getMoveById(previousStep.moveId)
+        : undefined;
+
+      if (
+        !previousMove ||
+        !canUseMoveCancel(previousMove.id) ||
+        !canMoveCancelIntoMove(previousMove, parsedMove.move)
+      ) {
+        return undefined;
+      }
+
+      moveCancelPairs.push(stepIndex - 1);
+      pendingMoveCancel = false;
+    }
+
+    combo.push({
+      moveId: parsedMove.move.id,
+      driveRush,
+    });
+    hasParsedMove = true;
+    position = skipNotationSpaces(text, driveRushSuffix.nextPosition);
+
+    if (position >= text.length) {
+      break;
+    }
+
+    const operator = consumeNotationOperator(text, position);
+
+    if (!operator) {
+      return undefined;
+    }
+
+    pendingMoveCancel = operator.usesMoveCancel;
+    position = operator.nextPosition;
+  }
+
+  if (combo.length === 0 || pendingMoveCancel) {
+    return undefined;
+  }
+
+  const moveCancelToggles = moveCancelPairs.reduce<MoveCancelToggles>(
+    (toggles, index) => {
+      const step = combo[index];
+
+      if (step) {
+        toggles[`${index}:${step.moveId}`] = true;
+      }
+
+      return toggles;
+    },
+    {},
+  );
+
+  return { combo, damageOptions, moveCancelToggles };
 }
 
 function getFirstMoveHitAdvantageBonus(
@@ -156,7 +423,7 @@ function isDriveRushEnhancedStep(
     return false;
   }
 
-  if (getLimitedJuggleStateBefore(combo, index).active) {
+  if (getLimitedJuggleStateBefore(combo, index, damageOptions).active) {
     return false;
   }
 
@@ -207,10 +474,44 @@ function isAfterParryDriveRush(
 function isAfterAirborneParryDriveRush(
   combo: ComboStepInput[],
   index: number,
+  damageOptions?: ComboDamageOptions,
 ): boolean {
   return (
     isAfterParryDriveRush(combo, index) &&
-    getLimitedJuggleStateBefore(combo, index).active
+    getLimitedJuggleStateBefore(combo, index, damageOptions).active
+  );
+}
+
+function isFiveHkPunishCounterCrumpleAtIndex(
+  move: MoveData,
+  index: number,
+  damageOptions?: ComboDamageOptions,
+): boolean {
+  return (
+    move.id === "5hk" &&
+    index === 0 &&
+    damageOptions?.firstMoveHitType === "punishCounter"
+  );
+}
+
+function isAfterDelayedFiveHkPunishCounterCrumple(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions?: ComboDamageOptions,
+): boolean {
+  const previousMove = getMoveById(combo[index - 1]?.moveId);
+  const startup = getEffectiveStartup(combo, move, index);
+
+  return (
+    Boolean(previousMove) &&
+    isFiveHkPunishCounterCrumpleAtIndex(
+      previousMove as MoveData,
+      index - 1,
+      damageOptions,
+    ) &&
+    typeof startup === "number" &&
+    startup > fiveHkCrumpleGroundStartupWindow
   );
 }
 
@@ -218,10 +519,19 @@ function entersLimitedJuggleStateAtIndex(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
+  damageOptions?: ComboDamageOptions,
 ): boolean {
   return (
     move.entersLimitedJuggleState === true ||
-    (isGroundNormalLikeMove(move) && isAfterAirborneParryDriveRush(combo, index))
+    (isGroundNormalLikeMove(move) &&
+      isAfterAirborneParryDriveRush(combo, index, damageOptions)) ||
+    (isGroundNormalLikeMove(move) &&
+      isAfterDelayedFiveHkPunishCounterCrumple(
+        combo,
+        move,
+        index,
+        damageOptions,
+      ))
   );
 }
 
@@ -229,10 +539,19 @@ function canComboInLimitedJuggleStateAtIndex(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
+  damageOptions?: ComboDamageOptions,
 ): boolean {
   return (
     move.canComboInLimitedJuggleState === true ||
-    (isGroundNormalLikeMove(move) && isAfterAirborneParryDriveRush(combo, index))
+    (isGroundNormalLikeMove(move) &&
+      isAfterAirborneParryDriveRush(combo, index, damageOptions)) ||
+    (isGroundNormalLikeMove(move) &&
+      isAfterDelayedFiveHkPunishCounterCrumple(
+        combo,
+        move,
+        index,
+        damageOptions,
+      ))
   );
 }
 
@@ -240,15 +559,20 @@ function endsComboStateAtIndex(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
+  damageOptions?: ComboDamageOptions,
 ): boolean {
-  const limitedJuggleState = getLimitedJuggleStateBefore(combo, index);
+  const limitedJuggleState = getLimitedJuggleStateBefore(
+    combo,
+    index,
+    damageOptions,
+  );
 
   return (
-    entersLimitedJuggleStateAtIndex(combo, move, index) ||
+    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions) ||
     move.knockdown === true ||
     (limitedJuggleState.active &&
       move.endsLimitedJuggleStateInKnockdown === true &&
-      canComboInLimitedJuggleStateAtIndex(combo, move, index))
+      canComboInLimitedJuggleStateAtIndex(combo, move, index, damageOptions))
   );
 }
 
@@ -256,18 +580,23 @@ function endsKnockdownAtIndex(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
+  damageOptions?: ComboDamageOptions,
 ): boolean {
-  if (entersLimitedJuggleStateAtIndex(combo, move, index)) {
+  if (entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)) {
     return false;
   }
 
-  const limitedJuggleState = getLimitedJuggleStateBefore(combo, index);
+  const limitedJuggleState = getLimitedJuggleStateBefore(
+    combo,
+    index,
+    damageOptions,
+  );
 
   return (
     move.knockdown === true ||
     (limitedJuggleState.active &&
       move.endsLimitedJuggleStateInKnockdown === true &&
-      canComboInLimitedJuggleStateAtIndex(combo, move, index))
+      canComboInLimitedJuggleStateAtIndex(combo, move, index, damageOptions))
   );
 }
 
@@ -275,13 +604,18 @@ function usesAirborneMoveCancelContext(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
+  damageOptions?: ComboDamageOptions,
 ): boolean {
-  const limitedJuggleState = getLimitedJuggleStateBefore(combo, index);
+  const limitedJuggleState = getLimitedJuggleStateBefore(
+    combo,
+    index,
+    damageOptions,
+  );
 
   return (
     limitedJuggleState.active ||
     limitedJuggleState.endedInKnockdown ||
-    entersLimitedJuggleStateAtIndex(combo, move, index) ||
+    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions) ||
     move.knockdown === true
   );
 }
@@ -303,7 +637,7 @@ function canCompleteInternalTargetCombo(
     return true;
   }
 
-  if (getLimitedJuggleStateBefore(combo, index).active) {
+  if (getLimitedJuggleStateBefore(combo, index, damageOptions).active) {
     return true;
   }
 
@@ -514,8 +848,15 @@ function getSelectedMoveFrameData(
     };
   }
 
+  if (isFiveHkPunishCounterCrumpleAtIndex(move, index, damageOptions)) {
+    return {
+      advantage: "Crpl",
+      startup: startupLabel,
+    };
+  }
+
   if (isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles)) {
-    if (usesAirborneMoveCancelContext(combo, move, index)) {
+    if (usesAirborneMoveCancelContext(combo, move, index, damageOptions)) {
       return {
         advantage: formatFrameValue(undefined),
         startup: startupLabel,
@@ -536,7 +877,7 @@ function getSelectedMoveFrameData(
     };
   }
 
-  if (entersLimitedJuggleStateAtIndex(combo, move, index)) {
+  if (entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)) {
     return {
       advantage: "LJS",
       startup: startupLabel,
@@ -545,9 +886,9 @@ function getSelectedMoveFrameData(
 
   if (
     move.knockdown ||
-    (getLimitedJuggleStateBefore(combo, index).active &&
+    (getLimitedJuggleStateBefore(combo, index, damageOptions).active &&
       move.endsLimitedJuggleStateInKnockdown &&
-      canComboInLimitedJuggleStateAtIndex(combo, move, index))
+      canComboInLimitedJuggleStateAtIndex(combo, move, index, damageOptions))
   ) {
     return {
       advantage: "KD",
@@ -663,6 +1004,7 @@ function canSelectMoveAtIndex(move: MoveData, index: number): boolean {
 function getLimitedJuggleStateBefore(
   combo: ComboStepInput[],
   index: number,
+  damageOptions?: ComboDamageOptions,
 ): LimitedJuggleState {
   let active = false;
   let endedInKnockdown = false;
@@ -683,6 +1025,7 @@ function getLimitedJuggleStateBefore(
       combo,
       move,
       stepIndex,
+      damageOptions,
     );
 
     if (
@@ -705,7 +1048,12 @@ function getLimitedJuggleStateBefore(
     if (
       active &&
       move.endsLimitedJuggleStateInKnockdown &&
-      canComboInLimitedJuggleStateAtIndex(combo, move, stepIndex)
+      canComboInLimitedJuggleStateAtIndex(
+        combo,
+        move,
+        stepIndex,
+        damageOptions,
+      )
     ) {
       active = false;
       endedInKnockdown = true;
@@ -713,7 +1061,10 @@ function getLimitedJuggleStateBefore(
       continue;
     }
 
-    if (active && !entersLimitedJuggleStateAtIndex(combo, move, stepIndex)) {
+    if (
+      active &&
+      !entersLimitedJuggleStateAtIndex(combo, move, stepIndex, damageOptions)
+    ) {
       active = false;
       endedInKnockdown = false;
       seenMoveIds = new Set<string>();
@@ -728,13 +1079,14 @@ function canConnectDuringLimitedJuggle(
   move: MoveData,
   index: number,
   state: LimitedJuggleState,
+  damageOptions?: ComboDamageOptions,
 ): boolean {
   if (!state.active) {
     return false;
   }
 
   if (
-    entersLimitedJuggleStateAtIndex(combo, move, index) &&
+    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions) &&
     state.seenMoveIds.has(move.id)
   ) {
     return false;
@@ -744,7 +1096,7 @@ function canConnectDuringLimitedJuggle(
     move.id === "drive-parry" ||
     move.category === "special" ||
     move.category === "super" ||
-    canComboInLimitedJuggleStateAtIndex(combo, move, index)
+    canComboInLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
   );
 }
 
@@ -795,7 +1147,14 @@ function canConnectAfterMoveCancel(
     return canCancelIntoSuper(previousMove, nextMove);
   }
 
-  if (usesAirborneMoveCancelContext(combo, previousMove, previousMoveIndex)) {
+  if (
+    usesAirborneMoveCancelContext(
+      combo,
+      previousMove,
+      previousMoveIndex,
+      damageOptions,
+    )
+  ) {
     return true;
   }
 
@@ -841,12 +1200,50 @@ function canLinkNormalAfterPreviousMove(
 ): boolean {
   const previousStep = combo[index - 1];
   const previousMove = previousStep ? getMoveById(previousStep.moveId) : undefined;
-  const limitedJuggleState = getLimitedJuggleStateBefore(combo, index);
+  const limitedJuggleState = getLimitedJuggleStateBefore(
+    combo,
+    index,
+    damageOptions,
+  );
   const previousMoveCancelEnabled =
     previousMove &&
     isMoveCancelEnabledAtIndex(combo, index - 1, moveCancelToggles);
 
-  if (previousMove && endsKnockdownAtIndex(combo, previousMove, index - 1)) {
+  if (
+    previousMove &&
+    isFiveHkPunishCounterCrumpleAtIndex(
+      previousMove,
+      index - 1,
+      damageOptions,
+    )
+  ) {
+    const nextStartup = getEffectiveStartup(combo, nextMove, index);
+
+    if (typeof nextStartup !== "number") {
+      return false;
+    }
+
+    if (nextStartup <= fiveHkCrumpleGroundStartupWindow) {
+      return true;
+    }
+
+    return canConnectDuringLimitedJuggle(
+      combo,
+      nextMove,
+      index,
+      {
+        active: true,
+        endedInKnockdown: false,
+        seenMoveIds: new Set<string>(),
+      },
+      damageOptions,
+    );
+  }
+
+  if (
+    previousMove &&
+    endsKnockdownAtIndex(combo, previousMove, index - 1, damageOptions)
+  ) {
     if (!previousMoveCancelEnabled) {
       return false;
     }
@@ -882,6 +1279,7 @@ function canLinkNormalAfterPreviousMove(
       nextMove,
       index,
       limitedJuggleState,
+      damageOptions,
     );
   }
 
@@ -1121,6 +1519,11 @@ export default function Home() {
   const [limitNormalLinks, setLimitNormalLinks] = useState(false);
   const [moveCancelToggles, setMoveCancelToggles] =
     useState<MoveCancelToggles>(starterMoveCancelToggles);
+  const [isEditingNotation, setIsEditingNotation] = useState(false);
+  const [notationDraft, setNotationDraft] = useState("");
+  const [notationCopied, setNotationCopied] = useState(false);
+  const [notationParseError, setNotationParseError] = useState("");
+  const notationClickTimer = useRef<number | null>(null);
 
   const damageCombo = useMemo(
     () =>
@@ -1191,6 +1594,80 @@ export default function Home() {
 
     return notationText;
   })();
+  const displayedNotation = selectedNotation;
+
+  async function copyNotationToClipboard() {
+    if (!displayedNotation) {
+      return;
+    }
+
+    await navigator.clipboard.writeText(displayedNotation);
+    setNotationCopied(true);
+    window.setTimeout(() => setNotationCopied(false), 900);
+  }
+
+  function handleNotationClick() {
+    if (isEditingNotation) {
+      return;
+    }
+
+    if (notationClickTimer.current) {
+      window.clearTimeout(notationClickTimer.current);
+    }
+
+    notationClickTimer.current = window.setTimeout(() => {
+      void copyNotationToClipboard();
+      notationClickTimer.current = null;
+    }, 180);
+  }
+
+  function startEditingNotation() {
+    if (notationClickTimer.current) {
+      window.clearTimeout(notationClickTimer.current);
+      notationClickTimer.current = null;
+    }
+
+    setNotationDraft(displayedNotation);
+    setNotationParseError("");
+    setIsEditingNotation(true);
+  }
+
+  function applyNotation(notation: string): boolean {
+    const parsedNotation = parseNotationToCombo(notation);
+
+    if (!parsedNotation) {
+      setNotationParseError("Could not parse notation");
+      return false;
+    }
+
+    setCombo(parsedNotation.combo);
+    setDamageOptions((currentOptions) => ({
+      ...currentOptions,
+      firstMoveHitType: currentOptions.perfectParry
+        ? "punishCounter"
+        : currentOptions.crush
+          ? "normal"
+          : parsedNotation.damageOptions.firstMoveHitType,
+      rawParryDriveRush: parsedNotation.damageOptions.rawParryDriveRush,
+    }));
+    setMoveCancelToggles(parsedNotation.moveCancelToggles);
+    setNotationDraft(notation);
+    setNotationParseError("");
+    return true;
+  }
+
+  function commitNotationEdit() {
+    if (!applyNotation(notationDraft)) {
+      return;
+    }
+
+    setIsEditingNotation(false);
+  }
+
+  function applyRecommendedCombo(notation: string) {
+    applyNotation(notation);
+    setIsEditingNotation(false);
+  }
 
   function addMove(moveId: string) {
     setCombo((currentCombo) => {
@@ -1279,6 +1756,8 @@ export default function Home() {
     setCombo(starterCombo);
     setDamageOptions(starterDamageOptions);
     setMoveCancelToggles(starterMoveCancelToggles);
+    setIsEditingNotation(false);
+    setNotationParseError("");
   }
 
   function updateFirstMoveHitType(firstMoveHitType: FirstMoveHitType) {
@@ -1361,12 +1840,47 @@ export default function Home() {
 
       <section className="grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="rounded-lg border border-white/10 bg-neutral-950/55 p-5 shadow-2xl shadow-black/30">
-          <div className="flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+          <div className="grid gap-3 border-b border-white/10 pb-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+            <div className="min-w-0 flex-1">
               <h2 className="text-xl font-bold text-white">Combo Builder</h2>
-              <p className="mt-1 text-sm text-stone-400">
-                {selectedNotation || "Select at least one move"}
-              </p>
+              <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2">
+                {isEditingNotation ? (
+                  <input
+                    autoFocus
+                    className="w-full min-w-0 appearance-none bg-transparent p-0 text-sm leading-5 text-stone-400 outline-none"
+                    value={notationDraft}
+                    onBlur={commitNotationEdit}
+                    onChange={(event) => setNotationDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        commitNotationEdit();
+                      }
+
+                      if (event.key === "Escape") {
+                        setNotationParseError("");
+                        setIsEditingNotation(false);
+                      }
+                    }}
+                  />
+                ) : (
+                  <button
+                    className="group relative block max-w-full cursor-copy whitespace-normal break-words text-left text-sm leading-5 text-stone-400 transition hover:text-stone-200"
+                    type="button"
+                    onClick={handleNotationClick}
+                    onDoubleClick={startEditingNotation}
+                  >
+                    {displayedNotation || "Select at least one move"}
+                    <span className="pointer-events-none absolute left-0 top-full z-40 mt-2 whitespace-nowrap rounded-md border border-white/10 bg-neutral-950 px-2.5 py-1.5 text-xs font-semibold text-stone-100 opacity-0 shadow-xl shadow-black/40 transition group-hover:opacity-100">
+                      {notationCopied ? "Copied" : "Click to copy / double-click to edit"}
+                    </span>
+                  </button>
+                )}
+              </div>
+              {notationParseError ? (
+                <div className="mt-1 text-xs font-semibold text-red-300">
+                  {notationParseError}
+                </div>
+              ) : null}
             </div>
             <div className="flex flex-col items-start gap-2 sm:items-end">
               <div className="flex shrink-0 gap-2">
@@ -1635,6 +2149,23 @@ export default function Home() {
                 </div>
               );
             })}
+          </div>
+          <div className="mt-6 border-t border-white/10 pt-5">
+            <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-stone-400">
+              Recommended Combos
+            </h3>
+            <div className="mt-3 grid gap-2">
+              {recommendedCombos.map((notation) => (
+                <button
+                  className="rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-sm leading-5 text-stone-300 transition hover:border-red-300/40 hover:bg-red-400/10 hover:text-stone-100"
+                  key={notation}
+                  type="button"
+                  onClick={() => applyRecommendedCombo(notation)}
+                >
+                  {notation}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
