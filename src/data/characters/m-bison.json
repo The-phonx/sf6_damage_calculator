@@ -333,6 +333,7 @@
       "category": "special",
       "damage": 1200,
       "startup": 14,
+      "knockdown": true,
       "cancel": ["sa3"],
       "starterScalingProfile": "starter30",
       "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1200, 500."
@@ -345,6 +346,7 @@
       "category": "special",
       "damage": 1400,
       "startup": 20,
+      "knockdown": true,
       "cancel": ["sa3"],
       "starterScalingProfile": "starter30",
       "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1400, 500."
@@ -357,6 +359,7 @@
       "category": "special",
       "damage": 1600,
       "startup": 24,
+      "knockdown": true,
       "cancel": ["sa3"],
       "starterScalingProfile": "starter30",
       "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1600, 500."
@@ -369,6 +372,7 @@
       "category": "special",
       "damage": [400, 400, 500],
       "startup": 16,
+      "knockdown": true,
       "cancel": ["sa2", "sa3"],
       "starterScalingProfile": "starter30",
       "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1300, 500."
@@ -435,6 +439,7 @@
       "category": "special",
       "damage": [300, 400],
       "startup": 13,
+      "knockdown": true,
       "cancel": ["sa3"],
       "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 500, 500."
     },
@@ -446,6 +451,7 @@
       "category": "special",
       "damage": [300, 500],
       "startup": 17,
+      "knockdown": true,
       "cancel": ["sa3"],
       "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 600, 500."
     },
@@ -457,6 +463,7 @@
       "category": "special",
       "damage": [300, 600],
       "startup": 22,
+      "knockdown": true,
       "cancel": ["sa3"],
       "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 700, 500."
     },
@@ -468,6 +475,7 @@
       "category": "special",
       "damage": [400, 400, 400],
       "startup": 17,
+      "knockdown": true,
       "entersLimitedJuggleState": true,
       "cancel": ["sa2", "sa3"],
       "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 400, 500, 400, 400."
@@ -490,6 +498,7 @@
       "category": "special",
       "damage": [400, 1600],
       "startup": 15,
+      "knockdown": true,
       "entersLimitedJuggleState": true
     },
     {
@@ -510,6 +519,7 @@
       "category": "special",
       "damage": 800,
       "startup": 16,
+      "knockdown": true,
       "entersLimitedJuggleState": true,
       "notes": "Psycho Mine version: 800, 700, 500."
     },
@@ -521,6 +531,7 @@
       "category": "special",
       "damage": [700, 700],
       "startup": 16,
+      "knockdown": true,
       "entersLimitedJuggleState": true,
       "notes": "Psycho Mine version: 700, 700, 700, 500."
     },
