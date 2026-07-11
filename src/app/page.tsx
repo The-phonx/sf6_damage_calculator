@@ -906,9 +906,21 @@ export default function Home() {
   const [moveCancelToggles, setMoveCancelToggles] =
     useState<MoveCancelToggles>(starterMoveCancelToggles);
 
+  const damageCombo = useMemo(
+    () =>
+      combo.map((step, index) => ({
+        ...step,
+        specialCancel: isMoveCancelEnabledAtIndex(
+          combo,
+          index,
+          moveCancelToggles,
+        ),
+      })),
+    [combo, moveCancelToggles],
+  );
   const result = useMemo(
-    () => calculateComboDamage(mBison, combo, damageOptions),
-    [combo, damageOptions],
+    () => calculateComboDamage(mBison, damageCombo, damageOptions),
+    [damageCombo, damageOptions],
   );
   const damageRows = useMemo(
     () => createDamageDisplayRows(result.hits),

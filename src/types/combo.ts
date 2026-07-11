@@ -50,6 +50,7 @@ export interface MoveData {
   starterScalingProfile?: StarterScalingProfile;
   followupScalingPenalty?: number;
   comboedIntoScalingHits?: number;
+  specialCancelHitCount?: number;
   minimumScaling?: number;
   superArtLevel?: SuperArtLevel;
   notes?: string;
@@ -67,6 +68,7 @@ export interface CharacterData {
 export interface ComboStepInput {
   moveId: string;
   driveRush?: boolean;
+  specialCancel?: boolean;
 }
 
 export interface DamageRules {

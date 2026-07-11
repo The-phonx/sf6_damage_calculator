@@ -28,8 +28,17 @@ export const defaultComboDamageOptions: ComboDamageOptions = {
   rawParryDriveRush: false,
 };
 
-export function getMoveHits(move: MoveData): number[] {
-  return Array.isArray(move.damage) ? move.damage : [move.damage];
+export function getMoveHits(move: MoveData, step?: ComboStepInput): number[] {
+  const hits = Array.isArray(move.damage) ? move.damage : [move.damage];
+
+  if (
+    step?.specialCancel &&
+    typeof move.specialCancelHitCount === "number"
+  ) {
+    return hits.slice(0, move.specialCancelHitCount);
+  }
+
+  return hits;
 }
 
 function getAttackScaling(
@@ -219,7 +228,7 @@ export function calculateComboDamage(
       driveRushScalingActive = true;
     }
 
-    const moveHits = getMoveHits(move);
+    const moveHits = getMoveHits(move, step);
     const scaleEachHit = countsEachHitForComboScaling(move);
     const scalingHitCount = getScalingHitCount(
       move,
