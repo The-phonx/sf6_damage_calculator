@@ -31,6 +31,20 @@ const groundTargetComboMoveIds = new Set([
   "tc-shadow-hammer",
   "tc-shadow-spear",
 ]);
+const temporarilyHiddenMoveIds = new Set([
+  "tc-hell-attack",
+  "jlp",
+  "jmp",
+  "jhp",
+  "jlk",
+  "jmk",
+  "jhk",
+  "head-press",
+  "od-head-press",
+  "skull-diver",
+  "devil-reverse",
+  "od-devil-reverse",
+]);
 const driveRushHitAdvantageBonus = 4;
 const starterDamageOptions: ComboDamageOptions = {
   ...defaultComboDamageOptions,
@@ -483,6 +497,10 @@ function canMoveCancelIntoMove(
 }
 
 function canSelectMoveAtIndex(move: MoveData, index: number): boolean {
+  if (temporarilyHiddenMoveIds.has(move.id)) {
+    return false;
+  }
+
   if (move.id === noneMoveId) {
     return index > 0;
   }
