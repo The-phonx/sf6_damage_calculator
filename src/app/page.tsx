@@ -250,7 +250,8 @@ function usesAirborneMoveCancelContext(
   return (
     limitedJuggleState.active ||
     limitedJuggleState.endedInKnockdown ||
-    endsComboStateAtIndex(combo, move, index)
+    entersLimitedJuggleStateAtIndex(combo, move, index) ||
+    move.knockdown === true
   );
 }
 
@@ -1169,7 +1170,7 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+      <section className="grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="rounded-lg border border-white/10 bg-neutral-950/55 p-5 shadow-2xl shadow-black/30">
           <div className="flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
