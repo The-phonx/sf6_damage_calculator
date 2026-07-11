@@ -1188,8 +1188,11 @@ export default function Home() {
             Street Fighter 6
           </p>
           <div>
-            <h1 className="text-4xl font-black tracking-normal text-white sm:text-5xl">
-              Combo Damage Calculator
+            <h1 className="flex flex-wrap items-baseline gap-2 text-4xl font-black tracking-normal text-white sm:text-5xl">
+              <span>Combo Damage Calculator</span>
+              <span className="text-sm font-semibold text-stone-400 sm:text-base">
+                v0.2
+              </span>
             </h1>
           </div>
         </div>
