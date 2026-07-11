@@ -229,11 +229,14 @@ function endsKnockdownAtIndex(
   move: MoveData,
   index: number,
 ): boolean {
+  if (entersLimitedJuggleStateAtIndex(combo, move, index)) {
+    return false;
+  }
+
   const limitedJuggleState = getLimitedJuggleStateBefore(combo, index);
 
   return (
-    (move.knockdown === true &&
-      !entersLimitedJuggleStateAtIndex(combo, move, index)) ||
+    move.knockdown === true ||
     (limitedJuggleState.active &&
       move.endsLimitedJuggleStateInKnockdown === true &&
       canComboInLimitedJuggleStateAtIndex(combo, move, index))
@@ -556,13 +559,26 @@ function getLimitedJuggleStateBefore(
       continue;
     }
 
+    const entersLimitedJuggleState = entersLimitedJuggleStateAtIndex(
+      combo,
+      move,
+      stepIndex,
+    );
+
     if (
       move.knockdown &&
-      !entersLimitedJuggleStateAtIndex(combo, move, stepIndex)
+      !entersLimitedJuggleState
     ) {
       active = false;
       endedInKnockdown = true;
       seenMoveIds = new Set<string>();
+      continue;
+    }
+
+    if (entersLimitedJuggleState) {
+      active = true;
+      endedInKnockdown = false;
+      seenMoveIds.add(move.id);
       continue;
     }
 
@@ -581,12 +597,6 @@ function getLimitedJuggleStateBefore(
       active = false;
       endedInKnockdown = false;
       seenMoveIds = new Set<string>();
-    }
-
-    if (entersLimitedJuggleStateAtIndex(combo, move, stepIndex)) {
-      active = true;
-      endedInKnockdown = false;
-      seenMoveIds.add(move.id);
     }
   }
 
