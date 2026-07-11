@@ -44,6 +44,9 @@ const temporarilyHiddenMoveIds = new Set([
   "skull-diver",
   "devil-reverse",
   "od-devil-reverse",
+  "psycho-mine",
+  "throw-forward",
+  "throw-back",
 ]);
 const driveRushHitAdvantageBonus = 4;
 const starterDamageOptions: ComboDamageOptions = {
@@ -117,6 +120,10 @@ function usesFrameLinkRules(move: MoveData): boolean {
   );
 }
 
+function usesSecondHitFrameData(move: MoveData): boolean {
+  return groundTargetComboMoveIds.has(move.id);
+}
+
 function isDriveRushEnhancedStep(
   combo: ComboStepInput[],
   move: MoveData | undefined,
@@ -127,16 +134,34 @@ function isDriveRushEnhancedStep(
     return false;
   }
 
+  if (usesSecondHitFrameData(move)) {
+    return false;
+  }
+
   if (getLimitedJuggleStateBefore(combo, index).active) {
     return false;
   }
 
-  if (
-    !isGroundNormalLikeMove(move)
-  ) {
+  if (!isGroundNormalLikeMove(move)) {
     return false;
   }
 
+  if (index === 0) {
+    return damageOptions.rawParryDriveRush;
+  }
+
+  const previousStep = combo[index - 1];
+
+  return Boolean(
+    previousStep?.driveRush && canDriveRushCancel(previousStep.moveId),
+  );
+}
+
+function isDriveRushEnhancedTargetCombo(
+  combo: ComboStepInput[],
+  index: number,
+  damageOptions: ComboDamageOptions,
+): boolean {
   if (index === 0) {
     return damageOptions.rawParryDriveRush;
   }
@@ -252,7 +277,7 @@ function canCompleteInternalTargetCombo(
 
   return (
     isCounterEnhancedStep(index, damageOptions) ||
-    isDriveRushEnhancedStep(combo, move, index, damageOptions)
+    isDriveRushEnhancedTargetCombo(combo, index, damageOptions)
   );
 }
 
@@ -263,6 +288,7 @@ function getEffectiveHitAdvantage(
   damageOptions: ComboDamageOptions,
 ): number | undefined {
   const usesPunishCounterHitAdvantage =
+    !usesSecondHitFrameData(move) &&
     index === 0 &&
     damageOptions.firstMoveHitType === "punishCounter" &&
     typeof move.punishCounterHitAdvantage === "number";
@@ -277,7 +303,9 @@ function getEffectiveHitAdvantage(
 
   return (
     hitAdvantage +
-    (index === 0 && !usesPunishCounterHitAdvantage
+    (index === 0 &&
+    !usesSecondHitFrameData(move) &&
+    !usesPunishCounterHitAdvantage
       ? getFirstMoveHitAdvantageBonus(damageOptions)
       : 0) +
     (isDriveRushEnhancedStep(combo, move, index, damageOptions)
