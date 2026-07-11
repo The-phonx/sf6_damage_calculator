@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import comboRepositoryData from "@/data/combo-repository.json";
 import { mBison } from "@/lib/characters";
 import {
   calculateComboDamage,
@@ -22,13 +23,6 @@ const starterCombo: ComboStepInput[] = [
   { moveId: "tc-shadow-hammer" },
   { moveId: "214lp" },
   { moveId: "sa3" },
-];
-
-const recommendedCombos = [
-  "CH 5LP >> 236KK > Parry xx DR > 5MP > 6HP > 214LP",
-  "CH 5MP xx DR > 5HK > 4HK >> 214HP",
-  "PC 5HP > Parry xx DR > 2MP > 5MP >> 214HP",
-  "PC 5HK > 4HK >> [4]6HP >> 236236P"
 ];
 
 const noneMoveId = "none";
@@ -67,6 +61,14 @@ const starterMoveCancelToggles: MoveCancelToggles = {
   "0:5lp": true,
   "4:214lp": true,
 };
+const comboRepositoryStorageKey = "sf6-damage-calculator.combo-repository";
+
+interface ComboRepositoryEntry {
+  notation: string;
+  damage?: number;
+}
+
+const defaultComboRepository = comboRepositoryData as ComboRepositoryEntry[];
 
 interface LimitedJuggleState {
   active: boolean;
@@ -88,6 +90,28 @@ function Tooltip({ children, className = "", label }: TooltipProps) {
         {label}
       </div>
     </div>
+  );
+}
+
+function isComboRepositoryEntry(value: unknown): value is ComboRepositoryEntry {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+
+  const entry = value as Partial<ComboRepositoryEntry>;
+
+  return (
+    typeof entry.notation === "string" &&
+    (entry.damage === undefined || typeof entry.damage === "number")
+  );
+}
+
+function saveComboRepositoryToLocalStorage(
+  repository: ComboRepositoryEntry[],
+) {
+  window.localStorage.setItem(
+    comboRepositoryStorageKey,
+    JSON.stringify(repository),
   );
 }
 
@@ -638,6 +662,17 @@ function canCompleteInternalTargetCombo(
   }
 
   if (getLimitedJuggleStateBefore(combo, index, damageOptions).active) {
+    return true;
+  }
+
+  if (
+    isAfterDelayedFiveHkPunishCounterCrumple(
+      combo,
+      move,
+      index,
+      damageOptions,
+    )
+  ) {
     return true;
   }
 
@@ -1516,14 +1551,38 @@ export default function Home() {
   const [damageOptions, setDamageOptions] = useState<ComboDamageOptions>(
     starterDamageOptions,
   );
-  const [limitNormalLinks, setLimitNormalLinks] = useState(false);
+  const [limitNormalLinks, setLimitNormalLinks] = useState(true);
   const [moveCancelToggles, setMoveCancelToggles] =
     useState<MoveCancelToggles>(starterMoveCancelToggles);
+  const [comboRepository, setComboRepository] =
+    useState<ComboRepositoryEntry[]>(defaultComboRepository);
   const [isEditingNotation, setIsEditingNotation] = useState(false);
   const [notationDraft, setNotationDraft] = useState("");
   const [notationCopied, setNotationCopied] = useState(false);
   const [notationParseError, setNotationParseError] = useState("");
   const notationClickTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    const savedRepositoryText = window.localStorage.getItem(
+      comboRepositoryStorageKey,
+    );
+
+    if (!savedRepositoryText) {
+      return;
+    }
+
+    try {
+      const savedRepository = JSON.parse(savedRepositoryText);
+
+      if (!Array.isArray(savedRepository)) {
+        return;
+      }
+
+      setComboRepository(savedRepository.filter(isComboRepositoryEntry));
+    } catch {
+      window.localStorage.removeItem(comboRepositoryStorageKey);
+    }
+  }, []);
 
   const damageCombo = useMemo(
     () =>
@@ -1667,6 +1726,50 @@ export default function Home() {
   function applyRecommendedCombo(notation: string) {
     applyNotation(notation);
     setIsEditingNotation(false);
+  }
+
+  function saveCurrentCombo() {
+    if (!displayedNotation) {
+      return;
+    }
+
+    setComboRepository((currentRepository) => {
+      const existingIndex = currentRepository.findIndex(
+        (entry) => entry.notation === displayedNotation,
+      );
+      const savedEntry: ComboRepositoryEntry = {
+        notation: displayedNotation,
+        damage: result.totalDamage,
+      };
+
+      const nextRepository =
+        existingIndex === -1
+          ? [...currentRepository, savedEntry]
+          : currentRepository.map((entry, index) =>
+              index === existingIndex ? savedEntry : entry,
+            );
+
+      saveComboRepositoryToLocalStorage(nextRepository);
+
+      return nextRepository;
+    });
+  }
+
+  function deleteRepositoryCombo(notation: string) {
+    setComboRepository((currentRepository) => {
+      const nextRepository = currentRepository.filter(
+        (entry) => entry.notation !== notation,
+      );
+
+      saveComboRepositoryToLocalStorage(nextRepository);
+
+      return nextRepository;
+    });
+  }
+
+  function resetComboRepository() {
+    window.localStorage.removeItem(comboRepositoryStorageKey);
+    setComboRepository(defaultComboRepository);
   }
 
   function addMove(moveId: string) {
@@ -2150,19 +2253,49 @@ export default function Home() {
               );
             })}
           </div>
-          <div className="mt-6 border-t border-white/10 pt-5">
-            <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-stone-400">
-              Recommended Combos
-            </h3>
-            <div className="mt-3 grid gap-2">
-              {recommendedCombos.map((notation) => (
+          <div className="mt-6 border-t border-white/10 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-xl font-bold text-white text-stone-400">
+                Combo Repository
+              </h3>
+              <div className="flex flex-wrap gap-2">
                 <button
-                  className="rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-sm leading-5 text-stone-300 transition hover:border-red-300/40 hover:bg-red-400/10 hover:text-stone-100"
-                  key={notation}
+                  className="h-9 rounded-md border border-white/15 bg-white/[0.03] px-3 text-xs font-bold text-stone-200 transition hover:border-white/35 hover:bg-white/10"
                   type="button"
-                  onClick={() => applyRecommendedCombo(notation)}
+                  onClick={resetComboRepository}
                 >
-                  {notation}
+                  Reset Repository
+                </button>
+                <button
+                  className="h-9 rounded-md border border-red-300/30 bg-red-500/10 px-3 text-xs font-bold text-red-100 transition hover:border-red-300/60 hover:bg-red-400/20"
+                  type="button"
+                  onClick={saveCurrentCombo}
+                >
+                  Save Combo
+                </button>
+              </div>
+            </div>
+            <div className="mt-0 text-xs text-stone-500">
+              Right-click a combo to delete it.
+            </div>
+            <div className="mt-3 grid gap-2">
+              {comboRepository.map((entry) => (
+                <button
+                  className="grid gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-sm leading-5 text-stone-300 transition hover:border-red-300/40 hover:bg-red-400/10 hover:text-stone-100 sm:grid-cols-[minmax(0,1fr)_auto]"
+                  key={entry.notation}
+                  type="button"
+                  onClick={() => applyRecommendedCombo(entry.notation)}
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    deleteRepositoryCombo(entry.notation);
+                  }}
+                >
+                  <span className="min-w-0 break-words">{entry.notation}</span>
+                  {typeof entry.damage === "number" ? (
+                    <span className="whitespace-nowrap text-xs font-black text-red-200">
+                      {entry.damage} dmg
+                    </span>
+                  ) : null}
                 </button>
               ))}
             </div>

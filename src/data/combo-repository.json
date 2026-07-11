@@ -1,0 +1,18 @@
+[
+  {
+    "notation": "CH 5LP >> 236KK > Parry xx DR > 5MP > 6HP > 214LP",
+    "damage": 1880
+  },
+  {
+    "notation": "CH 5MP xx DR > 5HK > 4HK >> 214HP",
+    "damage": 2560
+  },
+  {
+    "notation": "PC 5HP > Parry xx DR > 2MP > 5MP >> 214HP",
+    "damage": 2421
+  },
+  {
+    "notation": "PC 5HK > 4HK >> [4]6HP >> 236236P",
+    "damage": 5560
+  }
+]
