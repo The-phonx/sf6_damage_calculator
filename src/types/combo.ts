@@ -35,6 +35,8 @@ export interface MoveData {
   category: MoveCategory;
   damage: DamageValue;
   startup?: number;
+  activeFrames?: number;
+  recoveryFrames?: number;
   hitAdvantage?: number;
   punishCounterHitAdvantage?: number;
   hitstun?: number;
