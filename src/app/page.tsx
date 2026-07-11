@@ -1201,7 +1201,7 @@ export default function Home() {
             <h1 className="flex flex-wrap items-baseline gap-2 text-4xl font-black tracking-normal text-white sm:text-5xl">
               <span>Combo Damage Calculator</span>
               <span className="text-sm font-semibold text-stone-400 sm:text-base">
-                v0.2
+                v0.2.1
               </span>
             </h1>
           </div>
@@ -1374,7 +1374,7 @@ export default function Home() {
                           type="button"
                           onClick={() => toggleMoveCancel(index)}
                         >
-                          Sp
+                          SpC
                         </button>
                       ) : null}
                     </div>
