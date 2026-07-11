@@ -387,7 +387,10 @@
       "startup": 13,
       "hitAdvantage": 2,
       "hitstun": 27,
+      "canComboInLimitedJuggleState": true,
+      "endsLimitedJuggleStateInKnockdown": true,
       "cancel": ["sa3"],
+      "specialCancelHitCount": 1,
       "starterScalingProfile": "starter30",
       "notes": "Applies 30% starter scaling when beginning a combo."
     },
@@ -401,7 +404,10 @@
       "startup": 17,
       "hitAdvantage": 3,
       "hitstun": 28,
+      "canComboInLimitedJuggleState": true,
+      "endsLimitedJuggleStateInKnockdown": true,
       "cancel": ["sa3"],
+      "specialCancelHitCount": 1,
       "starterScalingProfile": "starter20",
       "notes": "Applies 20% starter scaling when beginning a combo."
     },
@@ -415,7 +421,10 @@
       "startup": 17,
       "hitAdvantage": 3,
       "hitstun": 28,
-      "cancel": ["sa3"]
+      "canComboInLimitedJuggleState": true,
+      "endsLimitedJuggleStateInKnockdown": true,
+      "cancel": ["sa3"],
+      "specialCancelHitCount": 1
     },
     {
       "id": "236kk",
@@ -428,6 +437,7 @@
       "knockdown": true,
       "entersLimitedJuggleState": true,
       "cancel": ["sa2", "sa3"],
+      "specialCancelHitCount": 2,
       "comboedIntoScalingHits": 2,
       "notes": "When comboed into, counts as 2 hits of scaling for the next attack."
     },
