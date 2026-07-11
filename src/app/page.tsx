@@ -185,6 +185,22 @@ function endsComboStateAtIndex(
   );
 }
 
+function endsKnockdownAtIndex(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+): boolean {
+  const limitedJuggleState = getLimitedJuggleStateBefore(combo, index);
+
+  return (
+    (move.knockdown === true &&
+      !entersLimitedJuggleStateAtIndex(combo, move, index)) ||
+    (limitedJuggleState.active &&
+      move.endsLimitedJuggleStateInKnockdown === true &&
+      canComboInLimitedJuggleStateAtIndex(combo, move, index))
+  );
+}
+
 function usesAirborneMoveCancelContext(
   combo: ComboStepInput[],
   move: MoveData,
@@ -494,6 +510,16 @@ function getLimitedJuggleStateBefore(
     }
 
     if (
+      move.knockdown &&
+      !entersLimitedJuggleStateAtIndex(combo, move, stepIndex)
+    ) {
+      active = false;
+      endedInKnockdown = true;
+      seenMoveIds = new Set<string>();
+      continue;
+    }
+
+    if (
       active &&
       move.endsLimitedJuggleStateInKnockdown &&
       canComboInLimitedJuggleStateAtIndex(combo, move, stepIndex)
@@ -621,11 +647,26 @@ function canLinkNormalAfterPreviousMove(
   const previousStep = combo[index - 1];
   const previousMove = previousStep ? getMoveById(previousStep.moveId) : undefined;
   const limitedJuggleState = getLimitedJuggleStateBefore(combo, index);
-
-  if (
+  const previousMoveCancelEnabled =
     previousMove &&
-    isMoveCancelEnabledAtIndex(combo, index - 1, moveCancelToggles)
-  ) {
+    isMoveCancelEnabledAtIndex(combo, index - 1, moveCancelToggles);
+
+  if (previousMove && endsKnockdownAtIndex(combo, previousMove, index - 1)) {
+    if (!previousMoveCancelEnabled) {
+      return false;
+    }
+
+    return canConnectAfterMoveCancel(
+      combo,
+      previousMove,
+      nextMove,
+      index - 1,
+      damageOptions,
+      moveCancelToggles,
+    );
+  }
+
+  if (previousMoveCancelEnabled) {
     return canConnectAfterMoveCancel(
       combo,
       previousMove,
