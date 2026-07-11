@@ -737,13 +737,6 @@ function canLinkNormalAfterPreviousMove(
   }
 
   if (
-    nextMove.category === "super" &&
-    previousMove?.category === "special"
-  ) {
-    return canCancelIntoSuper(previousMove, nextMove);
-  }
-
-  if (
     !previousMove ||
     !usesFrameLinkRules(previousMove) ||
     !usesFrameLinkRules(nextMove)
@@ -1158,11 +1151,6 @@ export default function Home() {
             <h1 className="text-4xl font-black tracking-normal text-white sm:text-5xl">
               Combo Damage Calculator
             </h1>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-stone-300">
-              Phase one supports {mBison.name}. Build a combo from the move list
-              and calculate damage in real time from JSON data and baseline
-              scaling rules.
-            </p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
