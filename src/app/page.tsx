@@ -315,6 +315,10 @@ function parseNotationToCombo(notation: string): ParsedNotation | undefined {
     const driveRush = driveRushSuffix.driveRush;
     const stepIndex = combo.length;
 
+    if (pendingMoveCancel && driveRush) {
+      return undefined;
+    }
+
     if (pendingMoveCancel) {
       const previousStep = combo[stepIndex - 1];
       const previousMove = previousStep
@@ -347,6 +351,10 @@ function parseNotationToCombo(notation: string): ParsedNotation | undefined {
     const operator = consumeNotationOperator(text, position);
 
     if (!operator) {
+      return undefined;
+    }
+
+    if (driveRush && operator.usesMoveCancel) {
       return undefined;
     }
 
