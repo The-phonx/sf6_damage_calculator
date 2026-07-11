@@ -79,15 +79,94 @@ interface LimitedJuggleState {
 interface TooltipProps {
   children: ReactNode;
   className?: string;
+  detail?: ReactNode;
   label: string;
+  showOnFocus?: boolean;
 }
 
-function Tooltip({ children, className = "", label }: TooltipProps) {
+function Tooltip({
+  children,
+  className = "",
+  detail,
+  label,
+  showOnFocus = true,
+}: TooltipProps) {
+  const [renderDetail, setRenderDetail] = useState(false);
+  const [detailVisible, setDetailVisible] = useState(false);
+  const detailAnimationRef = useRef<number | null>(null);
+  const detailHideTimerRef = useRef<number | null>(null);
+  const detailTimerRef = useRef<number | null>(null);
+
+  const clearDetailTimer = () => {
+    if (detailTimerRef.current) {
+      window.clearTimeout(detailTimerRef.current);
+      detailTimerRef.current = null;
+    }
+
+    if (detailHideTimerRef.current) {
+      window.clearTimeout(detailHideTimerRef.current);
+      detailHideTimerRef.current = null;
+    }
+
+    if (detailAnimationRef.current) {
+      window.cancelAnimationFrame(detailAnimationRef.current);
+      detailAnimationRef.current = null;
+    }
+  };
+
+  const queueDetail = () => {
+    if (!detail) {
+      return;
+    }
+
+    clearDetailTimer();
+    detailTimerRef.current = window.setTimeout(() => {
+      setRenderDetail(true);
+      detailAnimationRef.current = window.requestAnimationFrame(() => {
+        setDetailVisible(true);
+        detailAnimationRef.current = null;
+      });
+      detailTimerRef.current = null;
+    }, 1000);
+  };
+
+  const hideDetail = () => {
+    clearDetailTimer();
+    setDetailVisible(false);
+    detailHideTimerRef.current = window.setTimeout(() => {
+      setRenderDetail(false);
+      detailHideTimerRef.current = null;
+    }, 150);
+  };
+
+  useEffect(() => clearDetailTimer, []);
+
   return (
-    <div className={`group relative ${className}`}>
+    <div
+      className={`group relative ${className}`}
+      onBlur={showOnFocus ? hideDetail : undefined}
+      onFocus={showOnFocus ? queueDetail : undefined}
+      onMouseEnter={queueDetail}
+      onMouseLeave={hideDetail}
+    >
       {children}
-      <div className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-neutral-950 px-2.5 py-1.5 text-xs font-semibold text-stone-100 opacity-0 shadow-xl shadow-black/40 transition duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
-        {label}
+      <div
+        className={`pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-neutral-950 px-2.5 py-1.5 text-xs font-semibold text-stone-100 opacity-0 shadow-xl shadow-black/40 transition duration-150 group-hover:opacity-100 ${
+          showOnFocus ? "group-focus-within:opacity-100" : ""
+        }`}
+      >
+        <div>{label}</div>
+        {renderDetail && detail ? (
+          <div
+            className={`mt-1 max-w-64 whitespace-normal text-[0.7rem] font-medium leading-4 text-stone-400 transition duration-150 ${
+              detailVisible
+                ? "translate-y-0 opacity-100"
+                : "-translate-y-0.5 opacity-0"
+            }`}
+          >
+            {detail}
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -711,6 +790,107 @@ function getEffectiveHitAdvantage(
     (isDriveRushEnhancedStep(combo, move, index, damageOptions)
       ? driveRushHitAdvantageBonus
       : 0)
+  );
+}
+
+function getAdvantageTooltipDetail(
+  combo: ComboStepInput[],
+  move: MoveData | undefined,
+  index: number,
+  damageOptions: ComboDamageOptions,
+  moveCancelToggles: MoveCancelToggles,
+): ReactNode {
+  if (!move || move.id === noneMoveId) {
+    return null;
+  }
+
+  if (move.id === "drive-parry") {
+    const previousMove = getMoveById(combo[index - 1]?.moveId);
+    const previousAdvantage = previousMove
+      ? getFrameLinkAdvantage(
+          combo,
+          previousMove,
+          index - 1,
+          damageOptions,
+          moveCancelToggles,
+        )
+      : undefined;
+    const parryStartup = getEffectiveStartup(combo, move, index);
+
+    return (
+      <div className="space-y-0.5">
+        <div>Previous adv: {formatFrameValue(previousAdvantage)}</div>
+        <div>Parry startup: -{formatStartupFrame(parryStartup)}</div>
+      </div>
+    );
+  }
+
+  const rows: string[] = [];
+  const usesPunishCounterHitAdvantage =
+    !usesSecondHitFrameData(move) &&
+    index === 0 &&
+    damageOptions.firstMoveHitType === "punishCounter" &&
+    typeof move.punishCounterHitAdvantage === "number";
+  const baseAdvantage = usesPunishCounterHitAdvantage
+    ? move.punishCounterHitAdvantage
+    : move.hitAdvantage;
+  const firstMoveBonus =
+    index === 0 && !usesSecondHitFrameData(move) && !usesPunishCounterHitAdvantage
+      ? getFirstMoveHitAdvantageBonus(damageOptions)
+      : 0;
+  const driveRushBonus = isDriveRushEnhancedStep(
+    combo,
+    move,
+    index,
+    damageOptions,
+  )
+    ? driveRushHitAdvantageBonus
+    : 0;
+  const usesDriveRushCancelAdvantage =
+    combo[index]?.driveRush &&
+    canDriveRushCancel(move.id) &&
+    typeof move.driveRushCancelHitAdvantage === "number";
+
+  if (usesDriveRushCancelAdvantage) {
+    rows.push(
+      `Drive Rush cancel adv: ${formatFrameValue(move.driveRushCancelHitAdvantage)}`,
+    );
+  } else {
+    rows.push(`Base adv: ${formatFrameValue(baseAdvantage)}`);
+  }
+
+  if (!usesDriveRushCancelAdvantage && usesPunishCounterHitAdvantage) {
+    rows.push("Punish Counter adv override");
+  } else if (firstMoveBonus !== 0) {
+    rows.push(
+      `${damageOptions.firstMoveHitType === "counter" ? "Counter" : "Punish Counter"}: +${firstMoveBonus}`,
+    );
+  }
+
+  if (driveRushBonus !== 0) {
+    rows.push(`Drive Rush hit: +${driveRushBonus}`);
+  }
+
+  if (isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles)) {
+    if (
+      isGroundNormalLikeMove(move) &&
+      typeof baseAdvantage === "number" &&
+      typeof move.activeFrames === "number" &&
+      typeof move.recoveryFrames === "number"
+    ) {
+      rows.push(`SpC active: +${move.activeFrames - 1}`);
+      rows.push(`SpC recovery: +${move.recoveryFrames}`);
+    } else {
+      rows.push("SpC enabled");
+    }
+  }
+
+  return (
+    <div className="space-y-0.5">
+      {rows.map((row) => (
+        <div key={row}>{row}</div>
+      ))}
+    </div>
   );
 }
 
@@ -2016,6 +2196,13 @@ export default function Home() {
                 damageOptions,
                 moveCancelToggles,
               );
+              const advantageTooltipDetail = getAdvantageTooltipDetail(
+                combo,
+                selectedMove,
+                index,
+                damageOptions,
+                moveCancelToggles,
+              );
               const isDriveRushEnhanced = isDriveRushEnhancedStep(
                 combo,
                 selectedMove,
@@ -2099,6 +2286,7 @@ export default function Home() {
                     {limitNormalLinks ? (
                       <Tooltip
                         className="h-10 w-9 shrink-0"
+                        detail={advantageTooltipDetail}
                         label="Hit advantage / combo state"
                       >
                         <div
@@ -2118,7 +2306,9 @@ export default function Home() {
                       {canDriveRushCancel(step.moveId) ? (
                         <Tooltip
                           className="h-10 w-11"
-                          label="Drive Rush cancel: gain extra frame advantage, mutually exclusive with SpC"
+                          detail="Gain extra frame advantage. Mutually exclusive with SpC."
+                          label="Drive Rush cancel"
+                          showOnFocus={false}
                         >
                           <button
                             className={`h-full w-full rounded-md border text-sm font-black transition ${
@@ -2136,7 +2326,9 @@ export default function Home() {
                       {canToggleMoveCancel ? (
                         <Tooltip
                           className="h-10 w-11"
-                          label="Special/Super cancel: gain extra frame advantage, only cancel into certain moves"
+                          detail="Gain extra frame advantage. Only cancel into certain moves."
+                          label="Special/Super cancel"
+                          showOnFocus={false}
                         >
                           <button
                             className={`h-full w-full rounded-md border text-sm font-black transition ${
