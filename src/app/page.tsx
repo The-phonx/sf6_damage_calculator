@@ -315,6 +315,27 @@ function getEffectiveHitAdvantage(
   );
 }
 
+function getEffectiveHitstun(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions: ComboDamageOptions,
+): number | undefined {
+  if (typeof move.hitstun !== "number") {
+    return undefined;
+  }
+
+  return (
+    move.hitstun +
+    (index === 0 && !usesSecondHitFrameData(move)
+      ? getFirstMoveHitAdvantageBonus(damageOptions)
+      : 0) +
+    (isDriveRushEnhancedStep(combo, move, index, damageOptions)
+      ? driveRushHitAdvantageBonus
+      : 0)
+  );
+}
+
 function getMoveCancelFrameAdvantage(
   combo: ComboStepInput[],
   move: MoveData,
@@ -329,7 +350,7 @@ function getMoveCancelFrameAdvantage(
   );
 
   if (
-    move.category !== "normal" ||
+    !isGroundNormalLikeMove(move) ||
     typeof hitAdvantage !== "number" ||
     typeof move.activeFrames !== "number" ||
     typeof move.recoveryFrames !== "number"
@@ -667,6 +688,24 @@ function canConnectAfterMoveCancel(
 
   if (usesAirborneMoveCancelContext(combo, previousMove, previousMoveIndex)) {
     return true;
+  }
+
+  if (
+    isGroundNormalLikeMove(previousMove) &&
+    (nextMove.category === "special" || nextMove.category === "super")
+  ) {
+    const hitstun = getEffectiveHitstun(
+      combo,
+      previousMove,
+      previousMoveIndex,
+      damageOptions,
+    );
+
+    return (
+      typeof hitstun === "number" &&
+      typeof nextMove.startup === "number" &&
+      nextMove.startup + 1 <= hitstun
+    );
   }
 
   const moveCancelAdvantage = getFrameLinkAdvantage(
@@ -1231,6 +1270,8 @@ export default function Home() {
               const moveCancelToggleKey = getMoveCancelToggleKey(combo, index);
               const isMoveCancelEnabled =
                 moveCancelToggles[moveCancelToggleKey] ?? false;
+              const isMoveCancelAdvantage =
+                limitNormalLinks && isMoveCancelEnabled;
               const isFrameLinkInvalid =
                 limitNormalLinks &&
                 selectedMove !== undefined &&
@@ -1286,7 +1327,9 @@ export default function Home() {
                     {limitNormalLinks ? (
                       <div
                         className={`flex h-10 w-9 shrink-0 items-center justify-center text-base font-medium ${
-                          isDriveRushEnhanced || isDriveRushCanceling
+                          isMoveCancelAdvantage
+                            ? "text-sky-300"
+                            : isDriveRushEnhanced || isDriveRushCanceling
                             ? "text-emerald-300"
                             : "text-stone-200"
                         }`}

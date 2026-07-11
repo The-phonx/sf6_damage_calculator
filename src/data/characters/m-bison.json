@@ -221,6 +221,8 @@
       "category": "unique",
       "damage": 800,
       "startup": 10,
+      "activeFrames": 4,
+      "recoveryFrames": 17,
       "hitAdvantage": 4,
       "hitstun": 25,
       "cancel": ["special", "super"],
