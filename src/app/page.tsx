@@ -1064,6 +1064,18 @@ function getHitLabel(hit: DamageHitBreakdown): string {
   return hit.hitIndex > 1 ? `Hit ${hit.hitIndex}` : "1 hit";
 }
 
+function getFirstMoveHitTypeNotation(hitType: FirstMoveHitType): string {
+  if (hitType === "counter") {
+    return "CH";
+  }
+
+  if (hitType === "punishCounter") {
+    return "PC";
+  }
+
+  return "";
+}
+
 function createDamageDisplayRows(
   hits: DamageHitBreakdown[],
 ): DamageDisplayRow[] {
@@ -1132,8 +1144,12 @@ export default function Home() {
   );
 
   const selectedNotation = (() => {
+    const firstMoveHitTypeNotation = getFirstMoveHitTypeNotation(
+      damageOptions.firstMoveHitType,
+    );
     let notationText = damageOptions.rawParryDriveRush ? "Parry DR" : "";
     let previousStepIndex: number | undefined;
+    let hasDisplayedFirstMove = false;
 
     combo.forEach((step, index) => {
       const move = getMoveById(step.moveId);
@@ -1145,10 +1161,15 @@ export default function Home() {
       const stepNotation = step.driveRush && canDriveRushCancel(step.moveId)
         ? `${move.notation} xx DR`
         : move.notation;
+      const displayedStepNotation =
+        !hasDisplayedFirstMove && firstMoveHitTypeNotation
+          ? `${firstMoveHitTypeNotation} ${stepNotation}`
+          : stepNotation;
 
       if (!notationText) {
-        notationText = stepNotation;
+        notationText = displayedStepNotation;
         previousStepIndex = index;
+        hasDisplayedFirstMove = true;
         return;
       }
 
@@ -1163,8 +1184,9 @@ export default function Home() {
         isMoveCancelEnabledAtIndex(combo, previousStepIndex, moveCancelToggles) &&
         canMoveCancelIntoMove(previousMove, move);
 
-      notationText += `${usesMoveCancel ? " >> " : " > "}${stepNotation}`;
+      notationText += `${usesMoveCancel ? " >> " : " > "}${displayedStepNotation}`;
       previousStepIndex = index;
+      hasDisplayedFirstMove = true;
     });
 
     return notationText;
