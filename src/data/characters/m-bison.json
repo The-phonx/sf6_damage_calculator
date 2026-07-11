@@ -197,6 +197,7 @@
       "category": "normal",
       "damage": 900,
       "startup": 11,
+      "knockdown": true,
       "canComboInLimitedJuggleState": true,
       "endsLimitedJuggleStateInKnockdown": true
     },
