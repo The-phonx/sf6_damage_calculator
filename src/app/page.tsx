@@ -106,9 +106,7 @@ function isComboRepositoryEntry(value: unknown): value is ComboRepositoryEntry {
   );
 }
 
-function saveComboRepositoryToLocalStorage(
-  repository: ComboRepositoryEntry[],
-) {
+function saveComboRepositoryToLocalStorage(repository: ComboRepositoryEntry[]) {
   window.localStorage.setItem(
     comboRepositoryStorageKey,
     JSON.stringify(repository),
@@ -216,7 +214,9 @@ function consumeMoveNotation(
   const nextPosition = skipNotationSpaces(text, position);
 
   for (const candidate of notationMoveCandidates) {
-    if (!text.slice(nextPosition).toLowerCase().startsWith(candidate.notation)) {
+    if (
+      !text.slice(nextPosition).toLowerCase().startsWith(candidate.notation)
+    ) {
       continue;
     }
 
@@ -305,10 +305,7 @@ function parseNotationToCombo(notation: string): ParsedNotation | undefined {
       parsedMove.nextPosition,
     );
 
-    if (
-      driveRushSuffix.driveRush &&
-      !canDriveRushCancel(parsedMove.move.id)
-    ) {
+    if (driveRushSuffix.driveRush && !canDriveRushCancel(parsedMove.move.id)) {
       return undefined;
     }
 
@@ -498,8 +495,8 @@ function isAfterParryDriveRush(
 
   return Boolean(
     previousStep?.moveId === "drive-parry" &&
-      previousStep.driveRush &&
-      canDriveRushCancel(previousStep.moveId),
+    previousStep.driveRush &&
+    canDriveRushCancel(previousStep.moveId),
   );
 }
 
@@ -674,12 +671,7 @@ function canCompleteInternalTargetCombo(
   }
 
   if (
-    isAfterDelayedFiveHkPunishCounterCrumple(
-      combo,
-      move,
-      index,
-      damageOptions,
-    )
+    isAfterDelayedFiveHkPunishCounterCrumple(combo, move, index, damageOptions)
   ) {
     return true;
   }
@@ -701,10 +693,9 @@ function getEffectiveHitAdvantage(
     index === 0 &&
     damageOptions.firstMoveHitType === "punishCounter" &&
     typeof move.punishCounterHitAdvantage === "number";
-  const hitAdvantage =
-    usesPunishCounterHitAdvantage
-      ? move.punishCounterHitAdvantage
-      : move.hitAdvantage;
+  const hitAdvantage = usesPunishCounterHitAdvantage
+    ? move.punishCounterHitAdvantage
+    : move.hitAdvantage;
 
   if (typeof hitAdvantage !== "number") {
     return undefined;
@@ -790,10 +781,7 @@ function getParryFrameAdvantage(
 ): number | undefined {
   const previousMove = getMoveById(combo[index - 1]?.moveId);
 
-  if (
-    move.id !== "drive-parry" ||
-    !previousMove
-  ) {
+  if (move.id !== "drive-parry" || !previousMove) {
     return undefined;
   }
 
@@ -969,8 +957,7 @@ function canDriveRushCancel(moveId: string): boolean {
   }
 
   return (
-    move?.category === "normal" &&
-    Boolean(move.cancel?.includes("special"))
+    move?.category === "normal" && Boolean(move.cancel?.includes("special"))
   );
 }
 
@@ -1003,8 +990,8 @@ function isMoveCancelEnabledAtIndex(
 
   return Boolean(
     step &&
-      canUseMoveCancel(step.moveId) &&
-      (moveCancelToggles[getMoveCancelToggleKey(combo, index)] ?? false),
+    canUseMoveCancel(step.moveId) &&
+    (moveCancelToggles[getMoveCancelToggleKey(combo, index)] ?? false),
   );
 }
 
@@ -1028,7 +1015,7 @@ function canMoveCancelIntoMove(
 
   return Boolean(
     superArtLevel &&
-      previousMove.cancel?.includes(`sa${superArtLevel}`.toLowerCase()),
+    previousMove.cancel?.includes(`sa${superArtLevel}`.toLowerCase()),
   );
 }
 
@@ -1071,10 +1058,7 @@ function getLimitedJuggleStateBefore(
       damageOptions,
     );
 
-    if (
-      move.knockdown &&
-      !entersLimitedJuggleState
-    ) {
+    if (move.knockdown && !entersLimitedJuggleState) {
       active = false;
       endedInKnockdown = true;
       seenMoveIds = new Set<string>();
@@ -1091,12 +1075,7 @@ function getLimitedJuggleStateBefore(
     if (
       active &&
       move.endsLimitedJuggleStateInKnockdown &&
-      canComboInLimitedJuggleStateAtIndex(
-        combo,
-        move,
-        stepIndex,
-        damageOptions,
-      )
+      canComboInLimitedJuggleStateAtIndex(combo, move, stepIndex, damageOptions)
     ) {
       active = false;
       endedInKnockdown = true;
@@ -1170,7 +1149,7 @@ function canCancelIntoSuper(
 
   return Boolean(
     superArtLevel &&
-      previousMove.cancel?.includes(`sa${superArtLevel}`.toLowerCase()),
+    previousMove.cancel?.includes(`sa${superArtLevel}`.toLowerCase()),
   );
 }
 
@@ -1242,7 +1221,9 @@ function canLinkNormalAfterPreviousMove(
   moveCancelToggles: MoveCancelToggles,
 ): boolean {
   const previousStep = combo[index - 1];
-  const previousMove = previousStep ? getMoveById(previousStep.moveId) : undefined;
+  const previousMove = previousStep
+    ? getMoveById(previousStep.moveId)
+    : undefined;
   const limitedJuggleState = getLimitedJuggleStateBefore(
     combo,
     index,
@@ -1254,11 +1235,7 @@ function canLinkNormalAfterPreviousMove(
 
   if (
     previousMove &&
-    isFiveHkPunishCounterCrumpleAtIndex(
-      previousMove,
-      index - 1,
-      damageOptions,
-    )
+    isFiveHkPunishCounterCrumpleAtIndex(previousMove, index - 1, damageOptions)
   ) {
     const nextStartup = getEffectiveStartup(combo, nextMove, index);
 
@@ -1401,10 +1378,7 @@ function canLinkNormalAfterPreviousMove(
   return nextMove.startup <= hitAdvantage;
 }
 
-function canSelectComboMove(
-  move: MoveData,
-  index: number,
-): boolean {
+function canSelectComboMove(move: MoveData, index: number): boolean {
   return canSelectMoveAtIndex(move, index);
 }
 
@@ -1556,14 +1530,15 @@ function createDamageDisplayRows(
 
 export default function Home() {
   const [combo, setCombo] = useState<ComboStepInput[]>(starterCombo);
-  const [damageOptions, setDamageOptions] = useState<ComboDamageOptions>(
-    starterDamageOptions,
-  );
+  const [damageOptions, setDamageOptions] =
+    useState<ComboDamageOptions>(starterDamageOptions);
   const [limitNormalLinks, setLimitNormalLinks] = useState(true);
-  const [moveCancelToggles, setMoveCancelToggles] =
-    useState<MoveCancelToggles>(starterMoveCancelToggles);
-  const [comboRepository, setComboRepository] =
-    useState<ComboRepositoryEntry[]>(defaultComboRepository);
+  const [moveCancelToggles, setMoveCancelToggles] = useState<MoveCancelToggles>(
+    starterMoveCancelToggles,
+  );
+  const [comboRepository, setComboRepository] = useState<
+    ComboRepositoryEntry[]
+  >(defaultComboRepository);
   const [isEditingNotation, setIsEditingNotation] = useState(false);
   const [notationDraft, setNotationDraft] = useState("");
   const [notationCopied, setNotationCopied] = useState(false);
@@ -1628,9 +1603,10 @@ export default function Home() {
         return;
       }
 
-      const stepNotation = step.driveRush && canDriveRushCancel(step.moveId)
-        ? `${move.notation} xx DR`
-        : move.notation;
+      const stepNotation =
+        step.driveRush && canDriveRushCancel(step.moveId)
+          ? `${move.notation} xx DR`
+          : move.notation;
       const displayedStepNotation =
         !hasDisplayedFirstMove && firstMoveHitTypeNotation
           ? `${firstMoveHitTypeNotation} ${stepNotation}`
@@ -1651,7 +1627,11 @@ export default function Home() {
         previousStepIndex !== undefined &&
         index === previousStepIndex + 1 &&
         previousMove !== undefined &&
-        isMoveCancelEnabledAtIndex(combo, previousStepIndex, moveCancelToggles) &&
+        isMoveCancelEnabledAtIndex(
+          combo,
+          previousStepIndex,
+          moveCancelToggles,
+        ) &&
         canMoveCancelIntoMove(previousMove, move);
 
       notationText += `${usesMoveCancel ? " >> " : " > "}${displayedStepNotation}`;
@@ -1944,7 +1924,9 @@ export default function Home() {
           </div>
           <div className="rounded-lg border border-white/10 bg-black/20 px-4 py-3">
             <div className="text-stone-400">Moves</div>
-            <div className="mt-1 font-bold text-white">{mBison.moves.length}</div>
+            <div className="mt-1 font-bold text-white">
+              {mBison.moves.length}
+            </div>
           </div>
         </div>
       </header>
@@ -1982,7 +1964,9 @@ export default function Home() {
                   >
                     {displayedNotation || "Select at least one move"}
                     <span className="pointer-events-none absolute left-0 top-full z-40 mt-2 whitespace-nowrap rounded-md border border-white/10 bg-neutral-950 px-2.5 py-1.5 text-xs font-semibold text-stone-100 opacity-0 shadow-xl shadow-black/40 transition group-hover:opacity-100">
-                      {notationCopied ? "Copied" : "Click to copy / double-click to edit"}
+                      {notationCopied
+                        ? "Copied"
+                        : "Click to copy / double-click to edit"}
                     </span>
                   </button>
                 )}
@@ -2064,9 +2048,7 @@ export default function Home() {
               return (
                 <div
                   className={`relative grid gap-3 rounded-lg border border-white/10 p-3 md:grid-cols-[2.75rem_minmax(0,1fr)] ${
-                    isFrameLinkInvalid
-                      ? "bg-red-400/[0.10]"
-                      : "bg-white/[0.03]"
+                    isFrameLinkInvalid ? "bg-red-400/[0.10]" : "bg-white/[0.03]"
                   }`}
                   key={`${step.moveId}-${index}`}
                 >
@@ -2093,7 +2075,9 @@ export default function Home() {
                     <select
                       className="h-10 min-w-0 flex-1 rounded-md border border-white/10 bg-neutral-900 px-3 text-sm text-white outline-none transition focus:border-red-300"
                       value={step.moveId}
-                      onChange={(event) => updateMove(index, event.target.value)}
+                      onChange={(event) =>
+                        updateMove(index, event.target.value)
+                      }
                     >
                       {mBison.moves
                         .filter((move) =>
@@ -2122,8 +2106,8 @@ export default function Home() {
                             isMoveCancelAdvantage
                               ? "text-sky-300"
                               : isDriveRushEnhanced || isDriveRushCanceling
-                              ? "text-emerald-300"
-                              : "text-stone-200"
+                                ? "text-emerald-300"
+                                : "text-stone-200"
                           }`}
                         >
                           {frameData.advantage}
@@ -2134,7 +2118,7 @@ export default function Home() {
                       {canDriveRushCancel(step.moveId) ? (
                         <Tooltip
                           className="h-10 w-11"
-                          label="Drive Rush cancel"
+                          label="Drive Rush cancel: gain extra frame advantage, mutually exclusive with SpC"
                         >
                           <button
                             className={`h-full w-full rounded-md border text-sm font-black transition ${
@@ -2152,7 +2136,7 @@ export default function Home() {
                       {canToggleMoveCancel ? (
                         <Tooltip
                           className="h-10 w-11"
-                          label="Special/Super cancel"
+                          label="Special/Super cancel: gain extra frame advantage, only cancel into certain moves"
                         >
                           <button
                             className={`h-full w-full rounded-md border text-sm font-black transition ${
@@ -2314,8 +2298,12 @@ export default function Home() {
           <h2 className="text-xl font-bold text-white">Damage Result</h2>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="rounded-lg bg-red-500 px-4 py-4 text-white">
-              <div className="text-sm font-semibold opacity-80">Total Damage</div>
-              <div className="mt-1 text-4xl font-black">{result.totalDamage}</div>
+              <div className="text-sm font-semibold opacity-80">
+                Total Damage
+              </div>
+              <div className="mt-1 text-4xl font-black">
+                {result.totalDamage}
+              </div>
             </div>
             <div className="rounded-lg border border-white/10 bg-white/[0.04] px-4 py-4">
               <div className="text-sm font-semibold text-stone-400">
