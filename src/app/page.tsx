@@ -66,6 +66,8 @@ const starterMoveCancelToggles: MoveCancelToggles = {
   "4:214lp": true,
 };
 const comboRepositoryStorageKey = "sf6-damage-calculator.combo-repository";
+const discordInviteUrl = "https://discord.gg/PEhcrnagpC";
+const githubRepositoryUrl = "https://github.com/The-phonx/sf6_damage_calculator";
 
 interface ComboRepositoryEntry {
   notation: string;
@@ -108,6 +110,36 @@ interface MoveRowTooltipContext {
   index: number;
   move: MoveData | undefined;
   moveCancelToggles: MoveCancelToggles;
+}
+
+function DiscordIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="h-6 w-6"
+      fill="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path d="M19.54 5.34a18.53 18.53 0 0 0-4.64-1.43.13.13 0 0 0-.14.07c-.2.35-.43.81-.59 1.17a17.22 17.22 0 0 0-5.15 0 12.7 12.7 0 0 0-.6-1.17.14.14 0 0 0-.14-.07 18.47 18.47 0 0 0-4.64 1.43.12.12 0 0 0-.06.05C.65 9.74-.13 13.99.26 18.18c0 .02.02.05.05.07a18.67 18.67 0 0 0 5.69 2.88.14.14 0 0 0 .15-.05c.44-.6.83-1.23 1.16-1.9a.14.14 0 0 0-.08-.19 12.08 12.08 0 0 1-1.78-.85.14.14 0 0 1-.01-.23c.12-.09.24-.18.35-.27a.13.13 0 0 1 .14-.02c3.72 1.7 7.75 1.7 11.43 0a.13.13 0 0 1 .15.02c.11.09.23.18.35.27a.14.14 0 0 1-.01.23c-.57.34-1.17.63-1.78.85a.14.14 0 0 0-.08.2c.34.66.73 1.29 1.16 1.89a.14.14 0 0 0 .15.05 18.61 18.61 0 0 0 5.7-2.88.14.14 0 0 0 .05-.08c.46-4.84-.77-9.05-3.35-12.78a.11.11 0 0 0-.06-.06ZM8.02 15.63c-1.12 0-2.04-1.03-2.04-2.29s.9-2.29 2.04-2.29c1.15 0 2.06 1.04 2.04 2.29 0 1.26-.9 2.29-2.04 2.29Zm7.21 0c-1.12 0-2.04-1.03-2.04-2.29s.9-2.29 2.04-2.29c1.15 0 2.06 1.04 2.04 2.29 0 1.26-.9 2.29-2.04 2.29Z" />
+    </svg>
+  );
+}
+
+function GitHubIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="h-5 w-5"
+      fill="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        clipRule="evenodd"
+        d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.36 6.84 9.72.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.72 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.98c.85 0 1.7.12 2.5.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.95.68 1.92 0 1.39-.01 2.51-.01 2.85 0 .27.18.59.69.49A10.15 10.15 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z"
+        fillRule="evenodd"
+      />
+    </svg>
+  );
 }
 
 function Tooltip({
@@ -2549,19 +2581,44 @@ export default function Home() {
             </p>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-          <div className="rounded-lg border border-white/10 bg-black/20 px-4 py-3">
-            <div className="text-stone-400">Character</div>
-            <div className="mt-1 font-bold text-white">{mBison.name}</div>
+        <div className="flex flex-col gap-3 md:items-end">
+          <div className="flex gap-2">
+            <a
+              aria-label="Open Discord community"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-indigo-300/30 bg-indigo-400/10 px-3 text-sm font-bold text-indigo-100 transition hover:border-indigo-200/60 hover:bg-indigo-400/20 hover:text-white"
+              href={discordInviteUrl}
+              rel="noreferrer"
+              target="_blank"
+              title="Discord"
+            >
+              <span>Join Discord!</span>
+              <DiscordIcon />
+            </a>
+            <a
+              aria-label="Open GitHub repository"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/15 bg-white/[0.06] text-stone-200 transition hover:border-white/40 hover:bg-white/10 hover:text-white"
+              href={githubRepositoryUrl}
+              rel="noreferrer"
+              target="_blank"
+              title="GitHub"
+            >
+              <GitHubIcon />
+            </a>
           </div>
-          <div className="rounded-lg border border-white/10 bg-black/20 px-4 py-3">
-            <div className="text-stone-400">Health</div>
-            <div className="mt-1 font-bold text-white">{mBison.health}</div>
-          </div>
-          <div className="rounded-lg border border-white/10 bg-black/20 px-4 py-3">
-            <div className="text-stone-400">Moves</div>
-            <div className="mt-1 font-bold text-white">
-              {mBison.moves.length}
+          <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+            <div className="rounded-lg border border-white/10 bg-black/20 px-4 py-3">
+              <div className="text-stone-400">Character</div>
+              <div className="mt-1 font-bold text-white">{mBison.name}</div>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-black/20 px-4 py-3">
+              <div className="text-stone-400">Health</div>
+              <div className="mt-1 font-bold text-white">{mBison.health}</div>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-black/20 px-4 py-3">
+              <div className="text-stone-400">Moves</div>
+              <div className="mt-1 font-bold text-white">
+                {mBison.moves.length}
+              </div>
             </div>
           </div>
         </div>
