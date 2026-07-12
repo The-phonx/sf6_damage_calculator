@@ -8,8 +8,16 @@
     "damage": 2560
   },
   {
+    "notation": "2MK DR > 5MP > 2HP >> 214HP",
+    "damage": 1898
+  },
+  {
     "notation": "PC 5HP > Parry DR > 2MP > 5MP >> 214HP",
     "damage": 2421
+  },
+  {
+    "notation": "PC 5HK > 5MP > 6HP > [4]6LP",
+    "damage": 3160
   },
   {
     "notation": "PC 5HK > 4HK >> [4]6HP >> 236236P",
