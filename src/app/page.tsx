@@ -586,7 +586,10 @@ function isDriveRushEnhancedTargetCombo(
   );
 }
 
-function isAfterDriveRushCancel(combo: ComboStepInput[], index: number): boolean {
+function isAfterDriveRushCancel(
+  combo: ComboStepInput[],
+  index: number,
+): boolean {
   const previousStep = combo[index - 1];
 
   return Boolean(
@@ -900,11 +903,11 @@ function getMoveRowTooltipContent(
       ),
       // Extra tip edit area: Drive Parry.
       combo[index]?.driveRush &&
-      getLimitedJuggleStateBefore(combo, index, damageOptions).active ? (
+        getLimitedJuggleStateBefore(combo, index, damageOptions).active ? (
         <div className="space-y-0.5">
           <div>
-            This Drive Rush cancel grants the next normal limited-juggle combo
-            and state-setting privilege.
+            This Drive Rush cancel grants the next normal ability to connect in
+            and reset the limited juggle state.
           </div>
         </div>
       ) : null,
@@ -1156,8 +1159,8 @@ function getMoveRowTooltipContent(
     usesAirborneDriveRushCancel ? (
       <div className="space-y-0.5">
         <div>
-          This Drive Rush cancel grants the next normal limited-juggle combo and
-          state-setting privilege.
+          This Drive Rush cancel grants the next normal ability to connect in
+          and reset the limited juggle state.
         </div>
       </div>
     ) : null,
