@@ -1032,10 +1032,7 @@ function getMoveRowTooltipContent(
           The next move is treated as grounded if it starts within{" "}
           {fiveHkCrumpleGroundStartupWindow}f.
         </div>
-        <div>
-          Slower follow-ups are treated as limited juggle state and receive one
-          limited-juggle normal privilege.
-        </div>
+        <div>Slower follow-ups are treated as limited juggle state.</div>
       </div>,
     );
   }
