@@ -856,7 +856,9 @@ function getMoveRowTooltipContent(
       // Normal tip edit area: move row Drive Rush cancel button.
       "Drive Rush cancel",
       // Extra tip edit area: move row Drive Rush cancel button.
-      "Gain extra frame advantage. Mutually exclusive with SpC.",
+      <div className="space-y-0.5">
+        <div>Gain extra frame advantage. Mutually exclusive with SpC.</div>
+      </div>,
     );
   }
 
@@ -865,7 +867,9 @@ function getMoveRowTooltipContent(
       // Normal tip edit area: move row SpC button.
       "Special/Super cancel",
       // Extra tip edit area: move row SpC button.
-      "Gain extra frame advantage. Only cancel into certain moves.",
+      <div className="space-y-0.5">
+        <div>Gain extra frame advantage. Only cancel into certain moves.</div>
+      </div>,
     );
   }
 
@@ -924,39 +928,75 @@ function getMoveRowTooltipContent(
     index,
     moveCancelToggles,
   );
-  const specialToSuperMoveCancelExtraTip = usesSpecialToSuperMoveCancel ? (
-    <div>
-      This special is canceled into a super. It should connect without further
-      check unless stated.
-    </div>
-  ) : null;
 
-  if (usesLimitedJuggleMoveCancel || usesKnockdownMoveCancel) {
+  if (usesLimitedJuggleMoveCancel && usesSpecialToSuperMoveCancel) {
     const starterMove =
       getMoveById(limitedJuggleState.starterMoveId ?? "") ?? move;
 
-    const extraTip = usesLimitedJuggleMoveCancel ? (
-      <div className="space-y-0.5">
-        <div>state started by: {getMoveLabel(starterMove)}</div>
-        {specialToSuperMoveCancelExtraTip}
-      </div>
-    ) : (
-      specialToSuperMoveCancelExtraTip
-    );
-
     return buildTooltipContent(
-      // Normal tip edit area: state move cancel.
+      // Normal tip edit area: limited juggle special to super move cancel.
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
-          <div>
-            {usesLimitedJuggleMoveCancel
-              ? "Limited juggle SpCanceled"
-              : "Knockdown SpCanceled"}
-          </div>
+          <div>Limited juggle SpCanceled</div>
         </div>,
       ),
-      // Extra tip edit area: state move cancel.
-      extraTip,
+      // Extra tip edit area: limited juggle special to super move cancel.
+      <div className="space-y-0.5">
+        <div>
+          This special is canceled into a super. It should connect without
+          further check unless stated.
+        </div>
+        <div>state started by: {getMoveLabel(starterMove)}</div>
+      </div>,
+    );
+  }
+
+  if (usesLimitedJuggleMoveCancel) {
+    const starterMove =
+      getMoveById(limitedJuggleState.starterMoveId ?? "") ?? move;
+
+    return buildTooltipContent(
+      // Normal tip edit area: limited juggle state move cancel.
+      buildAdvantageTooltipLabel(
+        <div className="space-y-0.5">
+          <div>Limited juggle SpCanceled</div>
+        </div>,
+      ),
+      // Extra tip edit area: limited juggle state move cancel.
+      <div className="space-y-0.5">
+        <div>state started by: {getMoveLabel(starterMove)}</div>
+      </div>,
+    );
+  }
+
+  if (usesKnockdownMoveCancel && usesSpecialToSuperMoveCancel) {
+    return buildTooltipContent(
+      // Normal tip edit area: knockdown special to super move cancel.
+      buildAdvantageTooltipLabel(
+        <div className="space-y-0.5">
+          <div>Knockdown SpCanceled</div>
+        </div>,
+      ),
+      // Extra tip edit area: knockdown special to super move cancel.
+      <div className="space-y-0.5">
+        <div>
+          This special is canceled into a super. It should connect without
+          further check unless stated.
+        </div>
+      </div>,
+    );
+  }
+
+  if (usesKnockdownMoveCancel) {
+    return buildTooltipContent(
+      // Normal tip edit area: knockdown state move cancel.
+      buildAdvantageTooltipLabel(
+        <div className="space-y-0.5">
+          <div>Knockdown SpCanceled</div>
+        </div>,
+      ),
+      // Extra tip edit area: knockdown state move cancel.
+      null,
     );
   }
 
@@ -969,7 +1009,12 @@ function getMoveRowTooltipContent(
         </div>,
       ),
       // Extra tip edit area: special to super move cancel.
-      specialToSuperMoveCancelExtraTip,
+      <div className="space-y-0.5">
+        <div>
+          This special is canceled into a super. It should connect without
+          further check unless stated.
+        </div>
+      </div>,
     );
   }
 
@@ -988,7 +1033,9 @@ function getMoveRowTooltipContent(
         </div>,
       ),
       // Extra tip edit area: limited juggle state.
-      <div>state started by: {getMoveLabel(starterMove)}</div>,
+      <div className="space-y-0.5">
+        <div>state started by: {getMoveLabel(starterMove)}</div>
+      </div>,
     );
   }
 
@@ -1004,7 +1051,9 @@ function getMoveRowTooltipContent(
         </div>,
       ),
       // Extra tip edit area: knockdown.
-      <div>If unable to cancel, this is the end of the combo</div>,
+      <div className="space-y-0.5">
+        <div>If unable to cancel, this is the end of the combo</div>
+      </div>,
     );
   }
 
