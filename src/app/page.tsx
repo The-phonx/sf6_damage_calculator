@@ -946,7 +946,7 @@ function getMoveRowTooltipContent(
           This special is canceled into a super. It should connect without
           further check unless stated.
         </div>
-        <div>state started by: {getMoveLabel(starterMove)}</div>
+        <div>State started by: {getMoveLabel(starterMove)}</div>
       </div>,
     );
   }
@@ -964,7 +964,7 @@ function getMoveRowTooltipContent(
       ),
       // Extra tip edit area: limited juggle state move cancel.
       <div className="space-y-0.5">
-        <div>state started by: {getMoveLabel(starterMove)}</div>
+        <div>State started by: {getMoveLabel(starterMove)}</div>
       </div>,
     );
   }
@@ -1053,7 +1053,7 @@ function getMoveRowTooltipContent(
       ),
       // Extra tip edit area: limited juggle state.
       <div className="space-y-0.5">
-        <div>state started by: {getMoveLabel(starterMove)}</div>
+        <div>State started by: {getMoveLabel(starterMove)}</div>
       </div>,
     );
   }
