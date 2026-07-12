@@ -586,26 +586,21 @@ function isDriveRushEnhancedTargetCombo(
   );
 }
 
-function isAfterParryDriveRush(
-  combo: ComboStepInput[],
-  index: number,
-): boolean {
+function isAfterDriveRushCancel(combo: ComboStepInput[], index: number): boolean {
   const previousStep = combo[index - 1];
 
   return Boolean(
-    previousStep?.moveId === "drive-parry" &&
-    previousStep.driveRush &&
-    canDriveRushCancel(previousStep.moveId),
+    previousStep?.driveRush && canDriveRushCancel(previousStep.moveId),
   );
 }
 
-function isAfterAirborneParryDriveRush(
+function isAfterAirborneDriveRushCancel(
   combo: ComboStepInput[],
   index: number,
   damageOptions?: ComboDamageOptions,
 ): boolean {
   return (
-    isAfterParryDriveRush(combo, index) &&
+    isAfterDriveRushCancel(combo, index) &&
     getLimitedJuggleStateBefore(combo, index, damageOptions).active
   );
 }
@@ -652,7 +647,7 @@ function entersLimitedJuggleStateAtIndex(
   return (
     move.entersLimitedJuggleState === true ||
     (isGroundNormalLikeMove(move) &&
-      isAfterAirborneParryDriveRush(combo, index, damageOptions)) ||
+      isAfterAirborneDriveRushCancel(combo, index, damageOptions)) ||
     (isGroundNormalLikeMove(move) &&
       isAfterDelayedFiveHkPunishCounterCrumple(
         combo,
@@ -672,7 +667,7 @@ function canComboInLimitedJuggleStateAtIndex(
   return (
     move.canComboInLimitedJuggleState === true ||
     (isGroundNormalLikeMove(move) &&
-      isAfterAirborneParryDriveRush(combo, index, damageOptions)) ||
+      isAfterAirborneDriveRushCancel(combo, index, damageOptions)) ||
     (isGroundNormalLikeMove(move) &&
       isAfterDelayedFiveHkPunishCounterCrumple(
         combo,
@@ -904,7 +899,15 @@ function getMoveRowTooltipContent(
         </div>,
       ),
       // Extra tip edit area: Drive Parry.
-      null,
+      combo[index]?.driveRush &&
+      getLimitedJuggleStateBefore(combo, index, damageOptions).active ? (
+        <div className="space-y-0.5">
+          <div>
+            This Drive Rush cancel grants the next normal limited-juggle combo
+            and state-setting privilege.
+          </div>
+        </div>
+      ) : null,
     );
   }
 
@@ -928,7 +931,6 @@ function getMoveRowTooltipContent(
     index,
     moveCancelToggles,
   );
-
   if (usesLimitedJuggleMoveCancel && usesSpecialToSuperMoveCancel) {
     const starterMove =
       getMoveById(limitedJuggleState.starterMoveId ?? "") ?? move;
@@ -1104,6 +1106,8 @@ function getMoveRowTooltipContent(
     combo[index]?.driveRush &&
     canDriveRushCancel(move.id) &&
     typeof move.driveRushCancelHitAdvantage === "number";
+  const usesAirborneDriveRushCancel =
+    combo[index]?.driveRush && limitedJuggleState.active;
 
   if (usesDriveRushCancelAdvantage) {
     rows.push(
@@ -1149,7 +1153,14 @@ function getMoveRowTooltipContent(
       </div>,
     ),
     // Extra tip edit area: grounded frame advantage.
-    null,
+    usesAirborneDriveRushCancel ? (
+      <div className="space-y-0.5">
+        <div>
+          This Drive Rush cancel grants the next normal limited-juggle combo and
+          state-setting privilege.
+        </div>
+      </div>
+    ) : null,
   );
 }
 
