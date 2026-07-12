@@ -971,12 +971,7 @@ function getMoveRowTooltipContent(
   const usesCrumpleDriveRushCancel =
     combo[index]?.driveRush &&
     canDriveRushCancel(move.id) &&
-    isAfterDelayedFiveHkPunishCounterCrumple(
-      combo,
-      move,
-      index,
-      damageOptions,
-    );
+    isAfterDelayedFiveHkPunishCounterCrumple(combo, move, index, damageOptions);
   if (usesLimitedJuggleMoveCancel && usesSpecialToSuperMoveCancel) {
     const starterMove =
       getMoveById(limitedJuggleState.starterMoveId ?? "") ?? move;
@@ -2545,12 +2540,12 @@ export default function Home() {
             <h1 className="flex flex-wrap items-baseline gap-2 text-4xl font-black tracking-normal text-white sm:text-5xl">
               <span>Combo Damage Calculator</span>
               <span className="text-sm font-semibold text-stone-400 sm:text-base">
-                v0.2.1
+                v0.2.2 Hover note update!
               </span>
             </h1>
             <p className="mt-3 max-w-2xl rounded-md border border-cyan-300/30 bg-cyan-300/10 px-3 py-2 text-sm font-semibold leading-5 text-cyan-100 shadow-lg shadow-cyan-950/20">
-              Hover frame values and cancel buttons for details. Hold for 1s to
-              show extra notes.
+              Hover frame values and buttons for details. Hold for 1s to show
+              extra notes.
             </p>
           </div>
         </div>
@@ -2574,7 +2569,7 @@ export default function Home() {
 
       <section className="grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="rounded-lg border border-white/10 bg-neutral-950/55 p-5 shadow-2xl shadow-black/30">
-          <div className="grid gap-3 border-b border-white/10 pb-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+          <div className="grid gap-3 border-b border-white/10 pb-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
             <div className="min-w-0 flex-1">
               <h2 className="text-xl font-bold text-white">Combo Builder</h2>
               <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2">
@@ -2605,12 +2600,13 @@ export default function Home() {
                   >
                     {displayedNotation || "Select at least one move"}
                     <span className="pointer-events-none absolute left-0 top-full z-40 mt-2 whitespace-nowrap rounded-md border border-white/10 bg-neutral-950 px-2.5 py-1.5 text-xs font-semibold text-stone-100 opacity-0 shadow-xl shadow-black/40 transition group-hover:opacity-100">
-                      {notationCopied
-                        ? "Copied"
-                        : "Click to copy / double-click to edit"}
+                      {notationCopied ? "Copied" : "Notation"}
                     </span>
                   </button>
                 )}
+              </div>
+              <div className="mt-1 text-xs font-medium leading-4 text-stone-500">
+                Click notation to copy. Double-click to edit.
               </div>
               {notationParseError ? (
                 <div className="mt-1 text-xs font-semibold text-red-300">
