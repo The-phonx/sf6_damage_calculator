@@ -53,7 +53,7 @@ const driveRushHitAdvantageBonus = 4;
 const uncanceledDriveParryStartup = 45;
 const fiveHkCrumpleGroundStartupWindow = 7;
 const limitedJuggleStateTipText =
-  "Limited Juggle State is an airborne combo state where only moves with limited-juggle permission can continue the combo.";
+  "Limited Juggle State set opponent airborne where only certain normals, specials, and supers can connect. ";
 const driveRushLimitedJugglePrivilegeTipText =
   "This Drive Rush Cancel allows the next normal to connect and reset the Limited Juggle State.";
 const starterDamageOptions: ComboDamageOptions = {
@@ -81,16 +81,18 @@ interface LimitedJuggleState {
   starterMoveId?: string;
 }
 
+type TooltipLabel = ReactNode | ((detailVisible: boolean) => ReactNode);
+
 interface TooltipProps {
   children: ReactNode;
   className?: string;
   detail?: ReactNode;
-  label: ReactNode;
+  label: TooltipLabel;
   showOnFocus?: boolean;
 }
 
 interface TooltipContent {
-  label: ReactNode;
+  label: TooltipLabel;
   detail: ReactNode;
 }
 
@@ -165,6 +167,9 @@ function Tooltip({
 
   useEffect(() => clearDetailTimer, []);
 
+  const renderedLabel =
+    typeof label === "function" ? label(renderDetail) : label;
+
   return (
     <div
       className={`group relative ${className}`}
@@ -179,7 +184,7 @@ function Tooltip({
           showOnFocus ? "group-focus-within:opacity-100" : ""
         }`}
       >
-        <div>{label}</div>
+        <div>{renderedLabel}</div>
         {renderDetail && detail ? (
           <div
             className={`mt-1 max-w-64 whitespace-normal text-[0.7rem] font-medium leading-4 text-stone-400 transition duration-150 ${
@@ -338,13 +343,19 @@ function consumeDriveRushSuffix(
   position: number,
 ): { nextPosition: number; driveRush: boolean } {
   const nextPosition = skipNotationSpaces(text, position);
-  const driveRushSuffix = "xx dr";
+  const lowerText = text.slice(nextPosition).toLowerCase();
+  const driveRushSuffixes = ["dr", "xx dr"];
 
-  if (text.slice(nextPosition).toLowerCase().startsWith(driveRushSuffix)) {
-    return {
-      driveRush: true,
-      nextPosition: nextPosition + driveRushSuffix.length,
-    };
+  for (const driveRushSuffix of driveRushSuffixes) {
+    if (
+      lowerText.startsWith(driveRushSuffix) &&
+      hasNotationBoundary(text, nextPosition + driveRushSuffix.length)
+    ) {
+      return {
+        driveRush: true,
+        nextPosition: nextPosition + driveRushSuffix.length,
+      };
+    }
   }
 
   return { driveRush: false, nextPosition: position };
@@ -816,7 +827,7 @@ function getEffectiveHitAdvantage(
 }
 
 function buildTooltipContent(
-  label: ReactNode,
+  label: TooltipLabel,
   detail: ReactNode = null,
 ): TooltipContent {
   return {
@@ -939,12 +950,14 @@ function getMoveRowTooltipContent(
   const usesStateMoveCancel =
     isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
     usesAirborneMoveCancelContext(combo, move, index, damageOptions);
+  const usesKnockdownMoveCancel =
+    usesStateMoveCancel &&
+    endsKnockdownAtIndex(combo, move, index, damageOptions);
   const usesLimitedJuggleMoveCancel =
     usesStateMoveCancel &&
+    !usesKnockdownMoveCancel &&
     (limitedJuggleState.active ||
       entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions));
-  const usesKnockdownMoveCancel =
-    usesStateMoveCancel && !usesLimitedJuggleMoveCancel;
   const usesSpecialToSuperMoveCancel = usesSpecialToSuperMoveCancelAtIndex(
     combo,
     move,
@@ -955,6 +968,15 @@ function getMoveRowTooltipContent(
     combo[index]?.driveRush &&
     canDriveRushCancel(move.id) &&
     limitedJuggleState.active;
+  const usesCrumpleDriveRushCancel =
+    combo[index]?.driveRush &&
+    canDriveRushCancel(move.id) &&
+    isAfterDelayedFiveHkPunishCounterCrumple(
+      combo,
+      move,
+      index,
+      damageOptions,
+    );
   if (usesLimitedJuggleMoveCancel && usesSpecialToSuperMoveCancel) {
     const starterMove =
       getMoveById(limitedJuggleState.starterMoveId ?? "") ?? move;
@@ -968,6 +990,7 @@ function getMoveRowTooltipContent(
       ),
       // Extra tip edit area: limited juggle special to super move cancel.
       <div className="space-y-0.5">
+        <div>This move was supposed to set opponent airborne.</div>
         <div>{limitedJuggleStateTipText}</div>
         <div>
           This special is canceled into a super. It should connect without
@@ -991,6 +1014,7 @@ function getMoveRowTooltipContent(
       ),
       // Extra tip edit area: limited juggle state move cancel.
       <div className="space-y-0.5">
+        <div>This move was supposed to set opponent airborne.</div>
         <div>{limitedJuggleStateTipText}</div>
         <div>State started by: {getMoveLabel(starterMove)}</div>
       </div>,
@@ -1007,6 +1031,7 @@ function getMoveRowTooltipContent(
       ),
       // Extra tip edit area: knockdown special to super move cancel.
       <div className="space-y-0.5">
+        <div>This move was supposed to knock opponent down.</div>
         <div>
           This special is canceled into a super. It should connect without
           further check unless stated.
@@ -1024,7 +1049,9 @@ function getMoveRowTooltipContent(
         </div>,
       ),
       // Extra tip edit area: knockdown state move cancel.
-      null,
+      <div className="space-y-0.5">
+        <div>This move was supposed to knock opponent down.</div>
+      </div>,
     );
   }
 
@@ -1061,6 +1088,30 @@ function getMoveRowTooltipContent(
           {fiveHkCrumpleGroundStartupWindow}f.
         </div>
         <div>Slower follow-ups are treated as limited juggle state.</div>
+      </div>,
+    );
+  }
+
+  if (
+    !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
+    usesCrumpleDriveRushCancel &&
+    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
+  ) {
+    return buildTooltipContent(
+      // Normal tip edit area: limited juggle state after crumple Drive Rush cancel.
+      buildAdvantageTooltipLabel(
+        <div className="space-y-0.5">
+          <div>Limited juggle state</div>
+        </div>,
+      ),
+      // Extra tip edit area: limited juggle state after crumple Drive Rush cancel.
+      <div className="space-y-0.5">
+        <div>{limitedJuggleStateTipText}</div>
+        <div>{driveRushLimitedJugglePrivilegeTipText}</div>
+        <div>
+          This normal is treated as a delayed crumple follow-up before its Drive
+          Rush cancel.
+        </div>
       </div>,
     );
   }
@@ -1198,6 +1249,9 @@ function getMoveRowTooltipContent(
     rows.push(`Drive Rush hit: +${driveRushBonus}`);
   }
 
+  let spcFrameRow: string | undefined;
+  let spcFrameDetail: ReactNode = null;
+
   if (isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles)) {
     if (
       isGroundNormalLikeMove(move) &&
@@ -1205,28 +1259,48 @@ function getMoveRowTooltipContent(
       typeof move.activeFrames === "number" &&
       typeof move.recoveryFrames === "number"
     ) {
-      rows.push(`SpC active: +${move.activeFrames - 1}`);
-      rows.push(`SpC recovery: +${move.recoveryFrames}`);
+      const spcActiveFrameBonus = move.activeFrames - 1;
+      const spcRecoveryFrameBonus = move.recoveryFrames;
+      const spcFrameBonus = spcActiveFrameBonus + spcRecoveryFrameBonus;
+      spcFrameRow = `SpC frame: +${spcFrameBonus}`;
+      spcFrameDetail = (
+        <div className="space-y-0.5">
+          <div>SpC active: +{spcActiveFrameBonus}</div>
+          <div>SpC recovery: +{spcRecoveryFrameBonus}</div>
+        </div>
+      );
+      rows.push(spcFrameRow);
     } else {
       rows.push("SpC enabled");
     }
   }
 
-  return buildTooltipContent(
-    // Normal tip edit area: grounded frame advantage.
+  const renderGroundedAdvantageLabel = (detailVisible: boolean) =>
     buildAdvantageTooltipLabel(
       <div className="space-y-0.5">
-        {rows.map((row) => (
-          <div key={row}>{row}</div>
-        ))}
+        {rows
+          .filter((row) => !(detailVisible && row === spcFrameRow))
+          .map((row) => (
+            <div key={row}>{row}</div>
+          ))}
       </div>,
-    ),
-    // Extra tip edit area: grounded frame advantage.
-    usesAirborneDriveRushCancel ? (
+    );
+
+  const groundedAdvantageDetail =
+    spcFrameDetail || usesAirborneDriveRushCancel ? (
       <div className="space-y-0.5">
-        <div>{driveRushLimitedJugglePrivilegeTipText}</div>
+        {spcFrameDetail}
+        {usesAirborneDriveRushCancel ? (
+          <div>{driveRushLimitedJugglePrivilegeTipText}</div>
+        ) : null}
       </div>
-    ) : null,
+    ) : null;
+
+  return buildTooltipContent(
+    // Normal tip edit area: grounded frame advantage.
+    renderGroundedAdvantageLabel,
+    // Extra tip edit area: grounded frame advantage.
+    groundedAdvantageDetail,
   );
 }
 
@@ -1518,6 +1592,10 @@ function canMoveCancelIntoMove(
   previousMove: MoveData,
   nextMove: MoveData,
 ): boolean {
+  if (!canUseMoveCancelException(previousMove, nextMove)) {
+    return false;
+  }
+
   if (nextMove.category === "special") {
     return Boolean(previousMove.cancel?.includes("special"));
   }
@@ -1536,6 +1614,17 @@ function canMoveCancelIntoMove(
     superArtLevel &&
     previousMove.cancel?.includes(`sa${superArtLevel}`.toLowerCase()),
   );
+}
+
+function canUseMoveCancelException(
+  previousMove: MoveData,
+  nextMove: MoveData,
+): boolean {
+  if (previousMove.id === "46pp" && nextMove.id === "sa2") {
+    return false;
+  }
+
+  return true;
 }
 
 function usesSpecialToSuperMoveCancelAtIndex(
@@ -1670,6 +1759,10 @@ function canCancelIntoSuper(
   previousMove: MoveData,
   nextMove: MoveData,
 ): boolean {
+  if (!canUseMoveCancelException(previousMove, nextMove)) {
+    return false;
+  }
+
   if (nextMove.category !== "super") {
     return false;
   }
@@ -2149,7 +2242,7 @@ export default function Home() {
 
       const stepNotation =
         step.driveRush && canDriveRushCancel(step.moveId)
-          ? `${move.notation} xx DR`
+          ? `${move.notation} DR`
           : move.notation;
       const displayedStepNotation =
         !hasDisplayedFirstMove && firstMoveHitTypeNotation
@@ -2455,6 +2548,10 @@ export default function Home() {
                 v0.2.1
               </span>
             </h1>
+            <p className="mt-3 max-w-2xl rounded-md border border-cyan-300/30 bg-cyan-300/10 px-3 py-2 text-sm font-semibold leading-5 text-cyan-100 shadow-lg shadow-cyan-950/20">
+              Hover frame values and cancel buttons for details. Hold for 1s to
+              show extra notes.
+            </p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
