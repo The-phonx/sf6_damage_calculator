@@ -906,8 +906,8 @@ function getMoveRowTooltipContent(
         getLimitedJuggleStateBefore(combo, index, damageOptions).active ? (
         <div className="space-y-0.5">
           <div>
-            This Drive Rush cancel grants the next normal ability to connect in
-            and reset the limited juggle state.
+            This Drive Rush Cancel allows the next normal to connect and reset
+            the Limited Juggle State.
           </div>
         </div>
       ) : null,
@@ -934,6 +934,10 @@ function getMoveRowTooltipContent(
     index,
     moveCancelToggles,
   );
+  const usesAirborneDriveRushCancel =
+    combo[index]?.driveRush &&
+    canDriveRushCancel(move.id) &&
+    limitedJuggleState.active;
   if (usesLimitedJuggleMoveCancel && usesSpecialToSuperMoveCancel) {
     const starterMove =
       getMoveById(limitedJuggleState.starterMoveId ?? "") ?? move;
@@ -1044,6 +1048,32 @@ function getMoveRowTooltipContent(
 
   if (
     !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
+    usesAirborneDriveRushCancel &&
+    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
+  ) {
+    const starterMove =
+      getMoveById(limitedJuggleState.starterMoveId ?? "") ?? move;
+
+    return buildTooltipContent(
+      // Normal tip edit area: limited juggle state after airborne Drive Rush cancel.
+      buildAdvantageTooltipLabel(
+        <div className="space-y-0.5">
+          <div>Limited juggle state</div>
+        </div>,
+      ),
+      // Extra tip edit area: limited juggle state after airborne Drive Rush cancel.
+      <div className="space-y-0.5">
+        <div>
+          This Drive Rush Cancel allows the next normal to connect and reset the
+          Limited Juggle State.
+        </div>
+        <div>State started by: {getMoveLabel(starterMove)}</div>
+      </div>,
+    );
+  }
+
+  if (
+    !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
     entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
   ) {
     const starterMove =
@@ -1059,6 +1089,29 @@ function getMoveRowTooltipContent(
       // Extra tip edit area: limited juggle state.
       <div className="space-y-0.5">
         <div>State started by: {getMoveLabel(starterMove)}</div>
+      </div>,
+    );
+  }
+
+  if (
+    !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
+    usesAirborneDriveRushCancel &&
+    endsKnockdownAtIndex(combo, move, index, damageOptions)
+  ) {
+    return buildTooltipContent(
+      // Normal tip edit area: knockdown after airborne Drive Rush cancel.
+      buildAdvantageTooltipLabel(
+        <div className="space-y-0.5">
+          <div>Knockdown</div>
+        </div>,
+      ),
+      // Extra tip edit area: knockdown after airborne Drive Rush cancel.
+      <div className="space-y-0.5">
+        <div>
+          This Drive Rush Cancel allows the next normal to connect and reset the
+          Limited Juggle State.
+        </div>
+        <div>If unable to cancel, this is the end of the combo</div>
       </div>,
     );
   }
@@ -1109,8 +1162,6 @@ function getMoveRowTooltipContent(
     combo[index]?.driveRush &&
     canDriveRushCancel(move.id) &&
     typeof move.driveRushCancelHitAdvantage === "number";
-  const usesAirborneDriveRushCancel =
-    combo[index]?.driveRush && limitedJuggleState.active;
 
   if (usesDriveRushCancelAdvantage) {
     rows.push(
@@ -1159,8 +1210,8 @@ function getMoveRowTooltipContent(
     usesAirborneDriveRushCancel ? (
       <div className="space-y-0.5">
         <div>
-          This Drive Rush cancel grants the next normal ability to connect in
-          and reset the limited juggle state.
+          This Drive Rush Cancel allows the next normal to connect and reset the
+          Limited Juggle State.
         </div>
       </div>
     ) : null,
