@@ -1018,6 +1018,28 @@ function getMoveRowTooltipContent(
     );
   }
 
+  if (isFiveHkPunishCounterCrumpleAtIndex(move, index, damageOptions)) {
+    return buildTooltipContent(
+      // Normal tip edit area: crumple.
+      buildAdvantageTooltipLabel(
+        <div className="space-y-0.5">
+          <div>Crumple</div>
+        </div>,
+      ),
+      // Extra tip edit area: crumple.
+      <div className="space-y-0.5">
+        <div>
+          The next move is treated as grounded if it starts within{" "}
+          {fiveHkCrumpleGroundStartupWindow}f.
+        </div>
+        <div>
+          Slower follow-ups are treated as limited juggle state and receive one
+          limited-juggle normal privilege.
+        </div>
+      </div>,
+    );
+  }
+
   if (
     !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
     entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
