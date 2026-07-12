@@ -52,6 +52,10 @@ const temporarilyHiddenMoveIds = new Set([
 const driveRushHitAdvantageBonus = 4;
 const uncanceledDriveParryStartup = 45;
 const fiveHkCrumpleGroundStartupWindow = 7;
+const limitedJuggleStateTipText =
+  "Limited Juggle State is an airborne combo state where only moves with limited-juggle permission can continue the combo.";
+const driveRushLimitedJugglePrivilegeTipText =
+  "This Drive Rush Cancel allows the next normal to connect and reset the Limited Juggle State.";
 const starterDamageOptions: ComboDamageOptions = {
   ...defaultComboDamageOptions,
   firstMoveHitType: "punishCounter",
@@ -882,6 +886,18 @@ function getMoveRowTooltipContent(
 
   if (move.id === "drive-parry") {
     const previousMove = getMoveById(combo[index - 1]?.moveId);
+    const previousLimitedJuggleState = getLimitedJuggleStateBefore(
+      combo,
+      index,
+      damageOptions,
+    );
+    const previousStateLabel =
+      previousMove &&
+      endsKnockdownAtIndex(combo, previousMove, index - 1, damageOptions)
+        ? "KD"
+        : previousLimitedJuggleState.active
+          ? "LJS"
+          : null;
     const previousAdvantage = previousMove
       ? getFrameLinkAdvantage(
           combo,
@@ -897,7 +913,11 @@ function getMoveRowTooltipContent(
       // Normal tip edit area: Drive Parry.
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
-          <div>Previous adv: {formatFrameValue(previousAdvantage)}</div>
+          {previousStateLabel ? (
+            <div>Previous state: {previousStateLabel}</div>
+          ) : (
+            <div>Previous adv: {formatFrameValue(previousAdvantage)}</div>
+          )}
           <div>Parry duration: {formatStartupFrame(parryStartup)}f</div>
         </div>,
       ),
@@ -905,10 +925,7 @@ function getMoveRowTooltipContent(
       combo[index]?.driveRush &&
         getLimitedJuggleStateBefore(combo, index, damageOptions).active ? (
         <div className="space-y-0.5">
-          <div>
-            This Drive Rush Cancel allows the next normal to connect and reset
-            the Limited Juggle State.
-          </div>
+          <div>{driveRushLimitedJugglePrivilegeTipText}</div>
         </div>
       ) : null,
     );
@@ -951,6 +968,7 @@ function getMoveRowTooltipContent(
       ),
       // Extra tip edit area: limited juggle special to super move cancel.
       <div className="space-y-0.5">
+        <div>{limitedJuggleStateTipText}</div>
         <div>
           This special is canceled into a super. It should connect without
           further check unless stated.
@@ -973,6 +991,7 @@ function getMoveRowTooltipContent(
       ),
       // Extra tip edit area: limited juggle state move cancel.
       <div className="space-y-0.5">
+        <div>{limitedJuggleStateTipText}</div>
         <div>State started by: {getMoveLabel(starterMove)}</div>
       </div>,
     );
@@ -1063,10 +1082,8 @@ function getMoveRowTooltipContent(
       ),
       // Extra tip edit area: limited juggle state after airborne Drive Rush cancel.
       <div className="space-y-0.5">
-        <div>
-          This Drive Rush Cancel allows the next normal to connect and reset the
-          Limited Juggle State.
-        </div>
+        <div>{limitedJuggleStateTipText}</div>
+        <div>{driveRushLimitedJugglePrivilegeTipText}</div>
         <div>State started by: {getMoveLabel(starterMove)}</div>
       </div>,
     );
@@ -1088,6 +1105,7 @@ function getMoveRowTooltipContent(
       ),
       // Extra tip edit area: limited juggle state.
       <div className="space-y-0.5">
+        <div>{limitedJuggleStateTipText}</div>
         <div>State started by: {getMoveLabel(starterMove)}</div>
       </div>,
     );
@@ -1107,10 +1125,7 @@ function getMoveRowTooltipContent(
       ),
       // Extra tip edit area: knockdown after airborne Drive Rush cancel.
       <div className="space-y-0.5">
-        <div>
-          This Drive Rush Cancel allows the next normal to connect and reset the
-          Limited Juggle State.
-        </div>
+        <div>{driveRushLimitedJugglePrivilegeTipText}</div>
         <div>If unable to cancel, this is the end of the combo</div>
       </div>,
     );
@@ -1209,10 +1224,7 @@ function getMoveRowTooltipContent(
     // Extra tip edit area: grounded frame advantage.
     usesAirborneDriveRushCancel ? (
       <div className="space-y-0.5">
-        <div>
-          This Drive Rush Cancel allows the next normal to connect and reset the
-          Limited Juggle State.
-        </div>
+        <div>{driveRushLimitedJugglePrivilegeTipText}</div>
       </div>
     ) : null,
   );
