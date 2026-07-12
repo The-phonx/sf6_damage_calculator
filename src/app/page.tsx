@@ -74,14 +74,34 @@ interface LimitedJuggleState {
   active: boolean;
   endedInKnockdown: boolean;
   seenMoveIds: Set<string>;
+  starterMoveId?: string;
 }
 
 interface TooltipProps {
   children: ReactNode;
   className?: string;
   detail?: ReactNode;
-  label: string;
+  label: ReactNode;
   showOnFocus?: boolean;
+}
+
+interface TooltipContent {
+  label: ReactNode;
+  detail: ReactNode;
+}
+
+type MoveRowTooltipKind =
+  | "startupFrames"
+  | "advantage"
+  | "driveRushCancel"
+  | "moveCancel";
+
+interface MoveRowTooltipContext {
+  combo: ComboStepInput[];
+  damageOptions: ComboDamageOptions;
+  index: number;
+  move: MoveData | undefined;
+  moveCancelToggles: MoveCancelToggles;
 }
 
 function Tooltip({
@@ -793,15 +813,69 @@ function getEffectiveHitAdvantage(
   );
 }
 
-function getAdvantageTooltipDetail(
-  combo: ComboStepInput[],
-  move: MoveData | undefined,
-  index: number,
-  damageOptions: ComboDamageOptions,
-  moveCancelToggles: MoveCancelToggles,
-): ReactNode {
+function buildTooltipContent(
+  label: ReactNode,
+  detail: ReactNode = null,
+): TooltipContent {
+  return {
+    label,
+    detail,
+  };
+}
+
+function buildAdvantageTooltipLabel(normalDetail: ReactNode): ReactNode {
+  return (
+    <div className="space-y-0.5">
+      <div>Hit advantage / combo state</div>
+      {normalDetail ? (
+        <div className="max-w-64 whitespace-normal text-[0.7rem] font-medium leading-4 text-stone-300">
+          {normalDetail}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function getMoveRowTooltipContent(
+  kind: MoveRowTooltipKind,
+  context: MoveRowTooltipContext,
+): TooltipContent {
+  const { combo, damageOptions, index, move, moveCancelToggles } = context;
+
+  if (kind === "startupFrames") {
+    return buildTooltipContent(
+      // Normal tip edit area: move row startup frames.
+      "Startup frames",
+      // Extra tip edit area: move row startup frames.
+      null,
+    );
+  }
+
+  if (kind === "driveRushCancel") {
+    return buildTooltipContent(
+      // Normal tip edit area: move row Drive Rush cancel button.
+      "Drive Rush cancel",
+      // Extra tip edit area: move row Drive Rush cancel button.
+      "Gain extra frame advantage. Mutually exclusive with SpC.",
+    );
+  }
+
+  if (kind === "moveCancel") {
+    return buildTooltipContent(
+      // Normal tip edit area: move row SpC button.
+      "Special/Super cancel",
+      // Extra tip edit area: move row SpC button.
+      "Gain extra frame advantage. Only cancel into certain moves.",
+    );
+  }
+
   if (!move || move.id === noneMoveId) {
-    return null;
+    return buildTooltipContent(
+      // Normal tip edit area: no move selected.
+      buildAdvantageTooltipLabel(null),
+      // Extra tip edit area: no move selected.
+      null,
+    );
   }
 
   if (move.id === "drive-parry") {
@@ -817,15 +891,125 @@ function getAdvantageTooltipDetail(
       : undefined;
     const parryStartup = getEffectiveStartup(combo, move, index);
 
-    return (
+    return buildTooltipContent(
+      // Normal tip edit area: Drive Parry.
+      buildAdvantageTooltipLabel(
+        <div className="space-y-0.5">
+          <div>Previous adv: {formatFrameValue(previousAdvantage)}</div>
+          <div>Parry duration: {formatStartupFrame(parryStartup)}f</div>
+        </div>,
+      ),
+      // Extra tip edit area: Drive Parry.
+      null,
+    );
+  }
+
+  const limitedJuggleState = getLimitedJuggleStateBefore(
+    combo,
+    index,
+    damageOptions,
+  );
+  const usesStateMoveCancel =
+    isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
+    usesAirborneMoveCancelContext(combo, move, index, damageOptions);
+  const usesLimitedJuggleMoveCancel =
+    usesStateMoveCancel &&
+    (limitedJuggleState.active ||
+      entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions));
+  const usesKnockdownMoveCancel =
+    usesStateMoveCancel && !usesLimitedJuggleMoveCancel;
+  const usesSpecialToSuperMoveCancel = usesSpecialToSuperMoveCancelAtIndex(
+    combo,
+    move,
+    index,
+    moveCancelToggles,
+  );
+  const specialToSuperMoveCancelExtraTip = usesSpecialToSuperMoveCancel ? (
+    <div>
+      This special is canceled into a super. It should connect without further
+      check unless stated.
+    </div>
+  ) : null;
+
+  if (usesLimitedJuggleMoveCancel || usesKnockdownMoveCancel) {
+    const starterMove =
+      getMoveById(limitedJuggleState.starterMoveId ?? "") ?? move;
+
+    const extraTip = usesLimitedJuggleMoveCancel ? (
       <div className="space-y-0.5">
-        <div>Previous adv: {formatFrameValue(previousAdvantage)}</div>
-        <div>Parry startup: -{formatStartupFrame(parryStartup)}</div>
+        <div>state started by: {getMoveLabel(starterMove)}</div>
+        {specialToSuperMoveCancelExtraTip}
       </div>
+    ) : (
+      specialToSuperMoveCancelExtraTip
+    );
+
+    return buildTooltipContent(
+      // Normal tip edit area: state move cancel.
+      buildAdvantageTooltipLabel(
+        <div className="space-y-0.5">
+          <div>
+            {usesLimitedJuggleMoveCancel
+              ? "Limited juggle SpCanceled"
+              : "Knockdown SpCanceled"}
+          </div>
+        </div>,
+      ),
+      // Extra tip edit area: state move cancel.
+      extraTip,
+    );
+  }
+
+  if (usesSpecialToSuperMoveCancel) {
+    return buildTooltipContent(
+      // Normal tip edit area: special to super move cancel.
+      buildAdvantageTooltipLabel(
+        <div className="space-y-0.5">
+          <div>Grounded SpCanceled</div>
+        </div>,
+      ),
+      // Extra tip edit area: special to super move cancel.
+      specialToSuperMoveCancelExtraTip,
+    );
+  }
+
+  if (
+    !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
+    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
+  ) {
+    const starterMove =
+      getMoveById(limitedJuggleState.starterMoveId ?? "") ?? move;
+
+    return buildTooltipContent(
+      // Normal tip edit area: limited juggle state.
+      buildAdvantageTooltipLabel(
+        <div className="space-y-0.5">
+          <div>Limited juggle state</div>
+        </div>,
+      ),
+      // Extra tip edit area: limited juggle state.
+      <div>state started by: {getMoveLabel(starterMove)}</div>,
+    );
+  }
+
+  if (
+    !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
+    endsKnockdownAtIndex(combo, move, index, damageOptions)
+  ) {
+    return buildTooltipContent(
+      // Normal tip edit area: knockdown.
+      buildAdvantageTooltipLabel(
+        <div className="space-y-0.5">
+          <div>Knockdown</div>
+        </div>,
+      ),
+      // Extra tip edit area: knockdown.
+      <div>If unable to cancel, this is the end of the combo</div>,
     );
   }
 
   const rows: string[] = [];
+  rows.push(`Grounded`);
   const usesPunishCounterHitAdvantage =
     !usesSecondHitFrameData(move) &&
     index === 0 &&
@@ -835,7 +1019,9 @@ function getAdvantageTooltipDetail(
     ? move.punishCounterHitAdvantage
     : move.hitAdvantage;
   const firstMoveBonus =
-    index === 0 && !usesSecondHitFrameData(move) && !usesPunishCounterHitAdvantage
+    index === 0 &&
+    !usesSecondHitFrameData(move) &&
+    !usesPunishCounterHitAdvantage
       ? getFirstMoveHitAdvantageBonus(damageOptions)
       : 0;
   const driveRushBonus = isDriveRushEnhancedStep(
@@ -885,12 +1071,17 @@ function getAdvantageTooltipDetail(
     }
   }
 
-  return (
-    <div className="space-y-0.5">
-      {rows.map((row) => (
-        <div key={row}>{row}</div>
-      ))}
-    </div>
+  return buildTooltipContent(
+    // Normal tip edit area: grounded frame advantage.
+    buildAdvantageTooltipLabel(
+      <div className="space-y-0.5">
+        {rows.map((row) => (
+          <div key={row}>{row}</div>
+        ))}
+      </div>,
+    ),
+    // Extra tip edit area: grounded frame advantage.
+    null,
   );
 }
 
@@ -1067,7 +1258,10 @@ function getSelectedMoveFrameData(
   }
 
   if (isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles)) {
-    if (usesAirborneMoveCancelContext(combo, move, index, damageOptions)) {
+    if (
+      usesAirborneMoveCancelContext(combo, move, index, damageOptions) ||
+      usesSpecialToSuperMoveCancelAtIndex(combo, move, index, moveCancelToggles)
+    ) {
       return {
         advantage: formatFrameValue(undefined),
         startup: startupLabel,
@@ -1199,6 +1393,23 @@ function canMoveCancelIntoMove(
   );
 }
 
+function usesSpecialToSuperMoveCancelAtIndex(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  moveCancelToggles: MoveCancelToggles,
+): boolean {
+  const nextMove = getMoveById(combo[index + 1]?.moveId);
+
+  return Boolean(
+    nextMove &&
+    move.category === "special" &&
+    nextMove.category === "super" &&
+    isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
+    canMoveCancelIntoMove(move, nextMove),
+  );
+}
+
 function canSelectMoveAtIndex(move: MoveData, index: number): boolean {
   if (temporarilyHiddenMoveIds.has(move.id)) {
     return false;
@@ -1218,6 +1429,7 @@ function getLimitedJuggleStateBefore(
 ): LimitedJuggleState {
   let active = false;
   let endedInKnockdown = false;
+  let starterMoveId: string | undefined;
   let seenMoveIds = new Set<string>();
 
   for (let stepIndex = 0; stepIndex < index; stepIndex += 1) {
@@ -1241,11 +1453,16 @@ function getLimitedJuggleStateBefore(
     if (move.knockdown && !entersLimitedJuggleState) {
       active = false;
       endedInKnockdown = true;
+      starterMoveId = undefined;
       seenMoveIds = new Set<string>();
       continue;
     }
 
     if (entersLimitedJuggleState) {
+      if (!active) {
+        starterMoveId = move.id;
+      }
+
       active = true;
       endedInKnockdown = false;
       seenMoveIds.add(move.id);
@@ -1259,6 +1476,7 @@ function getLimitedJuggleStateBefore(
     ) {
       active = false;
       endedInKnockdown = true;
+      starterMoveId = undefined;
       seenMoveIds = new Set<string>();
       continue;
     }
@@ -1269,11 +1487,12 @@ function getLimitedJuggleStateBefore(
     ) {
       active = false;
       endedInKnockdown = false;
+      starterMoveId = undefined;
       seenMoveIds = new Set<string>();
     }
   }
 
-  return { active, endedInKnockdown, seenMoveIds };
+  return { active, endedInKnockdown, seenMoveIds, starterMoveId };
 }
 
 function canConnectDuringLimitedJuggle(
@@ -2196,12 +2415,28 @@ export default function Home() {
                 damageOptions,
                 moveCancelToggles,
               );
-              const advantageTooltipDetail = getAdvantageTooltipDetail(
+              const tooltipContext = {
                 combo,
-                selectedMove,
-                index,
                 damageOptions,
+                index,
+                move: selectedMove,
                 moveCancelToggles,
+              };
+              const startupTooltip = getMoveRowTooltipContent(
+                "startupFrames",
+                tooltipContext,
+              );
+              const advantageTooltip = getMoveRowTooltipContent(
+                "advantage",
+                tooltipContext,
+              );
+              const driveRushCancelTooltip = getMoveRowTooltipContent(
+                "driveRushCancel",
+                tooltipContext,
+              );
+              const moveCancelTooltip = getMoveRowTooltipContent(
+                "moveCancel",
+                tooltipContext,
               );
               const isDriveRushEnhanced = isDriveRushEnhancedStep(
                 combo,
@@ -2246,7 +2481,8 @@ export default function Home() {
                     {limitNormalLinks ? (
                       <Tooltip
                         className="h-10 w-9 shrink-0"
-                        label="Startup frames"
+                        detail={startupTooltip.detail}
+                        label={startupTooltip.label}
                       >
                         <div
                           className={`flex h-full w-full items-center justify-center text-base font-medium ${
@@ -2286,8 +2522,8 @@ export default function Home() {
                     {limitNormalLinks ? (
                       <Tooltip
                         className="h-10 w-9 shrink-0"
-                        detail={advantageTooltipDetail}
-                        label="Hit advantage / combo state"
+                        detail={advantageTooltip.detail}
+                        label={advantageTooltip.label}
                       >
                         <div
                           className={`flex h-full w-full items-center justify-center text-base font-medium ${
@@ -2306,8 +2542,8 @@ export default function Home() {
                       {canDriveRushCancel(step.moveId) ? (
                         <Tooltip
                           className="h-10 w-11"
-                          detail="Gain extra frame advantage. Mutually exclusive with SpC."
-                          label="Drive Rush cancel"
+                          detail={driveRushCancelTooltip.detail}
+                          label={driveRushCancelTooltip.label}
                           showOnFocus={false}
                         >
                           <button
@@ -2326,8 +2562,8 @@ export default function Home() {
                       {canToggleMoveCancel ? (
                         <Tooltip
                           className="h-10 w-11"
-                          detail="Gain extra frame advantage. Only cancel into certain moves."
-                          label="Special/Super cancel"
+                          detail={moveCancelTooltip.detail}
+                          label={moveCancelTooltip.label}
                           showOnFocus={false}
                         >
                           <button
