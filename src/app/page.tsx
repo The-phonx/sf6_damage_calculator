@@ -458,6 +458,10 @@ function parseNotationToCombo(notation: string): ParsedNotation | undefined {
     const driveRush = driveRushSuffix.driveRush;
     const stepIndex = combo.length;
 
+    if (isNormalDriveRushCancelIntoParry(combo, parsedMove.move, stepIndex)) {
+      return undefined;
+    }
+
     if (pendingMoveCancel && driveRush) {
       return undefined;
     }
@@ -1581,6 +1585,25 @@ function canDriveRushCancel(moveId: string): boolean {
   );
 }
 
+function isNormalDriveRushCancelIntoParry(
+  combo: ComboStepInput[],
+  nextMove: MoveData,
+  index: number,
+): boolean {
+  const previousStep = combo[index - 1];
+  const previousMove = previousStep
+    ? getMoveById(previousStep.moveId)
+    : undefined;
+
+  return Boolean(
+    nextMove.id === "drive-parry" &&
+      previousStep?.driveRush &&
+      previousMove &&
+      isGroundNormalLikeMove(previousMove) &&
+      canDriveRushCancel(previousMove.id),
+  );
+}
+
 function canUseMoveCancel(moveId: string): boolean {
   const move = getMoveById(moveId);
 
@@ -2057,6 +2080,10 @@ function canFrameLinkComboMove(
     return true;
   }
 
+  if (isNormalDriveRushCancelIntoParry(combo, move, index)) {
+    return false;
+  }
+
   return (
     canCompleteInternalTargetCombo(combo, move, index, damageOptions) &&
     canLinkNormalAfterPreviousMove(
@@ -2085,6 +2112,7 @@ function canChooseComboMove(
 
   return (
     canSelectComboMove(move, index) &&
+    !isNormalDriveRushCancelIntoParry(combo, move, index) &&
     (move.id === noneMoveId ||
       !previousMoveCancelEnabled ||
       Boolean(previousMove && canMoveCancelIntoMove(previousMove, move))) &&
