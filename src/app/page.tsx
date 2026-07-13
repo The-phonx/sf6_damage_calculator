@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import comboRepositoryData from "@/data/combo-repository.json";
+import { appVersionLabel, versionHistory } from "@/data/version-history";
 import { mBison } from "@/lib/characters";
 import {
   calculateComboDamage,
@@ -2235,7 +2236,12 @@ export default function Home() {
   const [notationDraft, setNotationDraft] = useState("");
   const [notationCopied, setNotationCopied] = useState(false);
   const [notationParseError, setNotationParseError] = useState("");
+  const [renderVersionHistory, setRenderVersionHistory] = useState(false);
+  const [showVersionHistory, setShowVersionHistory] = useState(false);
   const notationClickTimer = useRef<number | null>(null);
+  const versionHistoryAnimationRef = useRef<number | null>(null);
+  const versionHistoryHideTimerRef = useRef<number | null>(null);
+  const versionHistoryRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     const savedRepositoryText = window.localStorage.getItem(
@@ -2258,6 +2264,41 @@ export default function Home() {
       window.localStorage.removeItem(comboRepositoryStorageKey);
     }
   }, []);
+
+  useEffect(
+    () => () => {
+      if (versionHistoryAnimationRef.current) {
+        window.cancelAnimationFrame(versionHistoryAnimationRef.current);
+      }
+
+      if (versionHistoryHideTimerRef.current) {
+        window.clearTimeout(versionHistoryHideTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!renderVersionHistory) {
+      return;
+    }
+
+    const closeOnOutsidePointerDown = (event: PointerEvent) => {
+      if (
+        versionHistoryRef.current?.contains(event.target as Node | null)
+      ) {
+        return;
+      }
+
+      closeVersionHistory();
+    };
+
+    window.addEventListener("pointerdown", closeOnOutsidePointerDown);
+
+    return () => {
+      window.removeEventListener("pointerdown", closeOnOutsidePointerDown);
+    };
+  }, [renderVersionHistory]);
 
   const damageCombo = useMemo(
     () =>
@@ -2543,6 +2584,45 @@ export default function Home() {
     setNotationParseError("");
   }
 
+  function clearVersionHistoryTimers() {
+    if (versionHistoryAnimationRef.current) {
+      window.cancelAnimationFrame(versionHistoryAnimationRef.current);
+      versionHistoryAnimationRef.current = null;
+    }
+
+    if (versionHistoryHideTimerRef.current) {
+      window.clearTimeout(versionHistoryHideTimerRef.current);
+      versionHistoryHideTimerRef.current = null;
+    }
+  }
+
+  function openVersionHistory() {
+    clearVersionHistoryTimers();
+    setRenderVersionHistory(true);
+    versionHistoryAnimationRef.current = window.requestAnimationFrame(() => {
+      setShowVersionHistory(true);
+      versionHistoryAnimationRef.current = null;
+    });
+  }
+
+  function closeVersionHistory() {
+    clearVersionHistoryTimers();
+    setShowVersionHistory(false);
+    versionHistoryHideTimerRef.current = window.setTimeout(() => {
+      setRenderVersionHistory(false);
+      versionHistoryHideTimerRef.current = null;
+    }, 150);
+  }
+
+  function toggleVersionHistory() {
+    if (renderVersionHistory) {
+      closeVersionHistory();
+      return;
+    }
+
+    openVersionHistory();
+  }
+
   function updateFirstMoveHitType(firstMoveHitType: FirstMoveHitType) {
     setDamageOptions((currentOptions) => ({
       ...currentOptions,
@@ -2599,8 +2679,57 @@ export default function Home() {
           <div>
             <h1 className="flex flex-wrap items-baseline gap-2 text-4xl font-black tracking-normal text-white sm:text-5xl">
               <span>Combo Damage Calculator</span>
-              <span className="text-sm font-semibold text-stone-400 sm:text-base">
-                v0.2.2 Hover note update!
+              <span
+                className="relative inline-block !text-sm !font-semibold !text-stone-400 sm:!text-base"
+                ref={versionHistoryRef}
+              >
+                <button
+                  aria-expanded={renderVersionHistory}
+                  className={`m-0 inline cursor-pointer appearance-none border-0 bg-transparent p-0 transition hover:text-stone-200 active:text-white ${
+                    renderVersionHistory ? "text-stone-200" : ""
+                  }`}
+                  style={{ font: "inherit" }}
+                  type="button"
+                  onClick={toggleVersionHistory}
+                >
+                  {appVersionLabel}
+                </button>
+                {renderVersionHistory ? (
+                  <div
+                    className={`absolute left-1/2 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-neutral-950 px-2.5 py-1.5 text-xs font-semibold text-stone-100 shadow-xl shadow-black/40 transition duration-150 ${
+                      showVersionHistory
+                        ? "translate-y-0 opacity-100"
+                        : "-translate-y-0.5 opacity-0"
+                    }`}
+                  >
+                    <div>Version History</div>
+                    <div
+                      className={`mt-1 max-w-80 whitespace-normal text-[0.7rem] font-medium leading-4 text-stone-400 transition duration-150 ${
+                        showVersionHistory
+                          ? "translate-y-0 opacity-100"
+                          : "-translate-y-0.5 opacity-0"
+                      }`}
+                    >
+                      <div className="space-y-2">
+                        {versionHistory.map((entry) => (
+                          <div
+                            className="border-t border-white/10 pt-2 first:border-t-0 first:pt-0"
+                            key={entry.version}
+                          >
+                            <div className="font-semibold text-stone-100">
+                              {entry.version} - {entry.title}
+                            </div>
+                            <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                              {entry.changes.map((change) => (
+                                <li key={change}>{change}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
               </span>
             </h1>
             <p className="mt-3 max-w-2xl rounded-md border border-cyan-300/30 bg-cyan-300/10 px-3 py-2 text-sm font-semibold leading-5 text-cyan-100 shadow-lg shadow-cyan-950/20">
