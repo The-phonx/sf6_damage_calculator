@@ -7,6 +7,8 @@
     "repository": "https://github.com/PsychoDrive-Dictator/psychodrive",
     "commit": "103e21685f6c45457939c39eec795b32736f0a17",
     "licenseNote": "No LICENSE or COPYING file was found in the cloned repository. Treat as a local research aid until permission/licensing is clarified.",
+    "latestOnly": true,
+    "latestOnlyNote": "This draft intentionally keeps only the newest available Bison data for each data type. Do not merge historical version files into the app data.",
     "files": {
       "moves": "data/chars/dictator/dictator43_moves.json",
       "hit": "data/chars/dictator/dictator42_hit.json",
@@ -15,6 +17,15 @@
         "guy.cpp juggle resolution",
         "main.hpp hitentryflags"
       ]
+    },
+    "versionResolution": {
+      "targetGameDataVersion": 43,
+      "resolvedFiles": {
+        "moves": "dictator43_moves.json",
+        "hit": "dictator42_hit.json",
+        "names": "dictator43_names.json"
+      },
+      "note": "PsychoDrive resolves each data type independently by searching backward from the target version until that file exists. A lower number in the filename does not mean the data is outdated; it means that data type has no newer character-specific dump and should be carried forward until replaced."
     }
   },
   "keyFormatNote": "HitData IDs below 100 are zero-padded in the dump, e.g. AttackDataListIndex 19 maps to hit key \"019\".",
