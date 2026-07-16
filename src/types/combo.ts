@@ -40,6 +40,10 @@ export interface MoveData {
   hitAdvantage?: number;
   punishCounterHitAdvantage?: number;
   hitstun?: number;
+  juggleStart?: number;
+  juggleIncrease?: number;
+  juggleLimit?: number;
+  driveRushJuggleLimit?: number;
   knockdown?: boolean;
   canComboInLimitedJuggleState?: boolean;
   entersLimitedJuggleState?: boolean;

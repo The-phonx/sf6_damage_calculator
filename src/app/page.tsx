@@ -80,6 +80,7 @@ const defaultComboRepository = comboRepositoryData as ComboRepositoryEntry[];
 interface LimitedJuggleState {
   active: boolean;
   endedInKnockdown: boolean;
+  juggleCounter?: number;
   seenMoveIds: Set<string>;
   starterMoveId?: string;
 }
@@ -731,6 +732,89 @@ function canComboInLimitedJuggleStateAtIndex(
         damageOptions,
       ))
   );
+}
+
+function isDriveRushJuggleEnhancedStep(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions?: ComboDamageOptions,
+): boolean {
+  if (!isGroundNormalLikeMove(move)) {
+    return false;
+  }
+
+  if (index === 0) {
+    return damageOptions?.rawParryDriveRush === true;
+  }
+
+  const previousStep = combo[index - 1];
+
+  return Boolean(
+    previousStep?.driveRush && canDriveRushCancel(previousStep.moveId),
+  );
+}
+
+function getJuggleLimitAtIndex(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions?: ComboDamageOptions,
+): number | undefined {
+  if (isDriveRushJuggleEnhancedStep(combo, move, index, damageOptions)) {
+    if (typeof move.driveRushJuggleLimit === "number") {
+      return move.driveRushJuggleLimit;
+    }
+
+    if (typeof move.juggleLimit === "number") {
+      return move.juggleLimit + 3;
+    }
+  }
+
+  return move.juggleLimit;
+}
+
+function getJuggleStartAtIndex(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions?: ComboDamageOptions,
+): number | undefined {
+  if (isDriveRushJuggleEnhancedStep(combo, move, index, damageOptions)) {
+    return 0;
+  }
+
+  return move.juggleStart;
+}
+
+function getJuggleIncreaseAtIndex(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions?: ComboDamageOptions,
+): number | undefined {
+  if (isDriveRushJuggleEnhancedStep(combo, move, index, damageOptions)) {
+    return 0;
+  }
+
+  return move.juggleIncrease;
+}
+
+function getJuggleCounterAfterHit(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  currentJuggleCounter: number | undefined,
+  damageOptions?: ComboDamageOptions,
+): number | undefined {
+  if (typeof currentJuggleCounter === "number") {
+    return (
+      currentJuggleCounter +
+      (getJuggleIncreaseAtIndex(combo, move, index, damageOptions) ?? 0)
+    );
+  }
+
+  return getJuggleStartAtIndex(combo, move, index, damageOptions);
 }
 
 function endsComboStateAtIndex(
@@ -1714,6 +1798,7 @@ function getLimitedJuggleStateBefore(
 ): LimitedJuggleState {
   let active = false;
   let endedInKnockdown = false;
+  let juggleCounter: number | undefined;
   let starterMoveId: string | undefined;
   let seenMoveIds = new Set<string>();
 
@@ -1738,18 +1823,28 @@ function getLimitedJuggleStateBefore(
     if (move.knockdown && !entersLimitedJuggleState) {
       active = false;
       endedInKnockdown = true;
+      juggleCounter = undefined;
       starterMoveId = undefined;
       seenMoveIds = new Set<string>();
       continue;
     }
 
     if (entersLimitedJuggleState) {
-      if (!active) {
+      const wasActive = active;
+
+      if (!wasActive) {
         starterMoveId = move.id;
       }
 
       active = true;
       endedInKnockdown = false;
+      juggleCounter = getJuggleCounterAfterHit(
+        combo,
+        move,
+        stepIndex,
+        wasActive ? juggleCounter : undefined,
+        damageOptions,
+      );
       seenMoveIds.add(move.id);
       continue;
     }
@@ -1761,6 +1856,7 @@ function getLimitedJuggleStateBefore(
     ) {
       active = false;
       endedInKnockdown = true;
+      juggleCounter = undefined;
       starterMoveId = undefined;
       seenMoveIds = new Set<string>();
       continue;
@@ -1772,12 +1868,19 @@ function getLimitedJuggleStateBefore(
     ) {
       active = false;
       endedInKnockdown = false;
+      juggleCounter = undefined;
       starterMoveId = undefined;
       seenMoveIds = new Set<string>();
     }
   }
 
-  return { active, endedInKnockdown, seenMoveIds, starterMoveId };
+  return {
+    active,
+    endedInKnockdown,
+    juggleCounter,
+    seenMoveIds,
+    starterMoveId,
+  };
 }
 
 function canConnectDuringLimitedJuggle(
@@ -1788,6 +1891,21 @@ function canConnectDuringLimitedJuggle(
   damageOptions?: ComboDamageOptions,
 ): boolean {
   if (!state.active) {
+    return false;
+  }
+
+  const juggleLimit = getJuggleLimitAtIndex(
+    combo,
+    move,
+    index,
+    damageOptions,
+  );
+
+  if (
+    typeof state.juggleCounter === "number" &&
+    typeof juggleLimit === "number" &&
+    state.juggleCounter > juggleLimit
+  ) {
     return false;
   }
 
@@ -1942,6 +2060,7 @@ function canLinkNormalAfterPreviousMove(
       {
         active: true,
         endedInKnockdown: false,
+        juggleCounter: 1,
         seenMoveIds: new Set<string>(),
       },
       damageOptions,

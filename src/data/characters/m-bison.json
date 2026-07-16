@@ -41,7 +41,11 @@
       "hitstun": 17,
       "driveRushCancelHitAdvantage": 5,
       "cancel": ["chain", "special", "super"],
-      "starterScalingProfile": "lightNormalOr2mk"
+      "starterScalingProfile": "lightNormalOr2mk",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "5mp",
@@ -56,7 +60,11 @@
       "hitAdvantage": 6,
       "hitstun": 24,
       "driveRushCancelHitAdvantage": 14,
-      "cancel": ["special", "super", "targetCombo"]
+      "cancel": ["special", "super", "targetCombo"],
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "5hp",
@@ -75,7 +83,11 @@
       "endsLimitedJuggleStateInKnockdown": true,
       "cancel": ["super"],
       "starterScalingProfile": "starter20",
-      "notes": "Applies 20% starter scaling when beginning a combo."
+      "notes": "Applies 20% starter scaling when beginning a combo.",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "5lk",
@@ -89,7 +101,11 @@
       "hitstun": 15,
       "driveRushCancelable": true,
       "driveRushCancelHitAdvantage": 5,
-      "starterScalingProfile": "lightNormalOr2mk"
+      "starterScalingProfile": "lightNormalOr2mk",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "5mk",
@@ -100,7 +116,11 @@
       "damage": 700,
       "startup": 10,
       "hitAdvantage": 2,
-      "hitstun": 22
+      "hitstun": 22,
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "5hk",
@@ -111,7 +131,11 @@
       "damage": 900,
       "startup": 13,
       "hitAdvantage": 6,
-      "hitstun": 29
+      "hitstun": 29,
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 1,
+      "driveRushJuggleLimit": 4
     },
     {
       "id": "2lp",
@@ -127,7 +151,11 @@
       "hitstun": 16,
       "driveRushCancelHitAdvantage": 5,
       "cancel": ["chain", "special", "super"],
-      "starterScalingProfile": "lightNormalOr2mk"
+      "starterScalingProfile": "lightNormalOr2mk",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "2mp",
@@ -142,7 +170,11 @@
       "hitAdvantage": 5,
       "hitstun": 22,
       "driveRushCancelHitAdvantage": 12,
-      "cancel": ["special", "super"]
+      "cancel": ["special", "super"],
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "2hp",
@@ -157,7 +189,11 @@
       "hitAdvantage": 0,
       "hitstun": 27,
       "driveRushCancelHitAdvantage": 17,
-      "cancel": ["special", "super"]
+      "cancel": ["special", "super"],
+      "juggleStart": 1,
+      "juggleIncrease": 3,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "2lk",
@@ -170,7 +206,11 @@
       "hitAdvantage": 4,
       "hitstun": 16,
       "cancel": ["chain"],
-      "starterScalingProfile": "lightNormalOr2mk"
+      "starterScalingProfile": "lightNormalOr2mk",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "2mk",
@@ -187,7 +227,11 @@
       "driveRushCancelHitAdvantage": 8,
       "cancel": ["special", "super"],
       "starterScalingProfile": "lightNormalOr2mk",
-      "notes": "Uses light-normal/2MK starter scaling when beginning a combo."
+      "notes": "Uses light-normal/2MK starter scaling when beginning a combo.",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "2hk",
@@ -199,7 +243,11 @@
       "startup": 11,
       "knockdown": true,
       "canComboInLimitedJuggleState": true,
-      "endsLimitedJuggleStateInKnockdown": true
+      "endsLimitedJuggleStateInKnockdown": true,
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 5,
+      "driveRushJuggleLimit": 8
     },
     {
       "id": "6hp",
@@ -212,7 +260,11 @@
       "hitAdvantage": 3,
       "hitstun": 26,
       "canComboInLimitedJuggleState": true,
-      "entersLimitedJuggleState": true
+      "entersLimitedJuggleState": true,
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "4hk",
@@ -228,7 +280,11 @@
       "hitstun": 25,
       "cancel": ["special", "super"],
       "driveRushCancelable": true,
-      "driveRushCancelHitAdvantage": 15
+      "driveRushCancelHitAdvantage": 15,
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "3hk",
@@ -241,7 +297,11 @@
       "hitAdvantage": 25,
       "knockdown": true,
       "canComboInLimitedJuggleState": true,
-      "endsLimitedJuggleStateInKnockdown": true
+      "endsLimitedJuggleStateInKnockdown": true,
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 5,
+      "driveRushJuggleLimit": 8
     },
     {
       "id": "tc-shadow-hammer",
@@ -252,7 +312,11 @@
       "damage": [600, 800],
       "startup": 8,
       "hitAdvantage": 3,
-      "hitstun": 27
+      "hitstun": 27,
+      "juggleStart": 1,
+      "juggleIncrease": 2,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "tc-shadow-spear",
@@ -263,7 +327,11 @@
       "damage": [600, 700],
       "startup": 8,
       "hitAdvantage": 3,
-      "hitstun": 27
+      "hitstun": 27,
+      "juggleStart": 1,
+      "juggleIncrease": 2,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "tc-hell-attack",
@@ -272,7 +340,11 @@
       "notation": "j.MP > j.MP",
       "category": "targetCombo",
       "damage": [700, 700],
-      "startup": 8
+      "startup": 8,
+      "juggleStart": 1,
+      "juggleIncrease": 3,
+      "juggleLimit": 1,
+      "driveRushJuggleLimit": 4
     },
     {
       "id": "jlp",
@@ -281,7 +353,11 @@
       "notation": "j.LP",
       "category": "jump",
       "damage": 300,
-      "startup": 5
+      "startup": 5,
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "jmp",
@@ -290,7 +366,11 @@
       "notation": "j.MP",
       "category": "jump",
       "damage": 700,
-      "startup": 8
+      "startup": 8,
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 1,
+      "driveRushJuggleLimit": 4
     },
     {
       "id": "jhp",
@@ -299,7 +379,11 @@
       "notation": "j.HP",
       "category": "jump",
       "damage": 800,
-      "startup": 9
+      "startup": 9,
+      "juggleStart": 1,
+      "juggleIncrease": 0,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "jlk",
@@ -308,7 +392,11 @@
       "notation": "j.LK",
       "category": "jump",
       "damage": 300,
-      "startup": 5
+      "startup": 5,
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "jmk",
@@ -317,7 +405,11 @@
       "notation": "j.MK",
       "category": "jump",
       "damage": 500,
-      "startup": 7
+      "startup": 7,
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "jhk",
@@ -326,7 +418,11 @@
       "notation": "j.HK",
       "category": "jump",
       "damage": 800,
-      "startup": 10
+      "startup": 10,
+      "juggleStart": 1,
+      "juggleIncrease": 0,
+      "juggleLimit": 0,
+      "driveRushJuggleLimit": 3
     },
     {
       "id": "46lp",
@@ -339,7 +435,11 @@
       "knockdown": true,
       "cancel": ["sa3"],
       "starterScalingProfile": "starter30",
-      "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1200, 500."
+      "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1200, 500.",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "46mp",
@@ -352,7 +452,11 @@
       "knockdown": true,
       "cancel": ["sa3"],
       "starterScalingProfile": "starter30",
-      "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1400, 500."
+      "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1400, 500.",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "46hp",
@@ -365,7 +469,11 @@
       "knockdown": true,
       "cancel": ["sa3"],
       "starterScalingProfile": "starter30",
-      "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1600, 500."
+      "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1600, 500.",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "46pp",
@@ -378,7 +486,11 @@
       "knockdown": true,
       "cancel": ["sa2", "sa3"],
       "starterScalingProfile": "starter30",
-      "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1300, 500."
+      "notes": "Applies 30% starter scaling when beginning a combo. Psycho Mine version: 1300, 500.",
+      "juggleStart": 1,
+      "juggleIncrease": 3,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "236lk",
@@ -395,7 +507,11 @@
       "cancel": ["sa3"],
       "specialCancelHitCount": 1,
       "starterScalingProfile": "starter30",
-      "notes": "Applies 30% starter scaling when beginning a combo."
+      "notes": "Applies 30% starter scaling when beginning a combo.",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "236mk",
@@ -412,7 +528,11 @@
       "cancel": ["sa3"],
       "specialCancelHitCount": 1,
       "starterScalingProfile": "starter20",
-      "notes": "Applies 20% starter scaling when beginning a combo."
+      "notes": "Applies 20% starter scaling when beginning a combo.",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "236hk",
@@ -427,7 +547,11 @@
       "canComboInLimitedJuggleState": true,
       "endsLimitedJuggleStateInKnockdown": true,
       "cancel": ["sa3"],
-      "specialCancelHitCount": 1
+      "specialCancelHitCount": 1,
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "236kk",
@@ -442,7 +566,11 @@
       "cancel": ["sa2", "sa3"],
       "specialCancelHitCount": 2,
       "comboedIntoScalingHits": 2,
-      "notes": "When comboed into, counts as 2 hits of scaling for the next attack."
+      "notes": "When comboed into, counts as 2 hits of scaling for the next attack.",
+      "juggleStart": 3,
+      "juggleIncrease": 2,
+      "juggleLimit": 2,
+      "driveRushJuggleLimit": 5
     },
     {
       "id": "214lp",
@@ -454,7 +582,11 @@
       "startup": 13,
       "knockdown": true,
       "cancel": ["sa3"],
-      "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 500, 500."
+      "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 500, 500.",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "214mp",
@@ -466,7 +598,11 @@
       "startup": 17,
       "knockdown": true,
       "cancel": ["sa3"],
-      "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 600, 500."
+      "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 600, 500.",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "214hp",
@@ -478,7 +614,11 @@
       "startup": 22,
       "knockdown": true,
       "cancel": ["sa3"],
-      "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 700, 500."
+      "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 300, 700, 500.",
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "214pp",
@@ -491,7 +631,11 @@
       "knockdown": true,
       "entersLimitedJuggleState": true,
       "cancel": ["sa2", "sa3"],
-      "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 400, 500, 400, 400."
+      "notes": "Plants a Psycho Mine on hit. Psycho Mine version: 400, 500, 400, 400.",
+      "juggleStart": 1,
+      "juggleIncrease": 0,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "head-press",
@@ -501,7 +645,11 @@
       "category": "special",
       "damage": 800,
       "startup": 15,
-      "entersLimitedJuggleState": true
+      "entersLimitedJuggleState": true,
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 15,
+      "driveRushJuggleLimit": 18
     },
     {
       "id": "od-head-press",
@@ -512,7 +660,11 @@
       "damage": [400, 1600],
       "startup": 15,
       "knockdown": true,
-      "entersLimitedJuggleState": true
+      "entersLimitedJuggleState": true,
+      "juggleStart": 1,
+      "juggleIncrease": 2,
+      "juggleLimit": 15,
+      "driveRushJuggleLimit": 18
     },
     {
       "id": "skull-diver",
@@ -522,7 +674,11 @@
       "category": "special",
       "damage": 800,
       "startup": 12,
-      "entersLimitedJuggleState": true
+      "entersLimitedJuggleState": true,
+      "juggleStart": 1,
+      "juggleIncrease": 1,
+      "juggleLimit": 15,
+      "driveRushJuggleLimit": 18
     },
     {
       "id": "devil-reverse",
@@ -534,7 +690,11 @@
       "startup": 16,
       "knockdown": true,
       "entersLimitedJuggleState": true,
-      "notes": "Psycho Mine version: 800, 700, 500."
+      "notes": "Psycho Mine version: 800, 700, 500.",
+      "juggleStart": 1,
+      "juggleIncrease": 2,
+      "juggleLimit": 15,
+      "driveRushJuggleLimit": 18
     },
     {
       "id": "od-devil-reverse",
@@ -546,7 +706,11 @@
       "startup": 16,
       "knockdown": true,
       "entersLimitedJuggleState": true,
-      "notes": "Psycho Mine version: 700, 700, 700, 500."
+      "notes": "Psycho Mine version: 700, 700, 700, 500.",
+      "juggleStart": 1,
+      "juggleIncrease": 2,
+      "juggleLimit": 15,
+      "driveRushJuggleLimit": 18
     },
     {
       "id": "psycho-mine",
@@ -554,7 +718,11 @@
       "input": "Psycho Mine detonation",
       "notation": "Mine",
       "category": "special",
-      "damage": 500
+      "damage": 500,
+      "juggleStart": 1,
+      "juggleIncrease": 12,
+      "juggleLimit": 10,
+      "driveRushJuggleLimit": 13
     },
     {
       "id": "throw-forward",
@@ -584,7 +752,11 @@
       "startup": 10,
       "knockdown": true,
       "superArtLevel": 1,
-      "minimumScaling": 0.3
+      "minimumScaling": 0.3,
+      "juggleStart": 1,
+      "juggleIncrease": 99,
+      "juggleLimit": 99,
+      "driveRushJuggleLimit": 102
     },
     {
       "id": "sa2",
@@ -596,7 +768,11 @@
       "startup": 24,
       "knockdown": true,
       "superArtLevel": 2,
-      "minimumScaling": 0.4
+      "minimumScaling": 0.4,
+      "juggleStart": 0,
+      "juggleIncrease": 0,
+      "juggleLimit": 99,
+      "driveRushJuggleLimit": 102
     },
     {
       "id": "sa3",
@@ -609,7 +785,11 @@
       "knockdown": true,
       "superArtLevel": 3,
       "minimumScaling": 0.5,
-      "notes": "Critical Art damage is 4500."
+      "notes": "Critical Art damage is 4500.",
+      "juggleStart": 1,
+      "juggleIncrease": 5,
+      "juggleLimit": 99,
+      "driveRushJuggleLimit": 102
     }
   ]
 }
