@@ -3017,348 +3017,6 @@
       ],
       "internalKeys": [
         "ATK_5MP",
-        "ATK_5MPTC_K"
-      ],
-      "hitRefs": [
-        {
-          "hitDataId": 21,
-          "sourceHitDataKey": "021",
-          "startFrame": 7,
-          "endFrame": 10,
-          "hitId": 0,
-          "collisionType": 0
-        },
-        {
-          "hitDataId": 78,
-          "sourceHitDataKey": "078",
-          "startFrame": 15,
-          "endFrame": 19,
-          "hitId": 0,
-          "collisionType": 0
-        }
-      ],
-      "hitData": [
-        {
-          "hitDataId": 21,
-          "sourceHitDataKey": "021",
-          "variants": {
-            "normal": {
-              "damage": 600,
-              "hitstun": 24,
-              "comboAdd": 1,
-              "juggleStart": 1,
-              "juggleIncrease": 1,
-              "juggleLimit": 0,
-              "driveRushJuggleLimit": 3,
-              "moveDest": {
-                "x": 45,
-                "y": 0
-              },
-              "moveTime": 24,
-              "downTime": 3,
-              "moveType": 0,
-              "damageType": 3,
-              "floorTime": 0,
-              "floorDest": {
-                "x": 0,
-                "y": 0
-              },
-              "boundDest": 0,
-              "hitStopOwner": 11,
-              "hitStopTarget": 11,
-              "flags": {
-                "jimenBound": false,
-                "kabeBound": false,
-                "kabeTataki": false,
-                "aerialFinish": false,
-                "noCombo": false
-              },
-              "inference": {
-                "hasVerticalLaunch": false,
-                "likelyAirKnockdownWhenAirborne": false,
-                "likelyCrumpleOrHardKnockdown": false
-              }
-            },
-            "air": {
-              "damage": 600,
-              "hitstun": 25,
-              "comboAdd": 1,
-              "juggleStart": 1,
-              "juggleIncrease": 1,
-              "juggleLimit": 0,
-              "driveRushJuggleLimit": 3,
-              "moveDest": {
-                "x": 90,
-                "y": 70
-              },
-              "moveTime": 25,
-              "downTime": 3,
-              "moveType": 12,
-              "damageType": 10,
-              "floorTime": 0,
-              "floorDest": {
-                "x": 0,
-                "y": 0
-              },
-              "boundDest": 0,
-              "hitStopOwner": 11,
-              "hitStopTarget": 11,
-              "flags": {
-                "jimenBound": false,
-                "kabeBound": false,
-                "kabeTataki": false,
-                "aerialFinish": false,
-                "noCombo": false
-              },
-              "inference": {
-                "hasVerticalLaunch": true,
-                "likelyAirKnockdownWhenAirborne": false,
-                "likelyCrumpleOrHardKnockdown": false
-              }
-            },
-            "counterHit": {
-              "damage": 720,
-              "hitstun": 26,
-              "comboAdd": 1,
-              "juggleStart": 1,
-              "juggleIncrease": 1,
-              "juggleLimit": 0,
-              "driveRushJuggleLimit": 3,
-              "moveDest": {
-                "x": 45,
-                "y": 0
-              },
-              "moveTime": 26,
-              "downTime": 3,
-              "moveType": 0,
-              "damageType": 3,
-              "floorTime": 0,
-              "floorDest": {
-                "x": 0,
-                "y": 0
-              },
-              "boundDest": 0,
-              "hitStopOwner": 11,
-              "hitStopTarget": 11,
-              "flags": {
-                "jimenBound": false,
-                "kabeBound": false,
-                "kabeTataki": false,
-                "aerialFinish": false,
-                "noCombo": false
-              },
-              "inference": {
-                "hasVerticalLaunch": false,
-                "likelyAirKnockdownWhenAirborne": false,
-                "likelyCrumpleOrHardKnockdown": false
-              }
-            },
-            "punishCounter": {
-              "damage": 720,
-              "hitstun": 28,
-              "comboAdd": 1,
-              "juggleStart": 1,
-              "juggleIncrease": 1,
-              "juggleLimit": 0,
-              "driveRushJuggleLimit": 3,
-              "moveDest": {
-                "x": 45,
-                "y": 0
-              },
-              "moveTime": 28,
-              "downTime": 3,
-              "moveType": 0,
-              "damageType": 3,
-              "floorTime": 0,
-              "floorDest": {
-                "x": 0,
-                "y": 0
-              },
-              "boundDest": 0,
-              "hitStopOwner": 11,
-              "hitStopTarget": 11,
-              "flags": {
-                "jimenBound": false,
-                "kabeBound": false,
-                "kabeTataki": false,
-                "aerialFinish": false,
-                "noCombo": false
-              },
-              "inference": {
-                "hasVerticalLaunch": false,
-                "likelyAirKnockdownWhenAirborne": false,
-                "likelyCrumpleOrHardKnockdown": false
-              }
-            }
-          }
-        },
-        {
-          "hitDataId": 78,
-          "sourceHitDataKey": "078",
-          "variants": {
-            "normal": {
-              "damage": 700,
-              "hitstun": 27,
-              "comboAdd": 1,
-              "juggleStart": 1,
-              "juggleIncrease": 1,
-              "juggleLimit": 0,
-              "driveRushJuggleLimit": 3,
-              "moveDest": {
-                "x": 30,
-                "y": 0
-              },
-              "moveTime": 27,
-              "downTime": 3,
-              "moveType": 0,
-              "damageType": 3,
-              "floorTime": 0,
-              "floorDest": {
-                "x": 0,
-                "y": 0
-              },
-              "boundDest": 0,
-              "hitStopOwner": 13,
-              "hitStopTarget": 13,
-              "flags": {
-                "jimenBound": false,
-                "kabeBound": false,
-                "kabeTataki": false,
-                "aerialFinish": false,
-                "noCombo": false
-              },
-              "inference": {
-                "hasVerticalLaunch": false,
-                "likelyAirKnockdownWhenAirborne": false,
-                "likelyCrumpleOrHardKnockdown": false
-              }
-            },
-            "air": {
-              "damage": 700,
-              "hitstun": 24,
-              "comboAdd": 1,
-              "juggleStart": 1,
-              "juggleIncrease": 1,
-              "juggleLimit": 0,
-              "driveRushJuggleLimit": 3,
-              "moveDest": {
-                "x": 100,
-                "y": 80
-              },
-              "moveTime": 24,
-              "downTime": 3,
-              "moveType": 12,
-              "damageType": 10,
-              "floorTime": 0,
-              "floorDest": {
-                "x": 0,
-                "y": 0
-              },
-              "boundDest": 0,
-              "hitStopOwner": 13,
-              "hitStopTarget": 13,
-              "flags": {
-                "jimenBound": false,
-                "kabeBound": false,
-                "kabeTataki": false,
-                "aerialFinish": false,
-                "noCombo": false
-              },
-              "inference": {
-                "hasVerticalLaunch": true,
-                "likelyAirKnockdownWhenAirborne": false,
-                "likelyCrumpleOrHardKnockdown": false
-              }
-            },
-            "counterHit": {
-              "damage": 840,
-              "hitstun": 29,
-              "comboAdd": 1,
-              "juggleStart": 1,
-              "juggleIncrease": 1,
-              "juggleLimit": 0,
-              "driveRushJuggleLimit": 3,
-              "moveDest": {
-                "x": 30,
-                "y": 0
-              },
-              "moveTime": 29,
-              "downTime": 3,
-              "moveType": 0,
-              "damageType": 3,
-              "floorTime": 0,
-              "floorDest": {
-                "x": 0,
-                "y": 0
-              },
-              "boundDest": 0,
-              "hitStopOwner": 13,
-              "hitStopTarget": 13,
-              "flags": {
-                "jimenBound": false,
-                "kabeBound": false,
-                "kabeTataki": false,
-                "aerialFinish": false,
-                "noCombo": false
-              },
-              "inference": {
-                "hasVerticalLaunch": false,
-                "likelyAirKnockdownWhenAirborne": false,
-                "likelyCrumpleOrHardKnockdown": false
-              }
-            },
-            "punishCounter": {
-              "damage": 840,
-              "hitstun": 31,
-              "comboAdd": 1,
-              "juggleStart": 1,
-              "juggleIncrease": 1,
-              "juggleLimit": 0,
-              "driveRushJuggleLimit": 3,
-              "moveDest": {
-                "x": 30,
-                "y": 0
-              },
-              "moveTime": 31,
-              "downTime": 3,
-              "moveType": 0,
-              "damageType": 3,
-              "floorTime": 0,
-              "floorDest": {
-                "x": 0,
-                "y": 0
-              },
-              "boundDest": 0,
-              "hitStopOwner": 13,
-              "hitStopTarget": 13,
-              "flags": {
-                "jimenBound": false,
-                "kabeBound": false,
-                "kabeTataki": false,
-                "aerialFinish": false,
-                "noCombo": false
-              },
-              "inference": {
-                "hasVerticalLaunch": false,
-                "likelyAirKnockdownWhenAirborne": false,
-                "likelyCrumpleOrHardKnockdown": false
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "moveId": "tc-shadow-spear",
-      "notation": "5MP > 2HK",
-      "name": "Shadow Spear",
-      "category": "targetCombo",
-      "appDamage": [
-        600,
-        700
-      ],
-      "internalKeys": [
-        "ATK_5MP",
         "ATK_5MPTC_P"
       ],
       "hitRefs": [
@@ -3664,6 +3322,348 @@
               "moveTime": 30,
               "downTime": 3,
               "moveType": 71,
+              "damageType": 3,
+              "floorTime": 0,
+              "floorDest": {
+                "x": 0,
+                "y": 0
+              },
+              "boundDest": 0,
+              "hitStopOwner": 13,
+              "hitStopTarget": 13,
+              "flags": {
+                "jimenBound": false,
+                "kabeBound": false,
+                "kabeTataki": false,
+                "aerialFinish": false,
+                "noCombo": false
+              },
+              "inference": {
+                "hasVerticalLaunch": false,
+                "likelyAirKnockdownWhenAirborne": false,
+                "likelyCrumpleOrHardKnockdown": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "moveId": "tc-shadow-spear",
+      "notation": "5MP > 2HK",
+      "name": "Shadow Spear",
+      "category": "targetCombo",
+      "appDamage": [
+        600,
+        700
+      ],
+      "internalKeys": [
+        "ATK_5MP",
+        "ATK_5MPTC_K"
+      ],
+      "hitRefs": [
+        {
+          "hitDataId": 21,
+          "sourceHitDataKey": "021",
+          "startFrame": 7,
+          "endFrame": 10,
+          "hitId": 0,
+          "collisionType": 0
+        },
+        {
+          "hitDataId": 78,
+          "sourceHitDataKey": "078",
+          "startFrame": 15,
+          "endFrame": 19,
+          "hitId": 0,
+          "collisionType": 0
+        }
+      ],
+      "hitData": [
+        {
+          "hitDataId": 21,
+          "sourceHitDataKey": "021",
+          "variants": {
+            "normal": {
+              "damage": 600,
+              "hitstun": 24,
+              "comboAdd": 1,
+              "juggleStart": 1,
+              "juggleIncrease": 1,
+              "juggleLimit": 0,
+              "driveRushJuggleLimit": 3,
+              "moveDest": {
+                "x": 45,
+                "y": 0
+              },
+              "moveTime": 24,
+              "downTime": 3,
+              "moveType": 0,
+              "damageType": 3,
+              "floorTime": 0,
+              "floorDest": {
+                "x": 0,
+                "y": 0
+              },
+              "boundDest": 0,
+              "hitStopOwner": 11,
+              "hitStopTarget": 11,
+              "flags": {
+                "jimenBound": false,
+                "kabeBound": false,
+                "kabeTataki": false,
+                "aerialFinish": false,
+                "noCombo": false
+              },
+              "inference": {
+                "hasVerticalLaunch": false,
+                "likelyAirKnockdownWhenAirborne": false,
+                "likelyCrumpleOrHardKnockdown": false
+              }
+            },
+            "air": {
+              "damage": 600,
+              "hitstun": 25,
+              "comboAdd": 1,
+              "juggleStart": 1,
+              "juggleIncrease": 1,
+              "juggleLimit": 0,
+              "driveRushJuggleLimit": 3,
+              "moveDest": {
+                "x": 90,
+                "y": 70
+              },
+              "moveTime": 25,
+              "downTime": 3,
+              "moveType": 12,
+              "damageType": 10,
+              "floorTime": 0,
+              "floorDest": {
+                "x": 0,
+                "y": 0
+              },
+              "boundDest": 0,
+              "hitStopOwner": 11,
+              "hitStopTarget": 11,
+              "flags": {
+                "jimenBound": false,
+                "kabeBound": false,
+                "kabeTataki": false,
+                "aerialFinish": false,
+                "noCombo": false
+              },
+              "inference": {
+                "hasVerticalLaunch": true,
+                "likelyAirKnockdownWhenAirborne": false,
+                "likelyCrumpleOrHardKnockdown": false
+              }
+            },
+            "counterHit": {
+              "damage": 720,
+              "hitstun": 26,
+              "comboAdd": 1,
+              "juggleStart": 1,
+              "juggleIncrease": 1,
+              "juggleLimit": 0,
+              "driveRushJuggleLimit": 3,
+              "moveDest": {
+                "x": 45,
+                "y": 0
+              },
+              "moveTime": 26,
+              "downTime": 3,
+              "moveType": 0,
+              "damageType": 3,
+              "floorTime": 0,
+              "floorDest": {
+                "x": 0,
+                "y": 0
+              },
+              "boundDest": 0,
+              "hitStopOwner": 11,
+              "hitStopTarget": 11,
+              "flags": {
+                "jimenBound": false,
+                "kabeBound": false,
+                "kabeTataki": false,
+                "aerialFinish": false,
+                "noCombo": false
+              },
+              "inference": {
+                "hasVerticalLaunch": false,
+                "likelyAirKnockdownWhenAirborne": false,
+                "likelyCrumpleOrHardKnockdown": false
+              }
+            },
+            "punishCounter": {
+              "damage": 720,
+              "hitstun": 28,
+              "comboAdd": 1,
+              "juggleStart": 1,
+              "juggleIncrease": 1,
+              "juggleLimit": 0,
+              "driveRushJuggleLimit": 3,
+              "moveDest": {
+                "x": 45,
+                "y": 0
+              },
+              "moveTime": 28,
+              "downTime": 3,
+              "moveType": 0,
+              "damageType": 3,
+              "floorTime": 0,
+              "floorDest": {
+                "x": 0,
+                "y": 0
+              },
+              "boundDest": 0,
+              "hitStopOwner": 11,
+              "hitStopTarget": 11,
+              "flags": {
+                "jimenBound": false,
+                "kabeBound": false,
+                "kabeTataki": false,
+                "aerialFinish": false,
+                "noCombo": false
+              },
+              "inference": {
+                "hasVerticalLaunch": false,
+                "likelyAirKnockdownWhenAirborne": false,
+                "likelyCrumpleOrHardKnockdown": false
+              }
+            }
+          }
+        },
+        {
+          "hitDataId": 78,
+          "sourceHitDataKey": "078",
+          "variants": {
+            "normal": {
+              "damage": 700,
+              "hitstun": 27,
+              "comboAdd": 1,
+              "juggleStart": 1,
+              "juggleIncrease": 1,
+              "juggleLimit": 0,
+              "driveRushJuggleLimit": 3,
+              "moveDest": {
+                "x": 30,
+                "y": 0
+              },
+              "moveTime": 27,
+              "downTime": 3,
+              "moveType": 0,
+              "damageType": 3,
+              "floorTime": 0,
+              "floorDest": {
+                "x": 0,
+                "y": 0
+              },
+              "boundDest": 0,
+              "hitStopOwner": 13,
+              "hitStopTarget": 13,
+              "flags": {
+                "jimenBound": false,
+                "kabeBound": false,
+                "kabeTataki": false,
+                "aerialFinish": false,
+                "noCombo": false
+              },
+              "inference": {
+                "hasVerticalLaunch": false,
+                "likelyAirKnockdownWhenAirborne": false,
+                "likelyCrumpleOrHardKnockdown": false
+              }
+            },
+            "air": {
+              "damage": 700,
+              "hitstun": 24,
+              "comboAdd": 1,
+              "juggleStart": 1,
+              "juggleIncrease": 1,
+              "juggleLimit": 0,
+              "driveRushJuggleLimit": 3,
+              "moveDest": {
+                "x": 100,
+                "y": 80
+              },
+              "moveTime": 24,
+              "downTime": 3,
+              "moveType": 12,
+              "damageType": 10,
+              "floorTime": 0,
+              "floorDest": {
+                "x": 0,
+                "y": 0
+              },
+              "boundDest": 0,
+              "hitStopOwner": 13,
+              "hitStopTarget": 13,
+              "flags": {
+                "jimenBound": false,
+                "kabeBound": false,
+                "kabeTataki": false,
+                "aerialFinish": false,
+                "noCombo": false
+              },
+              "inference": {
+                "hasVerticalLaunch": true,
+                "likelyAirKnockdownWhenAirborne": false,
+                "likelyCrumpleOrHardKnockdown": false
+              }
+            },
+            "counterHit": {
+              "damage": 840,
+              "hitstun": 29,
+              "comboAdd": 1,
+              "juggleStart": 1,
+              "juggleIncrease": 1,
+              "juggleLimit": 0,
+              "driveRushJuggleLimit": 3,
+              "moveDest": {
+                "x": 30,
+                "y": 0
+              },
+              "moveTime": 29,
+              "downTime": 3,
+              "moveType": 0,
+              "damageType": 3,
+              "floorTime": 0,
+              "floorDest": {
+                "x": 0,
+                "y": 0
+              },
+              "boundDest": 0,
+              "hitStopOwner": 13,
+              "hitStopTarget": 13,
+              "flags": {
+                "jimenBound": false,
+                "kabeBound": false,
+                "kabeTataki": false,
+                "aerialFinish": false,
+                "noCombo": false
+              },
+              "inference": {
+                "hasVerticalLaunch": false,
+                "likelyAirKnockdownWhenAirborne": false,
+                "likelyCrumpleOrHardKnockdown": false
+              }
+            },
+            "punishCounter": {
+              "damage": 840,
+              "hitstun": 31,
+              "comboAdd": 1,
+              "juggleStart": 1,
+              "juggleIncrease": 1,
+              "juggleLimit": 0,
+              "driveRushJuggleLimit": 3,
+              "moveDest": {
+                "x": 30,
+                "y": 0
+              },
+              "moveTime": 31,
+              "downTime": 3,
+              "moveType": 0,
               "damageType": 3,
               "floorTime": 0,
               "floorDest": {

@@ -1,5 +1,5 @@
 // Experimental juggle/crumple rules for dev-juggle only.
-// Do not import this file from the live calculator until the model is verified.
+// Keep live calculator wiring thin; verified logic can graduate out of here later.
 
 export const hitEntryFlags = {
   normal: 0,
