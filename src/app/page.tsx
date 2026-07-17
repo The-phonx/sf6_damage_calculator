@@ -1088,7 +1088,9 @@ function getMoveRowTooltipContent(
       ),
       // Extra tip edit area: limited juggle special to super move cancel.
       <div className="space-y-0.5">
-        <div>This move was supposed to set opponent airborne.</div>
+        <div>
+          This move was supposed to set opponent in a limited juggle state.
+        </div>
         <div>{limitedJuggleStateTipText}</div>
         <div>
           This special is canceled into a super. It should connect without
@@ -1113,7 +1115,9 @@ function getMoveRowTooltipContent(
       ),
       // Extra tip edit area: limited juggle state move cancel.
       <div className="space-y-0.5">
-        <div>This move was supposed to set opponent airborne.</div>
+        <div>
+          This move was supposed to set opponent in a limited juggle state.
+        </div>
         <div>{limitedJuggleStateTipText}</div>
         <div>State started by: {getMoveLabel(starterMove)}</div>
       </div>,
