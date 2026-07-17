@@ -921,7 +921,10 @@ function getLimitedJuggleGateRows(
   move: MoveData,
   index: number,
   damageOptions: ComboDamageOptions,
+  options: { showResultingJuggleCounter?: boolean } = {},
 ): ReactNode {
+  const { showResultingJuggleCounter = true } = options;
+
   if (
     !isGroundNormalLikeMove(move) &&
     move.category !== "targetCombo" &&
@@ -952,12 +955,14 @@ function getLimitedJuggleGateRows(
           ? gateInfo.minimumJuggleLimit
           : "--"}
       </div>
-      <div>
-        set JC to:{" "}
-        {typeof gateInfo.resultingJuggleCounter === "number"
-          ? gateInfo.resultingJuggleCounter
-          : "--"}
-      </div>
+      {showResultingJuggleCounter ? (
+        <div>
+          set JC to:{" "}
+          {typeof gateInfo.resultingJuggleCounter === "number"
+            ? gateInfo.resultingJuggleCounter
+            : "--"}
+        </div>
+      ) : null}
     </>
   );
 }
@@ -1066,6 +1071,11 @@ function getMoveRowTooltipContent(
     index,
     damageOptions,
   );
+  const knockdownLimitedJuggleGateRows = limitedJuggleState.active
+    ? getLimitedJuggleGateRows(combo, move, index, damageOptions, {
+        showResultingJuggleCounter: false,
+      })
+    : null;
   const usesStateMoveCancel =
     isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
     usesAirborneMoveCancelContext(combo, move, index, damageOptions);
@@ -1153,6 +1163,7 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Knockdown SpCanceled</div>
+          {knockdownLimitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: knockdown special to super move cancel.
@@ -1172,6 +1183,7 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Knockdown SpCanceled</div>
+          {knockdownLimitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: knockdown state move cancel.
@@ -1303,6 +1315,7 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Knockdown</div>
+          {knockdownLimitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: knockdown after airborne Drive Rush cancel.
@@ -1322,6 +1335,7 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Knockdown</div>
+          {knockdownLimitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: knockdown.

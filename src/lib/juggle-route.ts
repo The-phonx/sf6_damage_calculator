@@ -217,12 +217,12 @@ function isKnockdownEntry(
 function applyAirborneJuggleState(
   state: JuggleRouteState,
   entry: JuggleHitEntry,
-  wasDriveRush: boolean,
+  appliesDriveRushJuggleBonus: boolean,
 ): Pick<JuggleRouteState, "airborne" | "juggleCounter"> {
   if (shouldStartAirborneJuggle(state, entry)) {
     return {
       airborne: true,
-      juggleCounter: wasDriveRush ? 0 : entry.juggleStart,
+      juggleCounter: appliesDriveRushJuggleBonus ? 0 : entry.juggleStart,
     };
   }
 
@@ -230,7 +230,8 @@ function applyAirborneJuggleState(
     return {
       airborne: true,
       juggleCounter:
-        state.juggleCounter + (wasDriveRush ? 0 : entry.juggleIncrease),
+        state.juggleCounter +
+        (appliesDriveRushJuggleBonus ? 0 : entry.juggleIncrease),
     };
   }
 
@@ -248,7 +249,7 @@ function applyConnectedHit(
   state: JuggleRouteState,
   entry: JuggleHitEntry,
   variant: JuggleHitVariant,
-  wasDriveRush: boolean,
+  appliesDriveRushJuggleBonus: boolean,
   moveId: string,
 ): JuggleRouteState {
   const crumple = isCrumpleEntry(entry);
@@ -265,7 +266,11 @@ function applyConnectedHit(
   }
 
   if (knockdown) {
-    const nextJuggle = applyAirborneJuggleState(state, entry, wasDriveRush);
+    const nextJuggle = applyAirborneJuggleState(
+      state,
+      entry,
+      appliesDriveRushJuggleBonus,
+    );
 
     if (nextJuggle.airborne) {
       return {
@@ -289,7 +294,7 @@ function applyConnectedHit(
     return {
       airborne: true,
       crumple: false,
-      juggleCounter: wasDriveRush ? 0 : entry.juggleStart,
+      juggleCounter: appliesDriveRushJuggleBonus ? 0 : entry.juggleStart,
       knockdown: false,
       sourceMoveId: moveId,
     };
@@ -300,7 +305,8 @@ function applyConnectedHit(
       airborne: true,
       crumple: false,
       juggleCounter:
-        state.juggleCounter + (wasDriveRush ? 0 : entry.juggleIncrease),
+        state.juggleCounter +
+        (appliesDriveRushJuggleBonus ? 0 : entry.juggleIncrease),
       knockdown: false,
       sourceMoveId: moveId,
     };
@@ -375,7 +381,12 @@ export function getJuggleRouteResultAtIndex(
   }
 
   let currentState = state;
-  const wasDriveRush = isDriveRushJuggleStep(combo, index, move, damageOptions);
+  const appliesDriveRushJuggleBonus = isDriveRushJuggleStep(
+    combo,
+    index,
+    move,
+    damageOptions,
+  );
 
   for (const [hitIndex, hitData] of routeMove.hitData.entries()) {
     const variant = getVariant(
@@ -397,11 +408,17 @@ export function getJuggleRouteResultAtIndex(
 
     if (
       currentState.airborne &&
-      !canHitAirborneJuggle(currentState, entry, { wasDriveRush })
+      !canHitAirborneJuggle(currentState, entry, {
+        appliesDriveRushJuggleBonus,
+        wasDriveRush: appliesDriveRushJuggleBonus,
+      })
     ) {
       return {
         canConnect: false,
-        reason: `hit ${hitIndex + 1}: JC${currentState.juggleCounter} exceeds JL${getEffectiveJuggleLimit(entry, { wasDriveRush })}.`,
+        reason: `hit ${hitIndex + 1}: JC${currentState.juggleCounter} exceeds JL${getEffectiveJuggleLimit(entry, {
+          appliesDriveRushJuggleBonus,
+          wasDriveRush: appliesDriveRushJuggleBonus,
+        })}.`,
         stateAfter: currentState,
       };
     }
@@ -410,7 +427,7 @@ export function getJuggleRouteResultAtIndex(
       currentState,
       entry,
       variant,
-      wasDriveRush,
+      appliesDriveRushJuggleBonus,
       move.id,
     );
   }
@@ -481,7 +498,12 @@ export function getJuggleRouteGateInfoAtIndex(
     };
   }
 
-  const wasDriveRush = isDriveRushJuggleStep(combo, index, move, damageOptions);
+  const appliesDriveRushJuggleBonus = isDriveRushJuggleStep(
+    combo,
+    index,
+    move,
+    damageOptions,
+  );
   const currentJuggleCounter = state.juggleCounter;
   let currentState = state;
   let minimumJuggleLimit: number | undefined;
@@ -498,7 +520,8 @@ export function getJuggleRouteGateInfoAtIndex(
 
     const entry = toJuggleEntry(variant);
     const effectiveJuggleLimit = getEffectiveJuggleLimit(entry, {
-      wasDriveRush,
+      appliesDriveRushJuggleBonus,
+      wasDriveRush: appliesDriveRushJuggleBonus,
     });
 
     minimumJuggleLimit =
@@ -510,7 +533,7 @@ export function getJuggleRouteGateInfoAtIndex(
       currentState,
       entry,
       variant,
-      wasDriveRush,
+      appliesDriveRushJuggleBonus,
       move.id,
     );
   }

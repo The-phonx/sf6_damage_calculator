@@ -37,6 +37,7 @@ export type JuggleState = {
 
 export type DriveRushJuggleModifier = {
   wasDriveRush: boolean;
+  appliesDriveRushJuggleBonus?: boolean;
 };
 
 export type CrumplePhase =
@@ -50,6 +51,12 @@ export type CrumpleRule = {
 };
 
 const crumpleOrHkdMoveTypes = new Set([10, 11, 18, 74]);
+
+function usesDriveRushJuggleBonus(
+  modifier: DriveRushJuggleModifier,
+): boolean {
+  return modifier.wasDriveRush && modifier.appliesDriveRushJuggleBonus === true;
+}
 
 export function resolveHitEntryFlag(selection: HitEntrySelection): number {
   let flag: number = hitEntryFlags.normal;
@@ -81,7 +88,7 @@ export function getEffectiveJuggleLimit(
   entry: JuggleHitEntry,
   modifier: DriveRushJuggleModifier = { wasDriveRush: false },
 ): number {
-  return entry.juggleLimit + (modifier.wasDriveRush ? 3 : 0);
+  return entry.juggleLimit + (usesDriveRushJuggleBonus(modifier) ? 3 : 0);
 }
 
 export function canHitAirborneJuggle(
@@ -101,8 +108,11 @@ export function applyJuggleOnHit(
   entry: JuggleHitEntry,
   modifier: DriveRushJuggleModifier = { wasDriveRush: false },
 ): JuggleState {
-  const juggleStart = modifier.wasDriveRush ? 0 : entry.juggleStart;
-  const juggleIncrease = modifier.wasDriveRush ? 0 : entry.juggleIncrease;
+  const appliesDriveRushJuggleBonus = usesDriveRushJuggleBonus(modifier);
+  const juggleStart = appliesDriveRushJuggleBonus ? 0 : entry.juggleStart;
+  const juggleIncrease = appliesDriveRushJuggleBonus
+    ? 0
+    : entry.juggleIncrease;
   const startsJuggle = !state.airborne && Boolean(entry.moveDestY);
 
   if (startsJuggle) {

@@ -318,7 +318,10 @@ function applyDeveloperHitState(
   wasDriveRush: boolean,
   moveId: string,
 ): DeveloperJuggleStepState {
-  const nextJuggleState = applyJuggleOnHit(state, entry, { wasDriveRush });
+  const nextJuggleState = applyJuggleOnHit(state, entry, {
+    appliesDriveRushJuggleBonus: wasDriveRush,
+    wasDriveRush,
+  });
   const crumple = isCrumpleOrHkdEntry(entry);
   const knockdown =
     variant.inference?.likelyAirKnockdownWhenAirborne === true ||
@@ -337,7 +340,10 @@ function applyDeveloperHitState(
   }
 
   if (knockdown) {
-    const nextJuggleState = applyJuggleOnHit(state, entry, { wasDriveRush });
+    const nextJuggleState = applyJuggleOnHit(state, entry, {
+      appliesDriveRushJuggleBonus: wasDriveRush,
+      wasDriveRush,
+    });
 
     if (nextJuggleState.airborne) {
       return {
@@ -401,11 +407,15 @@ function addHitSequenceVerdict(
     }
 
     const entry = toJuggleEntry(variant);
-    const effectiveLimit = getEffectiveJuggleLimit(entry, { wasDriveRush });
+    const effectiveLimit = getEffectiveJuggleLimit(entry, {
+      appliesDriveRushJuggleBonus: wasDriveRush,
+      wasDriveRush,
+    });
     const stateBeforeHit = formatState(currentState);
 
     if (currentState.airborne) {
       const passes = canHitAirborneJuggle(currentState, entry, {
+        appliesDriveRushJuggleBonus: wasDriveRush,
         wasDriveRush,
       });
 
@@ -621,7 +631,10 @@ export function buildJuggleDeveloperReport(
   } else {
     const entry = toJuggleEntry(variant);
     const wasDriveRush = isDriveRushJuggleStep(combo, index, move);
-    const effectiveLimit = getEffectiveJuggleLimit(entry, { wasDriveRush });
+    const effectiveLimit = getEffectiveJuggleLimit(entry, {
+      appliesDriveRushJuggleBonus: wasDriveRush,
+      wasDriveRush,
+    });
 
     logicLines.push(`JL check: JC${stateAtHit.juggleCounter} <= JL${effectiveLimit}`);
     logicLines.push(`on hit: JS ${entry.juggleStart}, JI ${entry.juggleIncrease}${wasDriveRush ? " -> DR sets JS/JI to 0" : ""}`);
@@ -638,6 +651,7 @@ export function buildJuggleDeveloperReport(
 
     if (stateAtHit.airborne) {
       const passesJuggleGate = canHitAirborneJuggle(stateAtHit, entry, {
+        appliesDriveRushJuggleBonus: wasDriveRush,
         wasDriveRush,
       });
       verdictLines.push(
