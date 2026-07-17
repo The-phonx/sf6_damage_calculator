@@ -6,7 +6,7 @@ export const versionHistory = [
     title: "Juggle limit system updates",
     changes: [
       "Updated juggle limit check for airborne combo validation.",
-      "Added current JC and required JL information to hover notes.",
+      "Added current JC and JL information to hover notes.",
       "Added Version history.",
       "Bug fixes.",
     ],
