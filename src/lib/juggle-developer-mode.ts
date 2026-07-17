@@ -212,6 +212,7 @@ function getAppMoveTags(move: MoveData): string[] {
   if (typeof move.hitAdvantage === "number") tags.push(`adv:${move.hitAdvantage >= 0 ? "+" : ""}${move.hitAdvantage}`);
   if (typeof move.hitstun === "number") tags.push(`hitstun:${move.hitstun}`);
   if (move.knockdown) tags.push("KD");
+  if (move.terminalKnockdown) tags.push("terminal-KD");
   if (move.entersLimitedJuggleState) tags.push("sets:LJS");
   if (move.canComboInLimitedJuggleState) tags.push("can-hit:LJS");
   if (move.endsLimitedJuggleStateInKnockdown) tags.push("LJS-end:KD");

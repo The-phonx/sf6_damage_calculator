@@ -61,6 +61,7 @@ const temporarilyHiddenMoveIds = new Set([
 const driveRushHitAdvantageBonus = 4;
 const uncanceledDriveParryStartup = 45;
 const fiveHkCrumpleGroundStartupWindow = 7;
+const showDeveloperModeControls = false;
 const limitedJuggleStateTipText =
   "Limited Juggle State set opponent airborne. In this scenario, the opponent's JC (Juggle Count) decides the connectivity of the move. ";
 const driveRushLimitedJugglePrivilegeTipText =
@@ -702,6 +703,10 @@ function entersLimitedJuggleStateAtIndex(
   index: number,
   damageOptions: ComboDamageOptions,
 ): boolean {
+  if (move.terminalKnockdown) {
+    return false;
+  }
+
   const result = getJuggleRouteResultAtIndex(
     combo,
     mBison.moves,
@@ -740,6 +745,10 @@ function endsComboStateAtIndex(
   index: number,
   damageOptions: ComboDamageOptions,
 ): boolean {
+  if (move.terminalKnockdown) {
+    return true;
+  }
+
   const result = getJuggleRouteResultAtIndex(
     combo,
     mBison.moves,
@@ -763,6 +772,10 @@ function endsKnockdownAtIndex(
   index: number,
   damageOptions: ComboDamageOptions,
 ): boolean {
+  if (move.terminalKnockdown) {
+    return true;
+  }
+
   const result = getJuggleRouteResultAtIndex(
     combo,
     mBison.moves,
@@ -785,6 +798,10 @@ function usesAirborneMoveCancelContext(
   index: number,
   damageOptions: ComboDamageOptions,
 ): boolean {
+  if (move.terminalKnockdown) {
+    return true;
+  }
+
   const stateBefore = getJuggleRouteStateBefore(
     combo,
     mBison.moves,
@@ -1052,9 +1069,15 @@ function getMoveRowTooltipContent(
   const usesStateMoveCancel =
     isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
     usesAirborneMoveCancelContext(combo, move, index, damageOptions);
+  const endsMoveKnockdown = endsKnockdownAtIndex(
+    combo,
+    move,
+    index,
+    damageOptions,
+  );
   const usesKnockdownMoveCancel =
     usesStateMoveCancel &&
-    endsKnockdownAtIndex(combo, move, index, damageOptions);
+    endsMoveKnockdown;
   const usesLimitedJuggleMoveCancel =
     usesStateMoveCancel &&
     !usesKnockdownMoveCancel &&
@@ -1197,6 +1220,7 @@ function getMoveRowTooltipContent(
 
   if (
     !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
+    !endsMoveKnockdown &&
     usesCrumpleDriveRushCancel &&
     entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
   ) {
@@ -1221,6 +1245,7 @@ function getMoveRowTooltipContent(
 
   if (
     !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
+    !endsMoveKnockdown &&
     usesAirborneDriveRushCancel &&
     entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
   ) {
@@ -1246,6 +1271,7 @@ function getMoveRowTooltipContent(
 
   if (
     !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
+    !endsMoveKnockdown &&
     entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
   ) {
     const starterMove =
@@ -1270,7 +1296,7 @@ function getMoveRowTooltipContent(
   if (
     !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
     usesAirborneDriveRushCancel &&
-    endsKnockdownAtIndex(combo, move, index, damageOptions)
+    endsMoveKnockdown
   ) {
     return buildTooltipContent(
       // Normal tip edit area: knockdown after airborne Drive Rush cancel.
@@ -1289,7 +1315,7 @@ function getMoveRowTooltipContent(
 
   if (
     !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
-    endsKnockdownAtIndex(combo, move, index, damageOptions)
+    endsMoveKnockdown
   ) {
     return buildTooltipContent(
       // Normal tip edit area: knockdown.
@@ -1617,6 +1643,13 @@ function getSelectedMoveFrameData(
 
     return {
       advantage: formatFrameValue(moveCancelAdvantage),
+      startup: startupLabel,
+    };
+  }
+
+  if (move.terminalKnockdown) {
+    return {
+      advantage: "KD",
       startup: startupLabel,
     };
   }
@@ -2928,15 +2961,17 @@ export default function Home() {
                 />
                 Frame Link Limit
               </label>
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-sky-200">
-                <input
-                  checked={developerMode}
-                  className="h-4 w-4 accent-sky-400"
-                  type="checkbox"
-                  onChange={() => setDeveloperMode((current) => !current)}
-                />
-                Developer Mode
-              </label>
+              {showDeveloperModeControls ? (
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-sky-200">
+                  <input
+                    checked={developerMode}
+                    className="h-4 w-4 accent-sky-400"
+                    type="checkbox"
+                    onChange={() => setDeveloperMode((current) => !current)}
+                  />
+                  Developer Mode
+                </label>
+              ) : null}
             </div>
           </div>
 
@@ -3072,6 +3107,7 @@ export default function Home() {
                         className="h-10 w-9 shrink-0"
                         detail={advantageTooltip.detail}
                         label={advantageTooltip.label}
+                        showOnFocus={false}
                       >
                         <button
                           className={`flex h-full w-full appearance-none items-center justify-center border-0 bg-transparent p-0 text-base font-medium ${
@@ -3081,11 +3117,15 @@ export default function Home() {
                                 ? "text-emerald-300"
                                 : "text-stone-200"
                           }`}
-                          onClick={() =>
+                          onClick={() => {
+                            if (!showDeveloperModeControls) {
+                              return;
+                            }
+
                             setSelectedDeveloperReportKey(
                               `${index}-${selectedMove?.id ?? noneMoveId}`,
-                            )
-                          }
+                            );
+                          }}
                           type="button"
                         >
                           {frameData.advantage}
@@ -3335,7 +3375,7 @@ export default function Home() {
               </div>
             </div>
           </aside>
-          {developerMode ? (
+          {showDeveloperModeControls && developerMode ? (
             <JuggleDeveloperPanel reports={developerReports} />
           ) : null}
         </div>
