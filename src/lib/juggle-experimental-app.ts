@@ -188,7 +188,7 @@ function getCrumpleFollowupState(
     airborne: true,
     crumple: false,
     juggleCounter: 0,
-    knockdown: false,
+    knockdown: true,
   };
 }
 
@@ -206,6 +206,32 @@ function isKnockdownEntry(
   }
 
   return entry.moveType === 18 || entry.moveType === 74;
+}
+
+function applyAirborneJuggleState(
+  state: ExperimentalComboState,
+  entry: JuggleHitEntry,
+  wasDriveRush: boolean,
+): Pick<ExperimentalComboState, "airborne" | "juggleCounter"> {
+  if (shouldStartAirborneJuggle(state, entry)) {
+    return {
+      airborne: true,
+      juggleCounter: wasDriveRush ? 0 : entry.juggleStart,
+    };
+  }
+
+  if (state.airborne) {
+    return {
+      airborne: true,
+      juggleCounter:
+        state.juggleCounter + (wasDriveRush ? 0 : entry.juggleIncrease),
+    };
+  }
+
+  return {
+    airborne: false,
+    juggleCounter: 0,
+  };
 }
 
 function isCrumpleEntry(entry: JuggleHitEntry): boolean {
@@ -233,6 +259,17 @@ function applyConnectedHit(
   }
 
   if (knockdown) {
+    const nextJuggle = applyAirborneJuggleState(state, entry, wasDriveRush);
+
+    if (nextJuggle.airborne) {
+      return {
+        ...nextJuggle,
+        crumple: false,
+        knockdown: true,
+        sourceMoveId: moveId,
+      };
+    }
+
     return {
       airborne: false,
       crumple: false,
@@ -295,7 +332,7 @@ export function getExperimentalMoveResultAtIndex(
     startup,
   );
 
-  if (state.knockdown) {
+  if (state.knockdown && !state.airborne) {
     return {
       canConnect: false,
       reason: `Previous state is KD from ${state.sourceMoveId ?? "unknown"}.`,
@@ -307,6 +344,16 @@ export function getExperimentalMoveResultAtIndex(
 
   if (hadCrumpleState) {
     state = getCrumpleFollowupState(startup, state.sourceMoveId);
+  }
+
+  if (move.id === "drive-parry") {
+    return {
+      canConnect: true,
+      reason: state.airborne
+        ? "Drive Parry is allowed during airborne state; current juggle state is preserved."
+        : "Drive Parry is allowed; grounded route keeps the current state.",
+      stateAfter: state,
+    };
   }
 
   const experimentalMove = getExperimentalMove(move.id);
@@ -364,7 +411,9 @@ export function getExperimentalMoveResultAtIndex(
 
   return {
     canConnect: true,
-    reason: currentState.airborne
+    reason: currentState.airborne && currentState.knockdown
+      ? `Connected; state is airborne KD JC${currentState.juggleCounter}.`
+      : currentState.airborne
       ? `Connected; state is airborne JC${currentState.juggleCounter}.`
       : currentState.knockdown
         ? "Connected; move ends in KD."

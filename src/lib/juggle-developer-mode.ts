@@ -327,6 +327,9 @@ function getExperimentalStateBefore(
 
 function formatState(state: ExperimentalStepState): string {
   if (state.crumple) return `crumple from ${state.sourceMoveId ?? "unknown"}`;
+  if (state.airborne && state.knockdown) {
+    return `airborne KD JC${state.juggleCounter}`;
+  }
   if (state.knockdown) return `KD from ${state.sourceMoveId ?? "unknown"}`;
   if (state.airborne) return `airborne JC${state.juggleCounter}`;
   return "grounded";
@@ -368,7 +371,7 @@ function resolveCrumpleStateAtHit(
     airborne: true,
     crumple: false,
     juggleCounter: state.juggleCounter,
-    knockdown: false,
+    knockdown: true,
     sourceMoveId: state.sourceMoveId,
   };
 }
@@ -399,6 +402,17 @@ function applyDeveloperHitState(
   }
 
   if (knockdown) {
+    const nextJuggleState = applyJuggleOnHit(state, entry, { wasDriveRush });
+
+    if (nextJuggleState.airborne) {
+      return {
+        ...nextJuggleState,
+        crumple: false,
+        knockdown: true,
+        sourceMoveId: moveId,
+      };
+    }
+
     return {
       airborne: false,
       crumple: false,
@@ -567,7 +581,9 @@ function addAppConnectionVerdict(
     verdictLines.push("frame reason: startup/adv display is not numeric, so this row needs state or cancel rules.");
   }
 
-  if (stateBefore.knockdown) {
+  if (stateBefore.airborne && stateBefore.knockdown) {
+    verdictLines.push(`state reason: target is in airborne KD at JC${stateBefore.juggleCounter}; PsychoDrive still uses the JL gate before the target lands.`);
+  } else if (stateBefore.knockdown) {
     verdictLines.push("state reason: experimental state is KD before this move; it should fail unless app cancel/OTG rules explicitly allow it.");
   } else if (stateBefore.crumple) {
     verdictLines.push("state reason: experimental state is crumple; timing decides whether the follow-up is grounded or airborne.");
@@ -655,7 +671,13 @@ export function buildJuggleDeveloperReport(
     );
   }
 
-  if (!experimentalMove) {
+  if (move.id === "drive-parry") {
+    verdictLines.push(
+      stateAtHit.airborne
+        ? "system route: Drive Parry is allowed during airborne state and preserves the current juggle state."
+        : "system route: Drive Parry has no attack hit entry; it preserves the current grounded state.",
+    );
+  } else if (!experimentalMove) {
     verdictLines.push(
       unresolvedMoveReasonById.get(move.id) ?? "PsychoDrive draft has no resolved move data.",
     );

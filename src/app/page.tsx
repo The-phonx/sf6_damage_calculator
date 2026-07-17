@@ -726,7 +726,6 @@ function entersLimitedJuggleStateAtIndex(
     return (
       result.canConnect &&
       result.stateAfter.airborne &&
-      !result.stateAfter.knockdown &&
       !result.stateAfter.crumple
     );
   }
@@ -831,7 +830,11 @@ function endsKnockdownAtIndex(
       getEffectiveStartup(combo, move, index),
     );
 
-    return result.canConnect && result.stateAfter.knockdown;
+    return (
+      result.canConnect &&
+      result.stateAfter.knockdown &&
+      !result.stateAfter.airborne
+    );
   }
 
   if (
@@ -1861,7 +1864,7 @@ function getLimitedJuggleStateBefore(
 
     return {
       active: state.airborne,
-      endedInKnockdown: state.knockdown,
+      endedInKnockdown: state.knockdown && !state.airborne,
       seenMoveIds: new Set<string>(),
       starterMoveId: state.sourceMoveId,
     };
@@ -2414,6 +2417,8 @@ export default function Home() {
     useState<ComboDamageOptions>(starterDamageOptions);
   const [limitNormalLinks, setLimitNormalLinks] = useState(true);
   const [developerMode, setDeveloperMode] = useState(false);
+  const [selectedDeveloperReportKey, setSelectedDeveloperReportKey] =
+    useState<string | null>(null);
   const [moveCancelToggles, setMoveCancelToggles] = useState<MoveCancelToggles>(
     starterMoveCancelToggles,
   );
@@ -2509,7 +2514,7 @@ export default function Home() {
     [result.hits],
   );
   const developerReports = useMemo(() => {
-    if (!developerMode) {
+    if (!developerMode || !selectedDeveloperReportKey) {
       return [];
     }
 
@@ -2517,6 +2522,12 @@ export default function Home() {
       const move = getMoveById(step.moveId);
 
       if (!move || move.id === noneMoveId) {
+        return [];
+      }
+
+      const reportKey = `${index}-${move.id}`;
+
+      if (reportKey !== selectedDeveloperReportKey) {
         return [];
       }
 
@@ -2542,7 +2553,7 @@ export default function Home() {
 
       return [
         {
-          key: `${index}-${move.id}`,
+          key: reportKey,
           report: buildJuggleDeveloperReport(
             {
               appCanConnect,
@@ -2572,6 +2583,7 @@ export default function Home() {
     developerMode,
     limitNormalLinks,
     moveCancelToggles,
+    selectedDeveloperReportKey,
   ]);
 
   const selectedNotation = (() => {
@@ -3252,17 +3264,23 @@ export default function Home() {
                         detail={advantageTooltip.detail}
                         label={advantageTooltip.label}
                       >
-                        <div
-                          className={`flex h-full w-full items-center justify-center text-base font-medium ${
+                        <button
+                          className={`flex h-full w-full appearance-none items-center justify-center border-0 bg-transparent p-0 text-base font-medium ${
                             isMoveCancelAdvantage
                               ? "text-sky-300"
                               : isDriveRushEnhanced || isDriveRushCanceling
                                 ? "text-emerald-300"
                                 : "text-stone-200"
                           }`}
+                          onClick={() =>
+                            setSelectedDeveloperReportKey(
+                              `${index}-${selectedMove?.id ?? noneMoveId}`,
+                            )
+                          }
+                          type="button"
                         >
                           {frameData.advantage}
-                        </div>
+                        </button>
                       </Tooltip>
                     ) : null}
                     <div className="ml-auto flex h-10 w-[5.75rem] shrink-0 items-center justify-end gap-1">
