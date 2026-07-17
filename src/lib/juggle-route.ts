@@ -9,15 +9,15 @@ import {
   getEffectiveJuggleLimit,
   isCrumpleOrHkdEntry,
   type JuggleHitEntry,
-} from "@/lib/juggle-experimental";
+} from "@/lib/juggle-rules";
 
-type ExperimentalVariantKey =
+type JuggleVariantKey =
   | "normal"
   | "air"
   | "counterHit"
   | "punishCounter";
 
-type ExperimentalHitVariant = {
+type JuggleHitVariant = {
   hitstun?: number;
   juggleStart?: number;
   juggleIncrease?: number;
@@ -33,20 +33,20 @@ type ExperimentalHitVariant = {
   };
 };
 
-type ExperimentalHitData = {
-  variants?: Partial<Record<ExperimentalVariantKey, ExperimentalHitVariant>>;
+type JuggleHitData = {
+  variants?: Partial<Record<JuggleVariantKey, JuggleHitVariant>>;
 };
 
-type ExperimentalResolvedMove = {
-  hitData?: ExperimentalHitData[];
+type JuggleResolvedMove = {
+  hitData?: JuggleHitData[];
   moveId: string;
 };
 
 type PsychodriveCoreDraft = {
-  resolvedMoves?: ExperimentalResolvedMove[];
+  resolvedMoves?: JuggleResolvedMove[];
 };
 
-export type ExperimentalComboState = {
+export type JuggleRouteState = {
   airborne: boolean;
   crumple: boolean;
   juggleCounter: number;
@@ -54,14 +54,20 @@ export type ExperimentalComboState = {
   sourceMoveId?: string;
 };
 
-export type ExperimentalMoveResult = {
+export type JuggleRouteResult = {
   canConnect: boolean;
   reason: string;
-  stateAfter: ExperimentalComboState;
+  stateAfter: JuggleRouteState;
+};
+
+export type JuggleRouteGateInfo = {
+  currentJuggleCounter: number;
+  minimumJuggleLimit?: number;
+  resultingJuggleCounter?: number;
 };
 
 const coreDraft = psychodriveCoreDraft as PsychodriveCoreDraft;
-const experimentalMoveById = new Map(
+const routeMoveById = new Map(
   (coreDraft.resolvedMoves ?? []).map((move) => [move.moveId, move]),
 );
 const crumpleAirbornePoseStartFrame = 30;
@@ -78,10 +84,10 @@ function isNormalLike(move: MoveData): boolean {
 }
 
 function getVariantKey(
-  state: ExperimentalComboState,
+  state: JuggleRouteState,
   index: number,
   damageOptions: ComboDamageOptions,
-): ExperimentalVariantKey {
+): JuggleVariantKey {
   if (state.airborne) {
     return "air";
   }
@@ -97,18 +103,18 @@ function getVariantKey(
   return "normal";
 }
 
-function getExperimentalMove(moveId: string): ExperimentalResolvedMove | undefined {
-  return experimentalMoveById.get(moveId);
+function getRouteMove(moveId: string): JuggleResolvedMove | undefined {
+  return routeMoveById.get(moveId);
 }
 
 function getVariant(
-  hitData: ExperimentalHitData,
-  variantKey: ExperimentalVariantKey,
-): ExperimentalHitVariant | undefined {
+  hitData: JuggleHitData,
+  variantKey: JuggleVariantKey,
+): JuggleHitVariant | undefined {
   return hitData.variants?.[variantKey] ?? hitData.variants?.normal;
 }
 
-function toJuggleEntry(variant: ExperimentalHitVariant): JuggleHitEntry {
+function toJuggleEntry(variant: JuggleHitVariant): JuggleHitEntry {
   return {
     dmgType: variant.damageType,
     hitstun: variant.hitstun,
@@ -138,7 +144,7 @@ function isDriveRushJuggleStep(
 }
 
 function shouldStartAirborneJuggle(
-  state: ExperimentalComboState,
+  state: JuggleRouteState,
   entry: JuggleHitEntry,
 ): boolean {
   if (state.airborne || !entry.moveDestY) {
@@ -159,7 +165,7 @@ function shouldStartAirborneJuggle(
   return true;
 }
 
-function getEmptyState(): ExperimentalComboState {
+function getEmptyState(): JuggleRouteState {
   return {
     airborne: false,
     crumple: false,
@@ -175,7 +181,7 @@ function getCrumpleElapsedBeforeFollowup(sourceMoveId: string | undefined): numb
 function getCrumpleFollowupState(
   startup: number | undefined,
   sourceMoveId: string | undefined,
-): ExperimentalComboState {
+): JuggleRouteState {
   const crumpleActionFrame =
     Math.max((startup ?? 1) - 1, 0) +
     getCrumpleElapsedBeforeFollowup(sourceMoveId);
@@ -193,9 +199,9 @@ function getCrumpleFollowupState(
 }
 
 function isKnockdownEntry(
-  state: ExperimentalComboState,
+  state: JuggleRouteState,
   entry: JuggleHitEntry,
-  variant: ExperimentalHitVariant,
+  variant: JuggleHitVariant,
 ): boolean {
   if (variant.inference?.likelyAirKnockdownWhenAirborne) {
     return true;
@@ -209,10 +215,10 @@ function isKnockdownEntry(
 }
 
 function applyAirborneJuggleState(
-  state: ExperimentalComboState,
+  state: JuggleRouteState,
   entry: JuggleHitEntry,
   wasDriveRush: boolean,
-): Pick<ExperimentalComboState, "airborne" | "juggleCounter"> {
+): Pick<JuggleRouteState, "airborne" | "juggleCounter"> {
   if (shouldStartAirborneJuggle(state, entry)) {
     return {
       airborne: true,
@@ -239,12 +245,12 @@ function isCrumpleEntry(entry: JuggleHitEntry): boolean {
 }
 
 function applyConnectedHit(
-  state: ExperimentalComboState,
+  state: JuggleRouteState,
   entry: JuggleHitEntry,
-  variant: ExperimentalHitVariant,
+  variant: JuggleHitVariant,
   wasDriveRush: boolean,
   moveId: string,
-): ExperimentalComboState {
+): JuggleRouteState {
   const crumple = isCrumpleEntry(entry);
   const knockdown = isKnockdownEntry(state, entry, variant);
 
@@ -316,15 +322,15 @@ function applyConnectedHit(
   };
 }
 
-export function getExperimentalMoveResultAtIndex(
+export function getJuggleRouteResultAtIndex(
   combo: ComboStepInput[],
   allMoves: MoveData[],
   move: MoveData,
   index: number,
   damageOptions: ComboDamageOptions,
   startup?: number,
-): ExperimentalMoveResult {
-  let state = getExperimentalJuggleStateBefore(
+): JuggleRouteResult {
+  let state = getJuggleRouteStateBefore(
     combo,
     allMoves,
     index,
@@ -356,9 +362,9 @@ export function getExperimentalMoveResultAtIndex(
     };
   }
 
-  const experimentalMove = getExperimentalMove(move.id);
+  const routeMove = getRouteMove(move.id);
 
-  if (!experimentalMove?.hitData?.length) {
+  if (!routeMove?.hitData?.length) {
     return {
       canConnect: !state.airborne,
       reason: state.airborne
@@ -371,7 +377,7 @@ export function getExperimentalMoveResultAtIndex(
   let currentState = state;
   const wasDriveRush = isDriveRushJuggleStep(combo, index, move, damageOptions);
 
-  for (const [hitIndex, hitData] of experimentalMove.hitData.entries()) {
+  for (const [hitIndex, hitData] of routeMove.hitData.entries()) {
     const variant = getVariant(
       hitData,
       getVariantKey(currentState, index, damageOptions),
@@ -424,7 +430,7 @@ export function getExperimentalMoveResultAtIndex(
   };
 }
 
-export function canExperimentalMoveConnectAtIndex(
+export function canMoveConnectByJuggleRoute(
   combo: ComboStepInput[],
   allMoves: MoveData[],
   move: MoveData,
@@ -432,7 +438,7 @@ export function canExperimentalMoveConnectAtIndex(
   damageOptions: ComboDamageOptions,
   startup?: number,
 ): boolean {
-  return getExperimentalMoveResultAtIndex(
+  return getJuggleRouteResultAtIndex(
     combo,
     allMoves,
     move,
@@ -442,13 +448,89 @@ export function canExperimentalMoveConnectAtIndex(
   ).canConnect;
 }
 
-export function getExperimentalJuggleStateBefore(
+export function getJuggleRouteGateInfoAtIndex(
+  combo: ComboStepInput[],
+  allMoves: MoveData[],
+  move: MoveData,
+  index: number,
+  damageOptions: ComboDamageOptions,
+  startup?: number,
+): JuggleRouteGateInfo | undefined {
+  let state = getJuggleRouteStateBefore(
+    combo,
+    allMoves,
+    index,
+    damageOptions,
+    startup,
+  );
+
+  if (state.crumple) {
+    state = getCrumpleFollowupState(startup, state.sourceMoveId);
+  }
+
+  const routeMove = getRouteMove(move.id);
+  const hitDataList = routeMove?.hitData ?? [];
+
+  if (!hitDataList.length) {
+    if (!state.airborne) {
+      return undefined;
+    }
+
+    return {
+      currentJuggleCounter: state.juggleCounter,
+    };
+  }
+
+  const wasDriveRush = isDriveRushJuggleStep(combo, index, move, damageOptions);
+  const currentJuggleCounter = state.juggleCounter;
+  let currentState = state;
+  let minimumJuggleLimit: number | undefined;
+
+  for (const hitData of hitDataList) {
+    const variant = getVariant(
+      hitData,
+      getVariantKey(currentState, index, damageOptions),
+    );
+
+    if (!variant) {
+      break;
+    }
+
+    const entry = toJuggleEntry(variant);
+    const effectiveJuggleLimit = getEffectiveJuggleLimit(entry, {
+      wasDriveRush,
+    });
+
+    minimumJuggleLimit =
+      typeof minimumJuggleLimit === "number"
+        ? Math.min(minimumJuggleLimit, effectiveJuggleLimit)
+        : effectiveJuggleLimit;
+
+    currentState = applyConnectedHit(
+      currentState,
+      entry,
+      variant,
+      wasDriveRush,
+      move.id,
+    );
+  }
+
+  return {
+    currentJuggleCounter,
+    minimumJuggleLimit,
+    resultingJuggleCounter: currentState.airborne && !currentState.crumple
+      ? currentState.juggleCounter
+      : undefined,
+  };
+}
+
+export function getJuggleRouteStateBefore(
   combo: ComboStepInput[],
   allMoves: MoveData[],
   index: number,
   damageOptions: ComboDamageOptions,
   nextStartup?: number,
-): ExperimentalComboState {
+): JuggleRouteState {
   let state = getEmptyState();
 
   for (let stepIndex = 0; stepIndex < index; stepIndex += 1) {
@@ -458,7 +540,7 @@ export function getExperimentalJuggleStateBefore(
       continue;
     }
 
-    const result = getExperimentalMoveResultAtIndex(
+    const result = getJuggleRouteResultAtIndex(
       combo,
       allMoves,
       move,

@@ -12,19 +12,19 @@ import {
   resolveHitEntryFlag,
   type JuggleHitEntry,
   type JuggleState,
-} from "@/lib/juggle-experimental";
+} from "@/lib/juggle-rules";
 import {
-  getExperimentalJuggleStateBefore as getLiveExperimentalJuggleStateBefore,
-  getExperimentalMoveResultAtIndex as getLiveExperimentalMoveResultAtIndex,
-} from "@/lib/juggle-experimental-app";
+  getJuggleRouteStateBefore as getLiveJuggleRouteStateBefore,
+  getJuggleRouteResultAtIndex as getLiveJuggleRouteResultAtIndex,
+} from "@/lib/juggle-route";
 
-type ExperimentalVariantKey =
+type JuggleVariantKey =
   | "normal"
   | "air"
   | "counterHit"
   | "punishCounter";
 
-type ExperimentalHitVariant = {
+type JuggleHitVariant = {
   damage?: number;
   hitstun?: number;
   comboAdd?: number;
@@ -50,13 +50,13 @@ type ExperimentalHitVariant = {
   };
 };
 
-type ExperimentalHitData = {
+type JuggleHitData = {
   hitDataId: number;
   sourceHitDataKey?: string;
-  variants?: Partial<Record<ExperimentalVariantKey, ExperimentalHitVariant>>;
+  variants?: Partial<Record<JuggleVariantKey, JuggleHitVariant>>;
 };
 
-type ExperimentalResolvedMove = {
+type JuggleResolvedMove = {
   moveId: string;
   notation?: string;
   name?: string;
@@ -70,18 +70,18 @@ type ExperimentalResolvedMove = {
     endFrame?: number;
     hitId?: number;
   }>;
-  hitData?: ExperimentalHitData[];
+  hitData?: JuggleHitData[];
   note?: string;
   notes?: string;
 };
 
 type PsychodriveCoreDraft = {
-  resolvedMoves?: ExperimentalResolvedMove[];
+  resolvedMoves?: JuggleResolvedMove[];
   unresolvedAppMoves?: Array<{ moveId?: string; reason?: string }>;
   engineRulesObserved?: Record<string, string>;
 };
 
-type ExperimentalStepState = JuggleState & {
+type DeveloperJuggleStepState = JuggleState & {
   crumple: boolean;
   knockdown: boolean;
   sourceMoveId?: string;
@@ -107,7 +107,7 @@ export type JuggleDeveloperReport = {
 };
 
 const coreDraft = psychodriveCoreDraft as PsychodriveCoreDraft;
-const experimentalMoveById = new Map(
+const routeMoveById = new Map(
   (coreDraft.resolvedMoves ?? []).map((move) => [move.moveId, move]),
 );
 const crumpleAirbornePoseStartFrame = 30;
@@ -120,21 +120,21 @@ const unresolvedMoveReasonById = new Map(
     .map((move) => [move.moveId as string, move.reason ?? "Unresolved"]),
 );
 
-function getExperimentalMove(moveId: string): ExperimentalResolvedMove | undefined {
-  return experimentalMoveById.get(moveId);
+function getRouteMove(moveId: string): JuggleResolvedMove | undefined {
+  return routeMoveById.get(moveId);
 }
 
 function getLastHitData(
-  experimentalMove: ExperimentalResolvedMove | undefined,
-): ExperimentalHitData | undefined {
-  return experimentalMove?.hitData?.at(-1);
+  routeMove: JuggleResolvedMove | undefined,
+): JuggleHitData | undefined {
+  return routeMove?.hitData?.at(-1);
 }
 
 function getVariantKey(
-  state: ExperimentalStepState,
+  state: DeveloperJuggleStepState,
   index: number,
   damageOptions: ComboDamageOptions,
-): ExperimentalVariantKey {
+): JuggleVariantKey {
   if (state.airborne) {
     return "air";
   }
@@ -151,22 +151,22 @@ function getVariantKey(
 }
 
 function getVariant(
-  experimentalMove: ExperimentalResolvedMove | undefined,
-  variantKey: ExperimentalVariantKey,
-): ExperimentalHitVariant | undefined {
-  const variants = getLastHitData(experimentalMove)?.variants;
+  routeMove: JuggleResolvedMove | undefined,
+  variantKey: JuggleVariantKey,
+): JuggleHitVariant | undefined {
+  const variants = getLastHitData(routeMove)?.variants;
 
   return variants?.[variantKey] ?? variants?.normal;
 }
 
 function getVariantFromHitData(
-  hitData: ExperimentalHitData,
-  variantKey: ExperimentalVariantKey,
-): ExperimentalHitVariant | undefined {
+  hitData: JuggleHitData,
+  variantKey: JuggleVariantKey,
+): JuggleHitVariant | undefined {
   return hitData.variants?.[variantKey] ?? hitData.variants?.normal;
 }
 
-function toJuggleEntry(variant: ExperimentalHitVariant): JuggleHitEntry {
+function toJuggleEntry(variant: JuggleHitVariant): JuggleHitEntry {
   return {
     dmgType: variant.damageType,
     downTime: variant.downTime,
@@ -223,23 +223,23 @@ function getAppMoveTags(move: MoveData): string[] {
   return tags;
 }
 
-function getExperimentalTags(
-  experimentalMove: ExperimentalResolvedMove | undefined,
-  variant: ExperimentalHitVariant | undefined,
-  variantKey: ExperimentalVariantKey,
+function getRouteTags(
+  routeMove: JuggleResolvedMove | undefined,
+  variant: JuggleHitVariant | undefined,
+  variantKey: JuggleVariantKey,
 ): string[] {
-  if (!experimentalMove) {
+  if (!routeMove) {
     return ["pd:unresolved"];
   }
 
-  const hitData = getLastHitData(experimentalMove);
+  const hitData = getLastHitData(routeMove);
   const tags = [
     "pd:resolved",
     `pd-variant:${variantKey}`,
   ];
 
-  if (experimentalMove.internalKey) tags.push(`internal:${experimentalMove.internalKey}`);
-  if (experimentalMove.internalKeys?.length) tags.push(`internal:${experimentalMove.internalKeys.join("|")}`);
+  if (routeMove.internalKey) tags.push(`internal:${routeMove.internalKey}`);
+  if (routeMove.internalKeys?.length) tags.push(`internal:${routeMove.internalKeys.join("|")}`);
   if (hitData) tags.push(`hitData:${hitData.sourceHitDataKey ?? hitData.hitDataId}`);
   if (typeof variant?.juggleStart === "number") tags.push(`JS:${variant.juggleStart}`);
   if (typeof variant?.juggleIncrease === "number") tags.push(`JI:${variant.juggleIncrease}`);
@@ -259,73 +259,7 @@ function getExperimentalTags(
   return tags;
 }
 
-function applyExperimentalStep(
-  state: ExperimentalStepState,
-  combo: ComboStepInput[],
-  index: number,
-  appMove: MoveData | undefined,
-  damageOptions: ComboDamageOptions,
-): ExperimentalStepState {
-  if (!appMove || appMove.id === "none" || appMove.category === "system") {
-    return state;
-  }
-
-  const experimentalMove = getExperimentalMove(appMove.id);
-  const variantKey = getVariantKey(state, index, damageOptions);
-  const variant = getVariant(experimentalMove, variantKey);
-
-  if (!variant) {
-    return {
-      ...state,
-      sourceMoveId: appMove.id,
-    };
-  }
-
-  const entry = toJuggleEntry(variant);
-  const wasDriveRush = isDriveRushJuggleStep(combo, index, appMove);
-  const nextState = applyJuggleOnHit(state, entry, { wasDriveRush });
-  const crumple = isCrumpleOrHkdEntry(entry);
-  const knockdown =
-    appMove.knockdown === true ||
-    variant.inference?.likelyAirKnockdownWhenAirborne === true ||
-    crumple;
-
-  return {
-    ...nextState,
-    crumple,
-    knockdown,
-    sourceMoveId: appMove.id,
-  };
-}
-
-function getExperimentalStateBefore(
-  combo: ComboStepInput[],
-  movesById: Map<string, MoveData>,
-  index: number,
-  damageOptions: ComboDamageOptions,
-): ExperimentalStepState {
-  let state: ExperimentalStepState = {
-    airborne: false,
-    crumple: false,
-    juggleCounter: 0,
-    knockdown: false,
-  };
-
-  for (let stepIndex = 0; stepIndex < index; stepIndex += 1) {
-    const appMove = movesById.get(combo[stepIndex]?.moveId);
-    state = applyExperimentalStep(
-      state,
-      combo,
-      stepIndex,
-      appMove,
-      damageOptions,
-    );
-  }
-
-  return state;
-}
-
-function formatState(state: ExperimentalStepState): string {
+function formatState(state: DeveloperJuggleStepState): string {
   if (state.crumple) return `crumple from ${state.sourceMoveId ?? "unknown"}`;
   if (state.airborne && state.knockdown) {
     return `airborne KD JC${state.juggleCounter}`;
@@ -340,7 +274,7 @@ function getCrumpleElapsedBeforeFollowup(sourceMoveId: string | undefined): numb
 }
 
 function getCrumpleActionFrameAtHit(
-  state: ExperimentalStepState,
+  state: DeveloperJuggleStepState,
   startup: number | undefined,
 ): number | undefined {
   if (!state.crumple || typeof startup !== "number") {
@@ -351,9 +285,9 @@ function getCrumpleActionFrameAtHit(
 }
 
 function resolveCrumpleStateAtHit(
-  state: ExperimentalStepState,
+  state: DeveloperJuggleStepState,
   startup: number | undefined,
-): ExperimentalStepState {
+): DeveloperJuggleStepState {
   const crumpleActionFrame = getCrumpleActionFrameAtHit(state, startup);
 
   if (crumpleActionFrame === undefined) {
@@ -377,12 +311,12 @@ function resolveCrumpleStateAtHit(
 }
 
 function applyDeveloperHitState(
-  state: ExperimentalStepState,
+  state: DeveloperJuggleStepState,
   entry: JuggleHitEntry,
-  variant: ExperimentalHitVariant,
+  variant: JuggleHitVariant,
   wasDriveRush: boolean,
   moveId: string,
-): ExperimentalStepState {
+): DeveloperJuggleStepState {
   const nextJuggleState = applyJuggleOnHit(state, entry, { wasDriveRush });
   const crumple = isCrumpleOrHkdEntry(entry);
   const knockdown =
@@ -433,14 +367,14 @@ function applyDeveloperHitState(
 
 function addHitSequenceVerdict(
   verdictLines: string[],
-  experimentalMove: ExperimentalResolvedMove,
-  stateAtHit: ExperimentalStepState,
+  routeMove: JuggleResolvedMove,
+  stateAtHit: DeveloperJuggleStepState,
   combo: ComboStepInput[],
   index: number,
   move: MoveData,
   damageOptions: ComboDamageOptions,
 ) {
-  const hitDataList = experimentalMove.hitData ?? [];
+  const hitDataList = routeMove.hitData ?? [];
 
   if (hitDataList.length <= 1) {
     return;
@@ -460,7 +394,7 @@ function addHitSequenceVerdict(
 
     if (!variant) {
       verdictLines.push(
-        `${hitLabel}: missing ${variantKey} variant; route falls back outside the experimental data.`,
+        `${hitLabel}: missing ${variantKey} variant; route falls back outside the route data.`,
       );
       return;
     }
@@ -515,7 +449,7 @@ function addAppConnectionVerdict(
   verdictLines: string[],
   input: JuggleDeveloperReportInput,
   previousMove: MoveData | undefined,
-  stateBefore: ExperimentalStepState,
+  stateBefore: DeveloperJuggleStepState,
 ) {
   const {
     appCanConnect,
@@ -584,9 +518,9 @@ function addAppConnectionVerdict(
   if (stateBefore.airborne && stateBefore.knockdown) {
     verdictLines.push(`state reason: target is in airborne KD at JC${stateBefore.juggleCounter}; PsychoDrive still uses the JL gate before the target lands.`);
   } else if (stateBefore.knockdown) {
-    verdictLines.push("state reason: experimental state is KD before this move; it should fail unless app cancel/OTG rules explicitly allow it.");
+    verdictLines.push("state reason: route state is KD before this move; it should fail unless app cancel/OTG rules explicitly allow it.");
   } else if (stateBefore.crumple) {
-    verdictLines.push("state reason: experimental state is crumple; timing decides whether the follow-up is grounded or airborne.");
+    verdictLines.push("state reason: route state is crumple; timing decides whether the follow-up is grounded or airborne.");
   } else if (stateBefore.airborne) {
     verdictLines.push(`state reason: target is airborne at JC${stateBefore.juggleCounter}; JL gate decides juggle eligibility.`);
   } else {
@@ -611,15 +545,15 @@ export function buildJuggleDeveloperReport(
   const movesById = new Map(allMoves.map((candidate) => [candidate.id, candidate]));
   const previousMove = movesById.get(combo[index - 1]?.moveId);
   const startup = parseDisplayedFrame(input.startupLabel);
-  const stateBefore = getLiveExperimentalJuggleStateBefore(
+  const stateBefore = getLiveJuggleRouteStateBefore(
     combo,
     allMoves,
     index,
     damageOptions,
     startup,
-  ) as ExperimentalStepState;
+  ) as DeveloperJuggleStepState;
   const stateAtHit = resolveCrumpleStateAtHit(stateBefore, startup);
-  const liveResult = getLiveExperimentalMoveResultAtIndex(
+  const liveResult = getLiveJuggleRouteResultAtIndex(
     combo,
     allMoves,
     move,
@@ -627,12 +561,12 @@ export function buildJuggleDeveloperReport(
     damageOptions,
     startup,
   );
-  const experimentalMove = getExperimentalMove(move.id);
+  const routeMove = getRouteMove(move.id);
   const variantKey = getVariantKey(stateAtHit, index, damageOptions);
-  const variant = getVariant(experimentalMove, variantKey);
+  const variant = getVariant(routeMove, variantKey);
   const tags = [
     ...getAppMoveTags(move),
-    ...getExperimentalTags(experimentalMove, variant, variantKey),
+    ...getRouteTags(routeMove, variant, variantKey),
   ];
   const logicLines = [
     `state before: ${formatState(stateBefore)}`,
@@ -651,8 +585,8 @@ export function buildJuggleDeveloperReport(
   addAppConnectionVerdict(verdictLines, input, previousMove, stateBefore);
   verdictLines.push(
     liveResult.canConnect
-      ? `live experimental route: pass - ${liveResult.reason}`
-      : `live experimental route: fail - ${liveResult.reason}`,
+      ? `live juggle route: pass - ${liveResult.reason}`
+      : `live juggle route: fail - ${liveResult.reason}`,
   );
   if (stateBefore.crumple) {
     const elapsedBeforeFollowup = getCrumpleElapsedBeforeFollowup(
@@ -677,9 +611,9 @@ export function buildJuggleDeveloperReport(
         ? "system route: Drive Parry is allowed during airborne state and preserves the current juggle state."
         : "system route: Drive Parry has no attack hit entry; it preserves the current grounded state.",
     );
-  } else if (!experimentalMove) {
+  } else if (!routeMove) {
     verdictLines.push(
-      unresolvedMoveReasonById.get(move.id) ?? "PsychoDrive draft has no resolved move data.",
+      unresolvedMoveReasonById.get(move.id) ?? "Route data has no resolved move entry.",
     );
   } else if (!variant) {
     verdictLines.push("No matching hit variant; fallback to app rules.");
@@ -693,7 +627,7 @@ export function buildJuggleDeveloperReport(
 
     addHitSequenceVerdict(
       verdictLines,
-      experimentalMove,
+      routeMove,
       stateAtHit,
       combo,
       index,

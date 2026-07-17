@@ -10,10 +10,11 @@ import {
   formatScaling,
 } from "@/lib/damage";
 import {
-  canExperimentalMoveConnectAtIndex,
-  getExperimentalJuggleStateBefore,
-  getExperimentalMoveResultAtIndex,
-} from "@/lib/juggle-experimental-app";
+  canMoveConnectByJuggleRoute,
+  getJuggleRouteGateInfoAtIndex,
+  getJuggleRouteStateBefore,
+  getJuggleRouteResultAtIndex,
+} from "@/lib/juggle-route";
 import { buildJuggleDeveloperReport } from "@/lib/juggle-developer-mode";
 import { JuggleDeveloperPanel } from "@/lib/juggle-developer-mode-view";
 import type {
@@ -60,7 +61,6 @@ const temporarilyHiddenMoveIds = new Set([
 const driveRushHitAdvantageBonus = 4;
 const uncanceledDriveParryStartup = 45;
 const fiveHkCrumpleGroundStartupWindow = 7;
-const useExperimentalJuggleStateLogic = true;
 const limitedJuggleStateTipText =
   "Limited Juggle State set opponent airborne where only certain normals, specials, and supers can connect. ";
 const driveRushLimitedJugglePrivilegeTipText =
@@ -88,7 +88,6 @@ const defaultComboRepository = comboRepositoryData as ComboRepositoryEntry[];
 interface LimitedJuggleState {
   active: boolean;
   endedInKnockdown: boolean;
-  seenMoveIds: Set<string>;
   starterMoveId?: string;
 }
 
@@ -663,17 +662,6 @@ function isAfterDriveRushCancel(
   );
 }
 
-function isAfterAirborneDriveRushCancel(
-  combo: ComboStepInput[],
-  index: number,
-  damageOptions?: ComboDamageOptions,
-): boolean {
-  return (
-    isAfterDriveRushCancel(combo, index) &&
-    getLimitedJuggleStateBefore(combo, index, damageOptions).active
-  );
-}
-
 function isFiveHkPunishCounterCrumpleAtIndex(
   move: MoveData,
   index: number,
@@ -711,36 +699,21 @@ function entersLimitedJuggleStateAtIndex(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): boolean {
-  if (useExperimentalJuggleStateLogic && damageOptions) {
-    const result = getExperimentalMoveResultAtIndex(
-      combo,
-      mBison.moves,
-      move,
-      index,
-      damageOptions,
-      getEffectiveStartup(combo, move, index),
-    );
-
-    return (
-      result.canConnect &&
-      result.stateAfter.airborne &&
-      !result.stateAfter.crumple
-    );
-  }
+  const result = getJuggleRouteResultAtIndex(
+    combo,
+    mBison.moves,
+    move,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, move, index),
+  );
 
   return (
-    move.entersLimitedJuggleState === true ||
-    (isGroundNormalLikeMove(move) &&
-      isAfterAirborneDriveRushCancel(combo, index, damageOptions)) ||
-    (isGroundNormalLikeMove(move) &&
-      isAfterDelayedFiveHkPunishCounterCrumple(
-        combo,
-        move,
-        index,
-        damageOptions,
-      ))
+    result.canConnect &&
+    result.stateAfter.airborne &&
+    !result.stateAfter.crumple
   );
 }
 
@@ -748,30 +721,15 @@ function canComboInLimitedJuggleStateAtIndex(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): boolean {
-  if (useExperimentalJuggleStateLogic && damageOptions) {
-    return canExperimentalMoveConnectAtIndex(
-      combo,
-      mBison.moves,
-      move,
-      index,
-      damageOptions,
-      getEffectiveStartup(combo, move, index),
-    );
-  }
-
-  return (
-    move.canComboInLimitedJuggleState === true ||
-    (isGroundNormalLikeMove(move) &&
-      isAfterAirborneDriveRushCancel(combo, index, damageOptions)) ||
-    (isGroundNormalLikeMove(move) &&
-      isAfterDelayedFiveHkPunishCounterCrumple(
-        combo,
-        move,
-        index,
-        damageOptions,
-      ))
+  return canMoveConnectByJuggleRoute(
+    combo,
+    mBison.moves,
+    move,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, move, index),
   );
 }
 
@@ -779,38 +737,22 @@ function endsComboStateAtIndex(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): boolean {
-  if (useExperimentalJuggleStateLogic && damageOptions) {
-    const result = getExperimentalMoveResultAtIndex(
-      combo,
-      mBison.moves,
-      move,
-      index,
-      damageOptions,
-      getEffectiveStartup(combo, move, index),
-    );
-
-    return (
-      result.canConnect &&
-      (result.stateAfter.airborne ||
-        result.stateAfter.knockdown ||
-        result.stateAfter.crumple)
-    );
-  }
-
-  const limitedJuggleState = getLimitedJuggleStateBefore(
+  const result = getJuggleRouteResultAtIndex(
     combo,
+    mBison.moves,
+    move,
     index,
     damageOptions,
+    getEffectiveStartup(combo, move, index),
   );
 
   return (
-    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions) ||
-    move.knockdown === true ||
-    (limitedJuggleState.active &&
-      move.endsLimitedJuggleStateInKnockdown === true &&
-      canComboInLimitedJuggleStateAtIndex(combo, move, index, damageOptions))
+    result.canConnect &&
+    (result.stateAfter.airborne ||
+      result.stateAfter.knockdown ||
+      result.stateAfter.crumple)
   );
 }
 
@@ -818,43 +760,21 @@ function endsKnockdownAtIndex(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): boolean {
-  if (useExperimentalJuggleStateLogic && damageOptions) {
-    const result = getExperimentalMoveResultAtIndex(
-      combo,
-      mBison.moves,
-      move,
-      index,
-      damageOptions,
-      getEffectiveStartup(combo, move, index),
-    );
-
-    return (
-      result.canConnect &&
-      result.stateAfter.knockdown &&
-      !result.stateAfter.airborne
-    );
-  }
-
-  if (
-    !useExperimentalJuggleStateLogic &&
-    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
-  ) {
-    return false;
-  }
-
-  const limitedJuggleState = getLimitedJuggleStateBefore(
+  const result = getJuggleRouteResultAtIndex(
     combo,
+    mBison.moves,
+    move,
     index,
     damageOptions,
+    getEffectiveStartup(combo, move, index),
   );
 
   return (
-    move.knockdown === true ||
-    (limitedJuggleState.active &&
-      move.endsLimitedJuggleStateInKnockdown === true &&
-      canComboInLimitedJuggleStateAtIndex(combo, move, index, damageOptions))
+    result.canConnect &&
+    result.stateAfter.knockdown &&
+    !result.stateAfter.airborne
   );
 }
 
@@ -862,46 +782,31 @@ function usesAirborneMoveCancelContext(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): boolean {
-  if (useExperimentalJuggleStateLogic && damageOptions) {
-    const stateBefore = getExperimentalJuggleStateBefore(
-      combo,
-      mBison.moves,
-      index,
-      damageOptions,
-      getEffectiveStartup(combo, move, index),
-    );
-    const result = getExperimentalMoveResultAtIndex(
-      combo,
-      mBison.moves,
-      move,
-      index,
-      damageOptions,
-      getEffectiveStartup(combo, move, index),
-    );
-
-    return (
-      stateBefore.airborne ||
-      stateBefore.knockdown ||
-      stateBefore.crumple ||
-      result.stateAfter.airborne ||
-      result.stateAfter.knockdown ||
-      result.stateAfter.crumple
-    );
-  }
-
-  const limitedJuggleState = getLimitedJuggleStateBefore(
+  const stateBefore = getJuggleRouteStateBefore(
     combo,
+    mBison.moves,
     index,
     damageOptions,
+    getEffectiveStartup(combo, move, index),
+  );
+  const result = getJuggleRouteResultAtIndex(
+    combo,
+    mBison.moves,
+    move,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, move, index),
   );
 
   return (
-    limitedJuggleState.active ||
-    limitedJuggleState.endedInKnockdown ||
-    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions) ||
-    move.knockdown === true
+    stateBefore.airborne ||
+    stateBefore.knockdown ||
+    stateBefore.crumple ||
+    result.stateAfter.airborne ||
+    result.stateAfter.knockdown ||
+    result.stateAfter.crumple
   );
 }
 
@@ -990,6 +895,52 @@ function buildAdvantageTooltipLabel(normalDetail: ReactNode): ReactNode {
         </div>
       ) : null}
     </div>
+  );
+}
+
+function getLimitedJuggleGateRows(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions: ComboDamageOptions,
+): ReactNode {
+  if (
+    !isGroundNormalLikeMove(move) &&
+    move.category !== "targetCombo" &&
+    move.category !== "special"
+  ) {
+    return null;
+  }
+
+  const gateInfo = getJuggleRouteGateInfoAtIndex(
+    combo,
+    mBison.moves,
+    move,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, move, index),
+  );
+
+  if (!gateInfo) {
+    return null;
+  }
+
+  return (
+    <>
+      <div>current JC: {gateInfo.currentJuggleCounter}</div>
+      <div>
+        can connect if JC &lt;={" "}
+        {typeof gateInfo.minimumJuggleLimit === "number"
+          ? gateInfo.minimumJuggleLimit
+          : "--"}
+      </div>
+      <div>
+        set JC to:{" "}
+        {typeof gateInfo.resultingJuggleCounter === "number"
+          ? gateInfo.resultingJuggleCounter
+          : "--"}
+      </div>
+    </>
   );
 }
 
@@ -1091,6 +1042,12 @@ function getMoveRowTooltipContent(
     index,
     damageOptions,
   );
+  const limitedJuggleGateRows = getLimitedJuggleGateRows(
+    combo,
+    move,
+    index,
+    damageOptions,
+  );
   const usesStateMoveCancel =
     isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
     usesAirborneMoveCancelContext(combo, move, index, damageOptions);
@@ -1125,6 +1082,7 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Limited juggle SpCanceled</div>
+          {limitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: limited juggle special to super move cancel.
@@ -1149,6 +1107,7 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Limited juggle SpCanceled</div>
+          {limitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: limited juggle state move cancel.
@@ -1268,6 +1227,7 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Limited juggle state</div>
+          {limitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: limited juggle state after airborne Drive Rush cancel.
@@ -1291,6 +1251,7 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Limited juggle state</div>
+          {limitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: limited juggle state.
@@ -1592,16 +1553,14 @@ function getSelectedMoveFrameData(
   const startupLabel = `${formatStartupFrame(
     getEffectiveStartup(combo, move, index),
   )}f`;
-  const experimentalResult = useExperimentalJuggleStateLogic
-    ? getExperimentalMoveResultAtIndex(
-        combo,
-        mBison.moves,
-        move,
-        index,
-        damageOptions,
-        getEffectiveStartup(combo, move, index),
-      )
-    : undefined;
+  const routeResult = getJuggleRouteResultAtIndex(
+    combo,
+    mBison.moves,
+    move,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, move, index),
+  );
 
   if (move.id === "drive-parry") {
     return {
@@ -1625,7 +1584,7 @@ function getSelectedMoveFrameData(
     };
   }
 
-  if (experimentalResult?.canConnect && experimentalResult.stateAfter.crumple) {
+  if (routeResult.canConnect && routeResult.stateAfter.crumple) {
     return {
       advantage: "Crpl",
       startup: startupLabel,
@@ -1657,37 +1616,14 @@ function getSelectedMoveFrameData(
     };
   }
 
-  if (experimentalResult?.canConnect && experimentalResult.stateAfter.airborne) {
+  if (routeResult.canConnect && routeResult.stateAfter.airborne) {
     return {
       advantage: "LJS",
       startup: startupLabel,
     };
   }
 
-  if (experimentalResult?.canConnect && experimentalResult.stateAfter.knockdown) {
-    return {
-      advantage: "KD",
-      startup: startupLabel,
-    };
-  }
-
-  if (
-    !useExperimentalJuggleStateLogic &&
-    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
-  ) {
-    return {
-      advantage: "LJS",
-      startup: startupLabel,
-    };
-  }
-
-  if (
-    !useExperimentalJuggleStateLogic &&
-    (move.knockdown ||
-      (getLimitedJuggleStateBefore(combo, index, damageOptions).active &&
-        move.endsLimitedJuggleStateInKnockdown &&
-        canComboInLimitedJuggleStateAtIndex(combo, move, index, damageOptions)))
-  ) {
+  if (routeResult.canConnect && routeResult.stateAfter.knockdown) {
     return {
       advantage: "KD",
       startup: startupLabel,
@@ -1852,126 +1788,35 @@ function canSelectMoveAtIndex(move: MoveData, index: number): boolean {
 function getLimitedJuggleStateBefore(
   combo: ComboStepInput[],
   index: number,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): LimitedJuggleState {
-  if (useExperimentalJuggleStateLogic && damageOptions) {
-    const state = getExperimentalJuggleStateBefore(
-      combo,
-      mBison.moves,
-      index,
-      damageOptions,
-    );
+  const state = getJuggleRouteStateBefore(
+    combo,
+    mBison.moves,
+    index,
+    damageOptions,
+  );
 
-    return {
-      active: state.airborne,
-      endedInKnockdown: state.knockdown && !state.airborne,
-      seenMoveIds: new Set<string>(),
-      starterMoveId: state.sourceMoveId,
-    };
-  }
-
-  let active = false;
-  let endedInKnockdown = false;
-  let starterMoveId: string | undefined;
-  let seenMoveIds = new Set<string>();
-
-  for (let stepIndex = 0; stepIndex < index; stepIndex += 1) {
-    const move = getMoveById(combo[stepIndex].moveId);
-
-    if (!move) {
-      continue;
-    }
-
-    if (move.category === "system") {
-      continue;
-    }
-
-    const entersLimitedJuggleState = entersLimitedJuggleStateAtIndex(
-      combo,
-      move,
-      stepIndex,
-      damageOptions,
-    );
-
-    if (move.knockdown && !entersLimitedJuggleState) {
-      active = false;
-      endedInKnockdown = true;
-      starterMoveId = undefined;
-      seenMoveIds = new Set<string>();
-      continue;
-    }
-
-    if (entersLimitedJuggleState) {
-      if (!active) {
-        starterMoveId = move.id;
-      }
-
-      active = true;
-      endedInKnockdown = false;
-      seenMoveIds.add(move.id);
-      continue;
-    }
-
-    if (
-      active &&
-      move.endsLimitedJuggleStateInKnockdown &&
-      canComboInLimitedJuggleStateAtIndex(combo, move, stepIndex, damageOptions)
-    ) {
-      active = false;
-      endedInKnockdown = true;
-      starterMoveId = undefined;
-      seenMoveIds = new Set<string>();
-      continue;
-    }
-
-    if (
-      active &&
-      !entersLimitedJuggleStateAtIndex(combo, move, stepIndex, damageOptions)
-    ) {
-      active = false;
-      endedInKnockdown = false;
-      starterMoveId = undefined;
-      seenMoveIds = new Set<string>();
-    }
-  }
-
-  return { active, endedInKnockdown, seenMoveIds, starterMoveId };
+  return {
+    active: state.airborne,
+    endedInKnockdown: state.knockdown && !state.airborne,
+    starterMoveId: state.sourceMoveId,
+  };
 }
 
 function canConnectDuringLimitedJuggle(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
-  state: LimitedJuggleState,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): boolean {
-  if (useExperimentalJuggleStateLogic && damageOptions) {
-    return canExperimentalMoveConnectAtIndex(
-      combo,
-      mBison.moves,
-      move,
-      index,
-      damageOptions,
-      getEffectiveStartup(combo, move, index),
-    );
-  }
-
-  if (!state.active) {
-    return false;
-  }
-
-  if (
-    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions) &&
-    state.seenMoveIds.has(move.id)
-  ) {
-    return false;
-  }
-
-  return (
-    move.id === "drive-parry" ||
-    move.category === "special" ||
-    move.category === "super" ||
-    canComboInLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
+  return canMoveConnectByJuggleRoute(
+    combo,
+    mBison.moves,
+    move,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, move, index),
   );
 }
 
@@ -2089,46 +1934,16 @@ function canLinkNormalAfterPreviousMove(
   const previousMoveCancelEnabled =
     previousMove &&
     isMoveCancelEnabledAtIndex(combo, index - 1, moveCancelToggles);
-  const experimentalStateBefore = useExperimentalJuggleStateLogic
-    ? getExperimentalJuggleStateBefore(
-        combo,
-        mBison.moves,
-        index,
-        damageOptions,
-        getEffectiveStartup(combo, nextMove, index),
-      )
-    : undefined;
+  const routeStateBefore = getJuggleRouteStateBefore(
+    combo,
+    mBison.moves,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, nextMove, index),
+  );
 
-  if (
-    !useExperimentalJuggleStateLogic &&
-    previousMove &&
-    isFiveHkPunishCounterCrumpleAtIndex(previousMove, index - 1, damageOptions)
-  ) {
-    const nextStartup = getEffectiveStartup(combo, nextMove, index);
-
-    if (typeof nextStartup !== "number") {
-      return false;
-    }
-
-    if (nextStartup <= fiveHkCrumpleGroundStartupWindow) {
-      return true;
-    }
-
-    return canConnectDuringLimitedJuggle(
-      combo,
-      nextMove,
-      index,
-      {
-        active: true,
-        endedInKnockdown: false,
-        seenMoveIds: new Set<string>(),
-      },
-      damageOptions,
-    );
-  }
-
-  if (experimentalStateBefore?.crumple) {
-    return canExperimentalMoveConnectAtIndex(
+  if (routeStateBefore.crumple) {
+    return canMoveConnectByJuggleRoute(
       combo,
       mBison.moves,
       nextMove,
@@ -2176,7 +1991,6 @@ function canLinkNormalAfterPreviousMove(
       combo,
       nextMove,
       index,
-      limitedJuggleState,
       damageOptions,
     );
   }
@@ -2228,10 +2042,6 @@ function canLinkNormalAfterPreviousMove(
     lightChainNormalMoveIds.has(nextMove.id)
   ) {
     return true;
-  }
-
-  if (!useExperimentalJuggleStateLogic && previousMove.knockdown) {
-    return false;
   }
 
   if (

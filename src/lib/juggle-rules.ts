@@ -1,5 +1,4 @@
-// Experimental juggle/crumple rules for dev-juggle only.
-// Keep live calculator wiring thin; verified logic can graduate out of here later.
+// Juggle and crumple route rules used by the live calculator.
 
 export const hitEntryFlags = {
   normal: 0,
