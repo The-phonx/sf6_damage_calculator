@@ -62,7 +62,7 @@ const driveRushHitAdvantageBonus = 4;
 const uncanceledDriveParryStartup = 45;
 const fiveHkCrumpleGroundStartupWindow = 7;
 const limitedJuggleStateTipText =
-  "Limited Juggle State set opponent airborne where only certain normals, specials, and supers can connect. ";
+  "Limited Juggle State set opponent airborne. In this scenario, the opponent's JC (Juggle Count) decides the connectivity of the move. ";
 const driveRushLimitedJugglePrivilegeTipText =
   "This Drive Rush Cancel allows the next normal to connect and reset the Limited Juggle State.";
 const starterDamageOptions: ComboDamageOptions = {
@@ -76,7 +76,8 @@ const starterMoveCancelToggles: MoveCancelToggles = {
 };
 const comboRepositoryStorageKey = "sf6-damage-calculator.combo-repository";
 const discordInviteUrl = "https://discord.gg/PEhcrnagpC";
-const githubRepositoryUrl = "https://github.com/The-phonx/sf6_damage_calculator";
+const githubRepositoryUrl =
+  "https://github.com/The-phonx/sf6_damage_calculator";
 
 interface ComboRepositoryEntry {
   notation: string;
@@ -1676,10 +1677,10 @@ function isNormalDriveRushCancelIntoParry(
 
   return Boolean(
     nextMove.id === "drive-parry" &&
-      previousStep?.driveRush &&
-      previousMove &&
-      isGroundNormalLikeMove(previousMove) &&
-      canDriveRushCancel(previousMove.id),
+    previousStep?.driveRush &&
+    previousMove &&
+    isGroundNormalLikeMove(previousMove) &&
+    canDriveRushCancel(previousMove.id),
   );
 }
 
@@ -1987,12 +1988,7 @@ function canLinkNormalAfterPreviousMove(
   }
 
   if (limitedJuggleState.active) {
-    return canConnectDuringLimitedJuggle(
-      combo,
-      nextMove,
-      index,
-      damageOptions,
-    );
+    return canConnectDuringLimitedJuggle(combo, nextMove, index, damageOptions);
   }
 
   if (
@@ -2227,8 +2223,9 @@ export default function Home() {
     useState<ComboDamageOptions>(starterDamageOptions);
   const [limitNormalLinks, setLimitNormalLinks] = useState(true);
   const [developerMode, setDeveloperMode] = useState(false);
-  const [selectedDeveloperReportKey, setSelectedDeveloperReportKey] =
-    useState<string | null>(null);
+  const [selectedDeveloperReportKey, setSelectedDeveloperReportKey] = useState<
+    string | null
+  >(null);
   const [moveCancelToggles, setMoveCancelToggles] = useState<MoveCancelToggles>(
     starterMoveCancelToggles,
   );
@@ -2287,9 +2284,7 @@ export default function Home() {
     }
 
     const closeOnOutsidePointerDown = (event: PointerEvent) => {
-      if (
-        versionHistoryRef.current?.contains(event.target as Node | null)
-      ) {
+      if (versionHistoryRef.current?.contains(event.target as Node | null)) {
         return;
       }
 
