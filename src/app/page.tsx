@@ -2,12 +2,21 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import comboRepositoryData from "@/data/combo-repository.json";
+import { appVersionLabel, versionHistory } from "@/data/version-history";
 import { mBison } from "@/lib/characters";
 import {
   calculateComboDamage,
   defaultComboDamageOptions,
   formatScaling,
 } from "@/lib/damage";
+import {
+  canMoveConnectByJuggleRoute,
+  getJuggleRouteGateInfoAtIndex,
+  getJuggleRouteStateBefore,
+  getJuggleRouteResultAtIndex,
+} from "@/lib/juggle-route";
+import { buildJuggleDeveloperReport } from "@/lib/juggle-developer-mode";
+import { JuggleDeveloperPanel } from "@/lib/juggle-developer-mode-view";
 import type {
   ComboDamageOptions,
   ComboStepInput,
@@ -52,8 +61,9 @@ const temporarilyHiddenMoveIds = new Set([
 const driveRushHitAdvantageBonus = 4;
 const uncanceledDriveParryStartup = 45;
 const fiveHkCrumpleGroundStartupWindow = 7;
+const showDeveloperModeControls = false;
 const limitedJuggleStateTipText =
-  "Limited Juggle State set opponent airborne where only certain normals, specials, and supers can connect. ";
+  "Limited Juggle State set opponent airborne. In this scenario, the opponent's JC (Juggle Count) decides the connectivity of the move. ";
 const driveRushLimitedJugglePrivilegeTipText =
   "This Drive Rush Cancel allows the next normal to connect and reset the Limited Juggle State.";
 const starterDamageOptions: ComboDamageOptions = {
@@ -67,7 +77,8 @@ const starterMoveCancelToggles: MoveCancelToggles = {
 };
 const comboRepositoryStorageKey = "sf6-damage-calculator.combo-repository";
 const discordInviteUrl = "https://discord.gg/PEhcrnagpC";
-const githubRepositoryUrl = "https://github.com/The-phonx/sf6_damage_calculator";
+const githubRepositoryUrl =
+  "https://github.com/The-phonx/sf6_damage_calculator";
 
 interface ComboRepositoryEntry {
   notation: string;
@@ -79,7 +90,6 @@ const defaultComboRepository = comboRepositoryData as ComboRepositoryEntry[];
 interface LimitedJuggleState {
   active: boolean;
   endedInKnockdown: boolean;
-  seenMoveIds: Set<string>;
   starterMoveId?: string;
 }
 
@@ -105,11 +115,17 @@ type MoveRowTooltipKind =
   | "moveCancel";
 
 interface MoveRowTooltipContext {
+  appCanConnect: boolean;
   combo: ComboStepInput[];
   damageOptions: ComboDamageOptions;
+  developerMode: boolean;
+  frameAdvantageLabel: string;
+  frameLinkLimitEnabled: boolean;
   index: number;
   move: MoveData | undefined;
   moveCancelToggles: MoveCancelToggles;
+  previousMoveCancelEnabled: boolean;
+  startupLabel: string;
 }
 
 function DiscordIcon() {
@@ -648,17 +664,6 @@ function isAfterDriveRushCancel(
   );
 }
 
-function isAfterAirborneDriveRushCancel(
-  combo: ComboStepInput[],
-  index: number,
-  damageOptions?: ComboDamageOptions,
-): boolean {
-  return (
-    isAfterDriveRushCancel(combo, index) &&
-    getLimitedJuggleStateBefore(combo, index, damageOptions).active
-  );
-}
-
 function isFiveHkPunishCounterCrumpleAtIndex(
   move: MoveData,
   index: number,
@@ -696,19 +701,25 @@ function entersLimitedJuggleStateAtIndex(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): boolean {
+  if (move.terminalKnockdown) {
+    return false;
+  }
+
+  const result = getJuggleRouteResultAtIndex(
+    combo,
+    mBison.moves,
+    move,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, move, index),
+  );
+
   return (
-    move.entersLimitedJuggleState === true ||
-    (isGroundNormalLikeMove(move) &&
-      isAfterAirborneDriveRushCancel(combo, index, damageOptions)) ||
-    (isGroundNormalLikeMove(move) &&
-      isAfterDelayedFiveHkPunishCounterCrumple(
-        combo,
-        move,
-        index,
-        damageOptions,
-      ))
+    result.canConnect &&
+    result.stateAfter.airborne &&
+    !result.stateAfter.crumple
   );
 }
 
@@ -716,19 +727,15 @@ function canComboInLimitedJuggleStateAtIndex(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): boolean {
-  return (
-    move.canComboInLimitedJuggleState === true ||
-    (isGroundNormalLikeMove(move) &&
-      isAfterAirborneDriveRushCancel(combo, index, damageOptions)) ||
-    (isGroundNormalLikeMove(move) &&
-      isAfterDelayedFiveHkPunishCounterCrumple(
-        combo,
-        move,
-        index,
-        damageOptions,
-      ))
+  return canMoveConnectByJuggleRoute(
+    combo,
+    mBison.moves,
+    move,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, move, index),
   );
 }
 
@@ -736,20 +743,26 @@ function endsComboStateAtIndex(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): boolean {
-  const limitedJuggleState = getLimitedJuggleStateBefore(
+  if (move.terminalKnockdown) {
+    return true;
+  }
+
+  const result = getJuggleRouteResultAtIndex(
     combo,
+    mBison.moves,
+    move,
     index,
     damageOptions,
+    getEffectiveStartup(combo, move, index),
   );
 
   return (
-    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions) ||
-    move.knockdown === true ||
-    (limitedJuggleState.active &&
-      move.endsLimitedJuggleStateInKnockdown === true &&
-      canComboInLimitedJuggleStateAtIndex(combo, move, index, damageOptions))
+    result.canConnect &&
+    (result.stateAfter.airborne ||
+      result.stateAfter.knockdown ||
+      result.stateAfter.crumple)
   );
 }
 
@@ -757,23 +770,25 @@ function endsKnockdownAtIndex(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): boolean {
-  if (entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)) {
-    return false;
+  if (move.terminalKnockdown) {
+    return true;
   }
 
-  const limitedJuggleState = getLimitedJuggleStateBefore(
+  const result = getJuggleRouteResultAtIndex(
     combo,
+    mBison.moves,
+    move,
     index,
     damageOptions,
+    getEffectiveStartup(combo, move, index),
   );
 
   return (
-    move.knockdown === true ||
-    (limitedJuggleState.active &&
-      move.endsLimitedJuggleStateInKnockdown === true &&
-      canComboInLimitedJuggleStateAtIndex(combo, move, index, damageOptions))
+    result.canConnect &&
+    result.stateAfter.knockdown &&
+    !result.stateAfter.airborne
   );
 }
 
@@ -781,19 +796,35 @@ function usesAirborneMoveCancelContext(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): boolean {
-  const limitedJuggleState = getLimitedJuggleStateBefore(
+  if (move.terminalKnockdown) {
+    return true;
+  }
+
+  const stateBefore = getJuggleRouteStateBefore(
     combo,
+    mBison.moves,
     index,
     damageOptions,
+    getEffectiveStartup(combo, move, index),
+  );
+  const result = getJuggleRouteResultAtIndex(
+    combo,
+    mBison.moves,
+    move,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, move, index),
   );
 
   return (
-    limitedJuggleState.active ||
-    limitedJuggleState.endedInKnockdown ||
-    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions) ||
-    move.knockdown === true
+    stateBefore.airborne ||
+    stateBefore.knockdown ||
+    stateBefore.crumple ||
+    result.stateAfter.airborne ||
+    result.stateAfter.knockdown ||
+    result.stateAfter.crumple
   );
 }
 
@@ -882,6 +913,57 @@ function buildAdvantageTooltipLabel(normalDetail: ReactNode): ReactNode {
         </div>
       ) : null}
     </div>
+  );
+}
+
+function getLimitedJuggleGateRows(
+  combo: ComboStepInput[],
+  move: MoveData,
+  index: number,
+  damageOptions: ComboDamageOptions,
+  options: { showResultingJuggleCounter?: boolean } = {},
+): ReactNode {
+  const { showResultingJuggleCounter = true } = options;
+
+  if (
+    !isGroundNormalLikeMove(move) &&
+    move.category !== "targetCombo" &&
+    move.category !== "special"
+  ) {
+    return null;
+  }
+
+  const gateInfo = getJuggleRouteGateInfoAtIndex(
+    combo,
+    mBison.moves,
+    move,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, move, index),
+  );
+
+  if (!gateInfo) {
+    return null;
+  }
+
+  return (
+    <>
+      <div>current JC: {gateInfo.currentJuggleCounter}</div>
+      <div>
+        can connect if JC &lt;={" "}
+        {typeof gateInfo.minimumJuggleLimit === "number"
+          ? gateInfo.minimumJuggleLimit
+          : "--"}
+      </div>
+      {showResultingJuggleCounter ? (
+        <div>
+          set JC to:{" "}
+          {typeof gateInfo.resultingJuggleCounter === "number"
+            ? gateInfo.resultingJuggleCounter
+            : "--"}
+        </div>
+      ) : null}
+    </>
   );
 }
 
@@ -983,12 +1065,29 @@ function getMoveRowTooltipContent(
     index,
     damageOptions,
   );
+  const limitedJuggleGateRows = getLimitedJuggleGateRows(
+    combo,
+    move,
+    index,
+    damageOptions,
+  );
+  const knockdownLimitedJuggleGateRows = limitedJuggleState.active
+    ? getLimitedJuggleGateRows(combo, move, index, damageOptions, {
+        showResultingJuggleCounter: false,
+      })
+    : null;
   const usesStateMoveCancel =
     isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
     usesAirborneMoveCancelContext(combo, move, index, damageOptions);
+  const endsMoveKnockdown = endsKnockdownAtIndex(
+    combo,
+    move,
+    index,
+    damageOptions,
+  );
   const usesKnockdownMoveCancel =
     usesStateMoveCancel &&
-    endsKnockdownAtIndex(combo, move, index, damageOptions);
+    endsMoveKnockdown;
   const usesLimitedJuggleMoveCancel =
     usesStateMoveCancel &&
     !usesKnockdownMoveCancel &&
@@ -1017,11 +1116,14 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Limited juggle SpCanceled</div>
+          {limitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: limited juggle special to super move cancel.
       <div className="space-y-0.5">
-        <div>This move was supposed to set opponent airborne.</div>
+        <div>
+          This move was supposed to set opponent in a limited juggle state.
+        </div>
         <div>{limitedJuggleStateTipText}</div>
         <div>
           This special is canceled into a super. It should connect without
@@ -1041,11 +1143,14 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Limited juggle SpCanceled</div>
+          {limitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: limited juggle state move cancel.
       <div className="space-y-0.5">
-        <div>This move was supposed to set opponent airborne.</div>
+        <div>
+          This move was supposed to set opponent in a limited juggle state.
+        </div>
         <div>{limitedJuggleStateTipText}</div>
         <div>State started by: {getMoveLabel(starterMove)}</div>
       </div>,
@@ -1058,6 +1163,7 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Knockdown SpCanceled</div>
+          {knockdownLimitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: knockdown special to super move cancel.
@@ -1077,6 +1183,7 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Knockdown SpCanceled</div>
+          {knockdownLimitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: knockdown state move cancel.
@@ -1125,6 +1232,7 @@ function getMoveRowTooltipContent(
 
   if (
     !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
+    !endsMoveKnockdown &&
     usesCrumpleDriveRushCancel &&
     entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
   ) {
@@ -1140,8 +1248,8 @@ function getMoveRowTooltipContent(
         <div>{limitedJuggleStateTipText}</div>
         <div>{driveRushLimitedJugglePrivilegeTipText}</div>
         <div>
-          This normal is treated as a delayed crumple follow-up before its Drive
-          Rush cancel.
+          PsychoDrive checks the defender pose at the actual hit frame before
+          applying juggle rules.
         </div>
       </div>,
     );
@@ -1149,6 +1257,7 @@ function getMoveRowTooltipContent(
 
   if (
     !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
+    !endsMoveKnockdown &&
     usesAirborneDriveRushCancel &&
     entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
   ) {
@@ -1160,6 +1269,7 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Limited juggle state</div>
+          {limitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: limited juggle state after airborne Drive Rush cancel.
@@ -1173,6 +1283,7 @@ function getMoveRowTooltipContent(
 
   if (
     !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
+    !endsMoveKnockdown &&
     entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
   ) {
     const starterMove =
@@ -1183,6 +1294,7 @@ function getMoveRowTooltipContent(
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Limited juggle state</div>
+          {limitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: limited juggle state.
@@ -1196,13 +1308,14 @@ function getMoveRowTooltipContent(
   if (
     !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
     usesAirborneDriveRushCancel &&
-    endsKnockdownAtIndex(combo, move, index, damageOptions)
+    endsMoveKnockdown
   ) {
     return buildTooltipContent(
       // Normal tip edit area: knockdown after airborne Drive Rush cancel.
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Knockdown</div>
+          {knockdownLimitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: knockdown after airborne Drive Rush cancel.
@@ -1215,13 +1328,14 @@ function getMoveRowTooltipContent(
 
   if (
     !isMoveCancelEnabledAtIndex(combo, index, moveCancelToggles) &&
-    endsKnockdownAtIndex(combo, move, index, damageOptions)
+    endsMoveKnockdown
   ) {
     return buildTooltipContent(
       // Normal tip edit area: knockdown.
       buildAdvantageTooltipLabel(
         <div className="space-y-0.5">
           <div>Knockdown</div>
+          {knockdownLimitedJuggleGateRows}
         </div>,
       ),
       // Extra tip edit area: knockdown.
@@ -1484,6 +1598,14 @@ function getSelectedMoveFrameData(
   const startupLabel = `${formatStartupFrame(
     getEffectiveStartup(combo, move, index),
   )}f`;
+  const routeResult = getJuggleRouteResultAtIndex(
+    combo,
+    mBison.moves,
+    move,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, move, index),
+  );
 
   if (move.id === "drive-parry") {
     return {
@@ -1501,6 +1623,13 @@ function getSelectedMoveFrameData(
   }
 
   if (isFiveHkPunishCounterCrumpleAtIndex(move, index, damageOptions)) {
+    return {
+      advantage: "Crpl",
+      startup: startupLabel,
+    };
+  }
+
+  if (routeResult.canConnect && routeResult.stateAfter.crumple) {
     return {
       advantage: "Crpl",
       startup: startupLabel,
@@ -1532,19 +1661,21 @@ function getSelectedMoveFrameData(
     };
   }
 
-  if (entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions)) {
+  if (move.terminalKnockdown) {
+    return {
+      advantage: "KD",
+      startup: startupLabel,
+    };
+  }
+
+  if (routeResult.canConnect && routeResult.stateAfter.airborne) {
     return {
       advantage: "LJS",
       startup: startupLabel,
     };
   }
 
-  if (
-    move.knockdown ||
-    (getLimitedJuggleStateBefore(combo, index, damageOptions).active &&
-      move.endsLimitedJuggleStateInKnockdown &&
-      canComboInLimitedJuggleStateAtIndex(combo, move, index, damageOptions))
-  ) {
+  if (routeResult.canConnect && routeResult.stateAfter.knockdown) {
     return {
       advantage: "KD",
       startup: startupLabel,
@@ -1597,10 +1728,10 @@ function isNormalDriveRushCancelIntoParry(
 
   return Boolean(
     nextMove.id === "drive-parry" &&
-      previousStep?.driveRush &&
-      previousMove &&
-      isGroundNormalLikeMove(previousMove) &&
-      canDriveRushCancel(previousMove.id),
+    previousStep?.driveRush &&
+    previousMove &&
+    isGroundNormalLikeMove(previousMove) &&
+    canDriveRushCancel(previousMove.id),
   );
 }
 
@@ -1709,99 +1840,35 @@ function canSelectMoveAtIndex(move: MoveData, index: number): boolean {
 function getLimitedJuggleStateBefore(
   combo: ComboStepInput[],
   index: number,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): LimitedJuggleState {
-  let active = false;
-  let endedInKnockdown = false;
-  let starterMoveId: string | undefined;
-  let seenMoveIds = new Set<string>();
+  const state = getJuggleRouteStateBefore(
+    combo,
+    mBison.moves,
+    index,
+    damageOptions,
+  );
 
-  for (let stepIndex = 0; stepIndex < index; stepIndex += 1) {
-    const move = getMoveById(combo[stepIndex].moveId);
-
-    if (!move) {
-      continue;
-    }
-
-    if (move.category === "system") {
-      continue;
-    }
-
-    const entersLimitedJuggleState = entersLimitedJuggleStateAtIndex(
-      combo,
-      move,
-      stepIndex,
-      damageOptions,
-    );
-
-    if (move.knockdown && !entersLimitedJuggleState) {
-      active = false;
-      endedInKnockdown = true;
-      starterMoveId = undefined;
-      seenMoveIds = new Set<string>();
-      continue;
-    }
-
-    if (entersLimitedJuggleState) {
-      if (!active) {
-        starterMoveId = move.id;
-      }
-
-      active = true;
-      endedInKnockdown = false;
-      seenMoveIds.add(move.id);
-      continue;
-    }
-
-    if (
-      active &&
-      move.endsLimitedJuggleStateInKnockdown &&
-      canComboInLimitedJuggleStateAtIndex(combo, move, stepIndex, damageOptions)
-    ) {
-      active = false;
-      endedInKnockdown = true;
-      starterMoveId = undefined;
-      seenMoveIds = new Set<string>();
-      continue;
-    }
-
-    if (
-      active &&
-      !entersLimitedJuggleStateAtIndex(combo, move, stepIndex, damageOptions)
-    ) {
-      active = false;
-      endedInKnockdown = false;
-      starterMoveId = undefined;
-      seenMoveIds = new Set<string>();
-    }
-  }
-
-  return { active, endedInKnockdown, seenMoveIds, starterMoveId };
+  return {
+    active: state.airborne,
+    endedInKnockdown: state.knockdown && !state.airborne,
+    starterMoveId: state.sourceMoveId,
+  };
 }
 
 function canConnectDuringLimitedJuggle(
   combo: ComboStepInput[],
   move: MoveData,
   index: number,
-  state: LimitedJuggleState,
-  damageOptions?: ComboDamageOptions,
+  damageOptions: ComboDamageOptions,
 ): boolean {
-  if (!state.active) {
-    return false;
-  }
-
-  if (
-    entersLimitedJuggleStateAtIndex(combo, move, index, damageOptions) &&
-    state.seenMoveIds.has(move.id)
-  ) {
-    return false;
-  }
-
-  return (
-    move.id === "drive-parry" ||
-    move.category === "special" ||
-    move.category === "super" ||
-    canComboInLimitedJuggleStateAtIndex(combo, move, index, damageOptions)
+  return canMoveConnectByJuggleRoute(
+    combo,
+    mBison.moves,
+    move,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, move, index),
   );
 }
 
@@ -1919,31 +1986,22 @@ function canLinkNormalAfterPreviousMove(
   const previousMoveCancelEnabled =
     previousMove &&
     isMoveCancelEnabledAtIndex(combo, index - 1, moveCancelToggles);
+  const routeStateBefore = getJuggleRouteStateBefore(
+    combo,
+    mBison.moves,
+    index,
+    damageOptions,
+    getEffectiveStartup(combo, nextMove, index),
+  );
 
-  if (
-    previousMove &&
-    isFiveHkPunishCounterCrumpleAtIndex(previousMove, index - 1, damageOptions)
-  ) {
-    const nextStartup = getEffectiveStartup(combo, nextMove, index);
-
-    if (typeof nextStartup !== "number") {
-      return false;
-    }
-
-    if (nextStartup <= fiveHkCrumpleGroundStartupWindow) {
-      return true;
-    }
-
-    return canConnectDuringLimitedJuggle(
+  if (routeStateBefore.crumple) {
+    return canMoveConnectByJuggleRoute(
       combo,
+      mBison.moves,
       nextMove,
       index,
-      {
-        active: true,
-        endedInKnockdown: false,
-        seenMoveIds: new Set<string>(),
-      },
       damageOptions,
+      getEffectiveStartup(combo, nextMove, index),
     );
   }
 
@@ -1981,13 +2039,7 @@ function canLinkNormalAfterPreviousMove(
   }
 
   if (limitedJuggleState.active) {
-    return canConnectDuringLimitedJuggle(
-      combo,
-      nextMove,
-      index,
-      limitedJuggleState,
-      damageOptions,
-    );
+    return canConnectDuringLimitedJuggle(combo, nextMove, index, damageOptions);
   }
 
   if (
@@ -2037,10 +2089,6 @@ function canLinkNormalAfterPreviousMove(
     lightChainNormalMoveIds.has(nextMove.id)
   ) {
     return true;
-  }
-
-  if (previousMove.knockdown) {
-    return false;
   }
 
   if (
@@ -2225,6 +2273,10 @@ export default function Home() {
   const [damageOptions, setDamageOptions] =
     useState<ComboDamageOptions>(starterDamageOptions);
   const [limitNormalLinks, setLimitNormalLinks] = useState(true);
+  const [developerMode, setDeveloperMode] = useState(false);
+  const [selectedDeveloperReportKey, setSelectedDeveloperReportKey] = useState<
+    string | null
+  >(null);
   const [moveCancelToggles, setMoveCancelToggles] = useState<MoveCancelToggles>(
     starterMoveCancelToggles,
   );
@@ -2235,7 +2287,12 @@ export default function Home() {
   const [notationDraft, setNotationDraft] = useState("");
   const [notationCopied, setNotationCopied] = useState(false);
   const [notationParseError, setNotationParseError] = useState("");
+  const [renderVersionHistory, setRenderVersionHistory] = useState(false);
+  const [showVersionHistory, setShowVersionHistory] = useState(false);
   const notationClickTimer = useRef<number | null>(null);
+  const versionHistoryAnimationRef = useRef<number | null>(null);
+  const versionHistoryHideTimerRef = useRef<number | null>(null);
+  const versionHistoryRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     const savedRepositoryText = window.localStorage.getItem(
@@ -2259,6 +2316,39 @@ export default function Home() {
     }
   }, []);
 
+  useEffect(
+    () => () => {
+      if (versionHistoryAnimationRef.current) {
+        window.cancelAnimationFrame(versionHistoryAnimationRef.current);
+      }
+
+      if (versionHistoryHideTimerRef.current) {
+        window.clearTimeout(versionHistoryHideTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!renderVersionHistory) {
+      return;
+    }
+
+    const closeOnOutsidePointerDown = (event: PointerEvent) => {
+      if (versionHistoryRef.current?.contains(event.target as Node | null)) {
+        return;
+      }
+
+      closeVersionHistory();
+    };
+
+    window.addEventListener("pointerdown", closeOnOutsidePointerDown);
+
+    return () => {
+      window.removeEventListener("pointerdown", closeOnOutsidePointerDown);
+    };
+  }, [renderVersionHistory]);
+
   const damageCombo = useMemo(
     () =>
       combo.map((step, index) => ({
@@ -2279,6 +2369,78 @@ export default function Home() {
     () => createDamageDisplayRows(result.hits),
     [result.hits],
   );
+  const developerReports = useMemo(() => {
+    if (!developerMode || !selectedDeveloperReportKey) {
+      return [];
+    }
+
+    return combo.flatMap((step, index) => {
+      const move = getMoveById(step.moveId);
+
+      if (!move || move.id === noneMoveId) {
+        return [];
+      }
+
+      const reportKey = `${index}-${move.id}`;
+
+      if (reportKey !== selectedDeveloperReportKey) {
+        return [];
+      }
+
+      const frameData = getSelectedMoveFrameData(
+        combo,
+        step.moveId,
+        index,
+        damageOptions,
+        moveCancelToggles,
+      );
+      const appCanConnect = canChooseComboMove(
+        combo,
+        move,
+        index,
+        damageOptions,
+        limitNormalLinks,
+        moveCancelToggles,
+      );
+      const previousMoveCancelEnabled =
+        limitNormalLinks &&
+        index > 0 &&
+        isMoveCancelEnabledAtIndex(combo, index - 1, moveCancelToggles);
+
+      return [
+        {
+          key: reportKey,
+          report: buildJuggleDeveloperReport(
+            {
+              appCanConnect,
+              combo,
+              damageOptions,
+              frameAdvantageLabel: frameData.advantage,
+              frameLinkLimitEnabled: limitNormalLinks,
+              index,
+              move,
+              moveCancelEnabled: isMoveCancelEnabledAtIndex(
+                combo,
+                index,
+                moveCancelToggles,
+              ),
+              previousMoveCancelEnabled,
+              startupLabel: frameData.startup,
+            },
+            mBison.moves,
+          ),
+          title: `${index + 1}. ${move.notation} - ${move.name}`,
+        },
+      ];
+    });
+  }, [
+    combo,
+    damageOptions,
+    developerMode,
+    limitNormalLinks,
+    moveCancelToggles,
+    selectedDeveloperReportKey,
+  ]);
 
   const selectedNotation = (() => {
     const firstMoveHitTypeNotation = getFirstMoveHitTypeNotation(
@@ -2543,6 +2705,45 @@ export default function Home() {
     setNotationParseError("");
   }
 
+  function clearVersionHistoryTimers() {
+    if (versionHistoryAnimationRef.current) {
+      window.cancelAnimationFrame(versionHistoryAnimationRef.current);
+      versionHistoryAnimationRef.current = null;
+    }
+
+    if (versionHistoryHideTimerRef.current) {
+      window.clearTimeout(versionHistoryHideTimerRef.current);
+      versionHistoryHideTimerRef.current = null;
+    }
+  }
+
+  function openVersionHistory() {
+    clearVersionHistoryTimers();
+    setRenderVersionHistory(true);
+    versionHistoryAnimationRef.current = window.requestAnimationFrame(() => {
+      setShowVersionHistory(true);
+      versionHistoryAnimationRef.current = null;
+    });
+  }
+
+  function closeVersionHistory() {
+    clearVersionHistoryTimers();
+    setShowVersionHistory(false);
+    versionHistoryHideTimerRef.current = window.setTimeout(() => {
+      setRenderVersionHistory(false);
+      versionHistoryHideTimerRef.current = null;
+    }, 150);
+  }
+
+  function toggleVersionHistory() {
+    if (renderVersionHistory) {
+      closeVersionHistory();
+      return;
+    }
+
+    openVersionHistory();
+  }
+
   function updateFirstMoveHitType(firstMoveHitType: FirstMoveHitType) {
     setDamageOptions((currentOptions) => ({
       ...currentOptions,
@@ -2599,8 +2800,57 @@ export default function Home() {
           <div>
             <h1 className="flex flex-wrap items-baseline gap-2 text-4xl font-black tracking-normal text-white sm:text-5xl">
               <span>Combo Damage Calculator</span>
-              <span className="text-sm font-semibold text-stone-400 sm:text-base">
-                v0.2.2 Hover note update!
+              <span
+                className="relative inline-block !text-sm !font-semibold !text-stone-400 sm:!text-base"
+                ref={versionHistoryRef}
+              >
+                <button
+                  aria-expanded={renderVersionHistory}
+                  className={`m-0 inline cursor-pointer appearance-none border-0 bg-transparent p-0 transition hover:text-stone-200 active:text-white ${
+                    renderVersionHistory ? "text-stone-200" : ""
+                  }`}
+                  style={{ font: "inherit" }}
+                  type="button"
+                  onClick={toggleVersionHistory}
+                >
+                  {appVersionLabel}
+                </button>
+                {renderVersionHistory ? (
+                  <div
+                    className={`absolute left-1/2 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-neutral-950 px-2.5 py-1.5 text-xs font-semibold text-stone-100 shadow-xl shadow-black/40 transition duration-150 ${
+                      showVersionHistory
+                        ? "translate-y-0 opacity-100"
+                        : "-translate-y-0.5 opacity-0"
+                    }`}
+                  >
+                    <div>Version History</div>
+                    <div
+                      className={`mt-1 max-w-80 whitespace-normal text-[0.7rem] font-medium leading-4 text-stone-400 transition duration-150 ${
+                        showVersionHistory
+                          ? "translate-y-0 opacity-100"
+                          : "-translate-y-0.5 opacity-0"
+                      }`}
+                    >
+                      <div className="space-y-2">
+                        {versionHistory.map((entry) => (
+                          <div
+                            className="border-t border-white/10 pt-2 first:border-t-0 first:pt-0"
+                            key={entry.version}
+                          >
+                            <div className="font-semibold text-stone-100">
+                              {entry.version} - {entry.title}
+                            </div>
+                            <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                              {entry.changes.map((change) => (
+                                <li key={change}>{change}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
               </span>
             </h1>
             <p className="mt-3 max-w-2xl rounded-md border border-cyan-300/30 bg-cyan-300/10 px-3 py-2 text-sm font-semibold leading-5 text-cyan-100 shadow-lg shadow-cyan-950/20">
@@ -2725,6 +2975,17 @@ export default function Home() {
                 />
                 Frame Link Limit
               </label>
+              {showDeveloperModeControls ? (
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-sky-200">
+                  <input
+                    checked={developerMode}
+                    className="h-4 w-4 accent-sky-400"
+                    type="checkbox"
+                    onChange={() => setDeveloperMode((current) => !current)}
+                  />
+                  Developer Mode
+                </label>
+              ) : null}
             </div>
           </div>
 
@@ -2738,12 +2999,32 @@ export default function Home() {
                 damageOptions,
                 moveCancelToggles,
               );
+              const appCanConnect =
+                selectedMove === undefined ||
+                canChooseComboMove(
+                  combo,
+                  selectedMove,
+                  index,
+                  damageOptions,
+                  limitNormalLinks,
+                  moveCancelToggles,
+                );
+              const previousMoveCancelEnabled =
+                limitNormalLinks &&
+                index > 0 &&
+                isMoveCancelEnabledAtIndex(combo, index - 1, moveCancelToggles);
               const tooltipContext = {
+                appCanConnect,
                 combo,
                 damageOptions,
+                developerMode,
+                frameAdvantageLabel: frameData.advantage,
+                frameLinkLimitEnabled: limitNormalLinks,
                 index,
                 move: selectedMove,
                 moveCancelToggles,
+                previousMoveCancelEnabled,
+                startupLabel: frameData.startup,
               };
               const startupTooltip = getMoveRowTooltipContent(
                 "startupFrames",
@@ -2781,14 +3062,7 @@ export default function Home() {
               const isFrameLinkInvalid =
                 limitNormalLinks &&
                 selectedMove !== undefined &&
-                !canChooseComboMove(
-                  combo,
-                  selectedMove,
-                  index,
-                  damageOptions,
-                  limitNormalLinks,
-                  moveCancelToggles,
-                );
+                !appCanConnect;
 
               return (
                 <div
@@ -2847,18 +3121,29 @@ export default function Home() {
                         className="h-10 w-9 shrink-0"
                         detail={advantageTooltip.detail}
                         label={advantageTooltip.label}
+                        showOnFocus={false}
                       >
-                        <div
-                          className={`flex h-full w-full items-center justify-center text-base font-medium ${
+                        <button
+                          className={`flex h-full w-full appearance-none items-center justify-center border-0 bg-transparent p-0 text-base font-medium ${
                             isMoveCancelAdvantage
                               ? "text-sky-300"
                               : isDriveRushEnhanced || isDriveRushCanceling
                                 ? "text-emerald-300"
                                 : "text-stone-200"
                           }`}
+                          onClick={() => {
+                            if (!showDeveloperModeControls) {
+                              return;
+                            }
+
+                            setSelectedDeveloperReportKey(
+                              `${index}-${selectedMove?.id ?? noneMoveId}`,
+                            );
+                          }}
+                          type="button"
                         >
                           {frameData.advantage}
-                        </div>
+                        </button>
                       </Tooltip>
                     ) : null}
                     <div className="ml-auto flex h-10 w-[5.75rem] shrink-0 items-center justify-end gap-1">
@@ -3045,64 +3330,69 @@ export default function Home() {
           </div>
         </div>
 
-        <aside className="rounded-lg border border-white/10 bg-neutral-950/55 p-5 shadow-2xl shadow-black/30">
-          <h2 className="text-xl font-bold text-white">Damage Result</h2>
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-lg bg-red-500 px-4 py-4 text-white">
-              <div className="text-sm font-semibold opacity-80">
-                Total Damage
-              </div>
-              <div className="mt-1 text-4xl font-black">
-                {result.totalDamage}
-              </div>
-            </div>
-            <div className="rounded-lg border border-white/10 bg-white/[0.04] px-4 py-4">
-              <div className="text-sm font-semibold text-stone-400">
-                Remaining Opponent Health
-              </div>
-              <div className="mt-1 text-4xl font-black text-white">
-                {result.remainingHealth}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-5 overflow-hidden rounded-lg border border-white/10">
-            <div className="grid grid-cols-[minmax(0,1fr)_5rem_5rem] bg-white/[0.06] px-3 py-2 text-xs font-bold uppercase tracking-[0.16em] text-stone-400">
-              <span>Hit ({result.hits.length})</span>
-              <span className="text-right">Scaling</span>
-              <span className="text-right">Damage</span>
-            </div>
-            <div>
-              {damageRows.map((row) => (
-                <div
-                  className="grid grid-cols-[minmax(0,1fr)_5rem_5rem] gap-2 border-t border-white/10 px-3 py-3 text-sm"
-                  key={row.key}
-                >
-                  <div className="min-w-0">
-                    <div className="break-words font-semibold text-white">
-                      {row.moveName}
-                      <span className="ml-2 whitespace-nowrap text-xs font-bold text-stone-500">
-                        {row.hitLabel}
-                      </span>
-                    </div>
-                    <div className="mt-1 text-xs text-stone-500">
-                      Base {row.baseDamageLabel} / Total {row.runningTotal}
-                      {row.damageBonus > 1
-                        ? ` / Bonus ${formatScaling(row.damageBonus)}`
-                        : ""}
-                    </div>
-                  </div>
-                  <div className="whitespace-nowrap text-right font-semibold text-stone-300">
-                    {row.scalingLabel}
-                  </div>
-                  <div className="whitespace-nowrap text-right font-black text-red-200">
-                    {row.scaledDamage}
-                  </div>
+        <div className="space-y-5">
+          <aside className="rounded-lg border border-white/10 bg-neutral-950/55 p-5 shadow-2xl shadow-black/30">
+            <h2 className="text-xl font-bold text-white">Damage Result</h2>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <div className="rounded-lg bg-red-500 px-4 py-4 text-white">
+                <div className="text-sm font-semibold opacity-80">
+                  Total Damage
                 </div>
-              ))}
+                <div className="mt-1 text-4xl font-black">
+                  {result.totalDamage}
+                </div>
+              </div>
+              <div className="rounded-lg border border-white/10 bg-white/[0.04] px-4 py-4">
+                <div className="text-sm font-semibold text-stone-400">
+                  Remaining Opponent Health
+                </div>
+                <div className="mt-1 text-4xl font-black text-white">
+                  {result.remainingHealth}
+                </div>
+              </div>
             </div>
-          </div>
-        </aside>
+
+            <div className="mt-5 overflow-hidden rounded-lg border border-white/10">
+              <div className="grid grid-cols-[minmax(0,1fr)_5rem_5rem] bg-white/[0.06] px-3 py-2 text-xs font-bold uppercase tracking-[0.16em] text-stone-400">
+                <span>Hit ({result.hits.length})</span>
+                <span className="text-right">Scaling</span>
+                <span className="text-right">Damage</span>
+              </div>
+              <div>
+                {damageRows.map((row) => (
+                  <div
+                    className="grid grid-cols-[minmax(0,1fr)_5rem_5rem] gap-2 border-t border-white/10 px-3 py-3 text-sm"
+                    key={row.key}
+                  >
+                    <div className="min-w-0">
+                      <div className="break-words font-semibold text-white">
+                        {row.moveName}
+                        <span className="ml-2 whitespace-nowrap text-xs font-bold text-stone-500">
+                          {row.hitLabel}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-xs text-stone-500">
+                        Base {row.baseDamageLabel} / Total {row.runningTotal}
+                        {row.damageBonus > 1
+                          ? ` / Bonus ${formatScaling(row.damageBonus)}`
+                          : ""}
+                      </div>
+                    </div>
+                    <div className="whitespace-nowrap text-right font-semibold text-stone-300">
+                      {row.scalingLabel}
+                    </div>
+                    <div className="whitespace-nowrap text-right font-black text-red-200">
+                      {row.scaledDamage}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </aside>
+          {showDeveloperModeControls && developerMode ? (
+            <JuggleDeveloperPanel reports={developerReports} />
+          ) : null}
+        </div>
       </section>
     </main>
   );

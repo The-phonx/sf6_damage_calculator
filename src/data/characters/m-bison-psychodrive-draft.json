@@ -1,0 +1,258 @@
+{
+  "status": "research-draft",
+  "character": "M. Bison",
+  "characterKey": "dictator",
+  "source": {
+    "repository": "https://github.com/PsychoDrive-Dictator/psychodrive",
+    "commit": "103e21685f6c45457939c39eec795b32736f0a17",
+    "readmeNote": "PsychoDrive says it uses MMDK dumps for SF6 simulation/labbing.",
+    "licenseNote": "No LICENSE or COPYING file was found in the cloned repository. Treat this file as a local research aid, not production redistributable data, until permission/licensing is clarified.",
+    "files": {
+      "moves": "data/chars/dictator/dictator43_moves.json",
+      "names": "data/chars/dictator/dictator43_names.json",
+      "hit": "data/chars/dictator/dictator42_hit.json"
+    }
+  },
+  "fieldMap": {
+    "DmgValue": "Base damage for this hit entry.",
+    "HitStun": "Raw hitstun field from the dump.",
+    "ComboAdd": "Combo counter/scaling counter increment field.",
+    "Juggle1st": "Juggle Start / JS: juggle count applied when this hit starts a juggle.",
+    "JuggleAdd": "Juggle Increase / JI: juggle count added after this hit in an existing juggle.",
+    "JuggleLimit": "Juggle Limit / JL: max juggle count this hit can connect against.",
+    "MoveType": "Raw hit movement/result type. Needs decoding before using as KD/LJS truth.",
+    "DmgType": "Raw damage type. Needs decoding before using as hit-state truth."
+  },
+  "notes": [
+    "This is a hand-picked subset of directly resolvable M. Bison special/super hit data from PsychoDrive dumps.",
+    "Normal attacks expose AttackDataListIndex values in dictator43_moves.json, but those normal hit IDs were not present in the available dictator *_hit.json files. Keep them unresolved until the shared/default hit table is identified.",
+    "Repeated active frames with the same hitDataId are collapsed into one hit reference per move section."
+  ],
+  "unresolvedNormalHitDataRefs": [
+    {
+      "moveId": "5lp",
+      "notation": "5LP",
+      "internalKey": "ATK_5LP",
+      "hitDataIds": [19]
+    },
+    {
+      "moveId": "5mp",
+      "notation": "5MP",
+      "internalKey": "ATK_5MP",
+      "hitDataIds": [21]
+    },
+    {
+      "moveId": "5hp",
+      "notation": "5HP",
+      "internalKey": "ATK_5HP",
+      "hitDataIds": [23, 24]
+    },
+    {
+      "moveId": "2hk",
+      "notation": "2HK",
+      "internalKey": "ATK_2HK",
+      "hitDataIds": [42]
+    },
+    {
+      "moveId": "6hp",
+      "notation": "6HP",
+      "internalKey": "ATK_6HP",
+      "hitDataIds": [62]
+    },
+    {
+      "moveId": "3hk",
+      "notation": "3HK",
+      "internalKey": "ATK_3HK",
+      "hitDataIds": [68]
+    },
+    {
+      "moveId": "tc-shadow-hammer",
+      "notation": "5MP > 6HP",
+      "internalKey": "ATK_5MPTC_K",
+      "hitDataIds": [78]
+    }
+  ],
+  "moves": [
+    {
+      "moveId": "236lk",
+      "notation": "236LK",
+      "internalKey": "SPA_DOUBLE_KNEEPRESS_L",
+      "hitRefs": [
+        { "hitDataId": 100, "startFrame": 12, "endFrame": 14, "hitId": 0 },
+        { "hitDataId": 101, "startFrame": 15, "endFrame": 17, "hitId": 1 }
+      ],
+      "hitData": [
+        { "hitDataId": 100, "DmgValue": 300, "HitStun": 20, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 0, "JuggleLimit": 10, "MoveTime": 20, "DownTime": 1, "MoveType": 0, "DmgType": 3 },
+        { "hitDataId": 101, "DmgValue": 500, "HitStun": 24, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 10, "MoveTime": 24, "DownTime": 1, "MoveType": 0, "DmgType": 3 }
+      ]
+    },
+    {
+      "moveId": "236mk",
+      "notation": "236MK",
+      "internalKey": "SPA_DOUBLE_KNEEPRESS_MH",
+      "hitRefs": [
+        { "hitDataId": 102, "startFrame": 16, "endFrame": 18, "hitId": 0 },
+        { "hitDataId": 103, "startFrame": 19, "endFrame": 21, "hitId": 1 }
+      ],
+      "hitData": [
+        { "hitDataId": 102, "DmgValue": 300, "HitStun": 20, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 0, "JuggleLimit": 10, "MoveTime": 20, "DownTime": 1, "MoveType": 0, "DmgType": 3 },
+        { "hitDataId": 103, "DmgValue": 600, "HitStun": 25, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 10, "MoveTime": 25, "DownTime": 1, "MoveType": 0, "DmgType": 3 }
+      ]
+    },
+    {
+      "moveId": "236hk",
+      "notation": "236HK",
+      "internalKey": "SPA_DOUBLE_KNEEPRESS_MH(2)",
+      "hitRefs": [
+        { "hitDataId": 104, "startFrame": 21, "endFrame": 23, "hitId": 0 },
+        { "hitDataId": 105, "startFrame": 24, "endFrame": 26, "hitId": 1 }
+      ],
+      "hitData": [
+        { "hitDataId": 104, "DmgValue": 500, "HitStun": 20, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 0, "JuggleLimit": 10, "MoveTime": 20, "DownTime": 1, "MoveType": 0, "DmgType": 3 },
+        { "hitDataId": 105, "DmgValue": 700, "HitStun": 25, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 10, "MoveTime": 25, "DownTime": 1, "MoveType": 0, "DmgType": 3 }
+      ]
+    },
+    {
+      "moveId": "236kk",
+      "notation": "236KK",
+      "internalKey": "SPA_DOUBLE_KNEEPRESS_EX",
+      "hitRefs": [
+        { "hitDataId": 106, "startFrame": 16, "endFrame": 18, "hitId": -1 },
+        { "hitDataId": 107, "startFrame": 19, "endFrame": 21, "hitId": 0 },
+        { "hitDataId": 108, "startFrame": 38, "endFrame": 41, "hitId": 1 }
+      ],
+      "hitData": [
+        { "hitDataId": 106, "DmgValue": 250, "HitStun": 20, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 0, "JuggleLimit": 2, "MoveTime": 20, "DownTime": 1, "MoveType": 0, "DmgType": 3 },
+        { "hitDataId": 107, "DmgValue": 250, "HitStun": 30, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 0, "JuggleLimit": 2, "MoveTime": 30, "DownTime": 1, "MoveType": 0, "DmgType": 3 },
+        { "hitDataId": 108, "DmgValue": 300, "HitStun": 50, "ComboAdd": 1, "Juggle1st": 3, "JuggleAdd": 2, "JuggleLimit": 2, "MoveTime": 50, "DownTime": 1, "MoveType": 17, "DmgType": 15 }
+      ]
+    },
+    {
+      "moveId": "214lp",
+      "notation": "214LP",
+      "internalKey": "SPA_BACKFIST_COMBO_L_1P",
+      "hitRefs": [
+        { "hitDataId": 126, "startFrame": 12, "endFrame": 14, "hitId": 0 },
+        { "hitDataId": 127, "startFrame": 24, "endFrame": 29, "hitId": 1 }
+      ],
+      "hitData": [
+        { "hitDataId": 126, "DmgValue": 300, "HitStun": 25, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 0, "JuggleLimit": 10, "MoveTime": 25, "DownTime": 1, "MoveType": 72, "DmgType": 3 },
+        { "hitDataId": 127, "DmgValue": 400, "HitStun": 15, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 10, "MoveTime": 15, "DownTime": 1, "MoveType": 13, "DmgType": 11 }
+      ]
+    },
+    {
+      "moveId": "214mp",
+      "notation": "214MP",
+      "internalKey": "SPA_BACKFIST_COMBO_M_1P",
+      "hitRefs": [
+        { "hitDataId": 128, "startFrame": 16, "endFrame": 18, "hitId": 0 },
+        { "hitDataId": 129, "startFrame": 28, "endFrame": 33, "hitId": 1 }
+      ],
+      "hitData": [
+        { "hitDataId": 128, "DmgValue": 300, "HitStun": 25, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 0, "JuggleLimit": 10, "MoveTime": 25, "DownTime": 1, "MoveType": 72, "DmgType": 3 },
+        { "hitDataId": 129, "DmgValue": 500, "HitStun": 15, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 10, "MoveTime": 15, "DownTime": 1, "MoveType": 13, "DmgType": 11 }
+      ]
+    },
+    {
+      "moveId": "214hp",
+      "notation": "214HP",
+      "internalKey": "SPA_BACKFIST_COMBO_H_1P",
+      "hitRefs": [
+        { "hitDataId": 130, "startFrame": 21, "endFrame": 24, "hitId": 0 },
+        { "hitDataId": 131, "startFrame": 34, "endFrame": 39, "hitId": 1 }
+      ],
+      "hitData": [
+        { "hitDataId": 130, "DmgValue": 300, "HitStun": 25, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 0, "JuggleLimit": 10, "MoveTime": 25, "DownTime": 1, "MoveType": 72, "DmgType": 3 },
+        { "hitDataId": 131, "DmgValue": 600, "HitStun": 16, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 10, "MoveTime": 16, "DownTime": 10, "MoveType": 13, "DmgType": 11 }
+      ]
+    },
+    {
+      "moveId": "46lp",
+      "notation": "[4]6LP",
+      "internalKey": "SPA_PSYCHO_CRUSHER_START",
+      "hitData": [
+        { "hitDataId": 152, "DmgValue": 1200, "HitStun": 22, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 10, "MoveTime": 22, "DownTime": 7, "MoveType": 13, "DmgType": 11 }
+      ]
+    },
+    {
+      "moveId": "46mp",
+      "notation": "[4]6MP",
+      "internalKey": "SPA_PSYCHO_CRUSHER_START(3)",
+      "hitData": [
+        { "hitDataId": 155, "DmgValue": 1400, "HitStun": 22, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 10, "MoveTime": 22, "DownTime": 7, "MoveType": 13, "DmgType": 11 }
+      ]
+    },
+    {
+      "moveId": "46hp",
+      "notation": "[4]6HP",
+      "internalKey": "SPA_PSYCHO_CRUSHER_START(6)",
+      "hitData": [
+        { "hitDataId": 158, "DmgValue": 1600, "HitStun": 25, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 10, "MoveTime": 25, "DownTime": 4, "MoveType": 13, "DmgType": 11 }
+      ]
+    },
+    {
+      "moveId": "46pp",
+      "notation": "[4]6PP",
+      "internalKey": "SPA_PSYCHO_CRUSHER_EX_START",
+      "hitData": [
+        { "hitDataId": 166, "DmgValue": 400, "HitStun": 22, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 10, "MoveTime": 22, "DownTime": 1, "MoveType": 0, "DmgType": 3 },
+        { "hitDataId": 167, "DmgValue": 400, "HitStun": 22, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 10, "MoveTime": 22, "DownTime": 1, "MoveType": 0, "DmgType": 3 }
+      ],
+      "notes": "The project currently models [4]6PP as 400 + 400 + 500. PsychoDrive exposes start hit entries 166/167 here; the final or follow-up hit likely needs loop/end/proj mapping before this move is complete."
+    },
+    {
+      "moveId": "head-press",
+      "notation": "Head Press",
+      "internalKey": "SPA_HEADPRESS_K",
+      "hitData": [
+        { "hitDataId": 180, "DmgValue": 800, "HitStun": 28, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 15, "MoveTime": 28, "DownTime": 1, "MoveType": 71, "DmgType": 3 }
+      ]
+    },
+    {
+      "moveId": "od-head-press",
+      "notation": "OD Head Press",
+      "internalKeys": ["SPA_HEADPRESS_P_OD_Loop", "SPA_HEADPRESS_P_OD_HIT", "SPA_HEADPRESS_P_OD_TUIKA"],
+      "hitData": [
+        { "hitDataId": 201, "DmgValue": 700, "HitStun": 20, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 15, "MoveTime": 20, "DownTime": 1, "MoveType": 13, "DmgType": 11 },
+        { "hitDataId": 202, "DmgValue": 700, "HitStun": 15, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 15, "MoveTime": 15, "DownTime": 1, "MoveType": 13, "DmgType": 11 },
+        { "hitDataId": 204, "DmgValue": 700, "HitStun": 20, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 15, "MoveTime": 20, "DownTime": 1, "MoveType": 13, "DmgType": 11 }
+      ],
+      "notes": "The current project uses 400 + 1600 for OD Head Press. PsychoDrive's OD Head Press path has multiple 700-damage internal entries; keep this unresolved until the correct branch/hit sequence is decoded."
+    },
+    {
+      "moveId": "sa1",
+      "notation": "236236K",
+      "internalKey": "SAA_KNEEPRESS_NIGHTMARE_HIT",
+      "hitData": [
+        { "hitDataId": 219, "DmgValue": 300, "HitStun": 30, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 0, "JuggleLimit": 99, "MoveTime": 30, "DownTime": 1, "MoveType": 0, "DmgType": 3 },
+        { "hitDataId": 220, "DmgValue": 300, "HitStun": 50, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 0, "JuggleLimit": 99, "MoveTime": 50, "DownTime": 1, "MoveType": 0, "DmgType": 3 },
+        { "hitDataId": 221, "DmgValue": 300, "HitStun": 30, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 0, "JuggleLimit": 99, "MoveTime": 30, "DownTime": 1, "MoveType": 0, "DmgType": 3 },
+        { "hitDataId": 222, "DmgValue": 600, "HitStun": 20, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 0, "JuggleLimit": 99, "MoveTime": 20, "DownTime": 10, "MoveType": 13, "DmgType": 11 },
+        { "hitDataId": 227, "DmgValue": 600, "HitStun": 15, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 99, "JuggleLimit": 99, "MoveTime": 15, "DownTime": 20, "MoveType": 13, "DmgType": 11 }
+      ]
+    },
+    {
+      "moveId": "sa2",
+      "notation": "214214K",
+      "internalKeys": ["SAA2_START", "SAA2"],
+      "hitData": [
+        { "hitDataId": 230, "DmgValue": 500, "HitStun": 45, "ComboAdd": 1, "Juggle1st": 0, "JuggleAdd": 0, "JuggleLimit": 99, "MoveTime": 45, "DownTime": 1, "MoveType": 17, "DmgType": 15 },
+        { "hitDataId": 231, "DmgValue": 800, "HitStun": 60, "ComboAdd": 1, "Juggle1st": 0, "JuggleAdd": 0, "JuggleLimit": 99, "MoveTime": 60, "DownTime": 1, "MoveType": 0, "DmgType": 3 },
+        { "hitDataId": 232, "DmgValue": 1700, "HitStun": 45, "ComboAdd": 1, "Juggle1st": 0, "JuggleAdd": 0, "JuggleLimit": 99, "MoveTime": 45, "DownTime": 1, "MoveType": 3, "DmgType": 23 }
+      ]
+    },
+    {
+      "moveId": "sa3",
+      "notation": "236236P",
+      "internalKeys": ["SAA_START", "SAA_HIT"],
+      "hitData": [
+        { "hitDataId": 238, "DmgValue": 500, "HitStun": 10, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 99, "MoveTime": 10, "DownTime": 0, "MoveType": 0, "DmgType": 3 },
+        { "hitDataId": 239, "DmgValue": 500, "HitStun": 10, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 99, "MoveTime": 10, "DownTime": 0, "MoveType": 32, "DmgType": 26 },
+        { "hitDataId": 240, "DmgValue": 800, "HitStun": 10, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 99, "MoveTime": 10, "DownTime": 0, "MoveType": 32, "DmgType": 26 },
+        { "hitDataId": 241, "DmgValue": 100, "HitStun": 10, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 99, "MoveTime": 10, "DownTime": 0, "MoveType": 32, "DmgType": 26 },
+        { "hitDataId": 242, "DmgValue": 1500, "HitStun": 10, "ComboAdd": 1, "Juggle1st": 1, "JuggleAdd": 1, "JuggleLimit": 99, "MoveTime": 10, "DownTime": 0, "MoveType": 32, "DmgType": 26 }
+      ],
+      "notes": "SA3 has repeated 241 entries in the internal script. This draft stores unique hit data IDs only."
+    }
+  ]
+}
