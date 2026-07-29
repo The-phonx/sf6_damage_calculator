@@ -1,0 +1,311 @@
+{
+  "characterId": "m-bison",
+  "status": "draft",
+  "notes": [
+    "Qualitative juggle-state extraction for the moves currently represented in m-bison.json.",
+    "Exact per-hit JS/JI/JL values were not found in SuperCombo, Ultimate Frame Data, or Capcom frame data pages during this pass.",
+    "Do not wire this file into calculation logic until each entry is reviewed."
+  ],
+  "sources": [
+    {
+      "name": "Ultimate Frame Data - M. Bison",
+      "url": "https://ultimateframedata.com/sf6/mbison"
+    },
+    {
+      "name": "SuperCombo Wiki - M. Bison",
+      "url": "https://wiki.supercombo.gg/w/Street_Fighter_6/M.Bison"
+    },
+    {
+      "name": "Local SuperCombo export",
+      "path": "C:/Users/phonx/Desktop/Street Fighter 6_M.Bison - SuperCombo Wiki.html"
+    }
+  ],
+  "globalRules": {
+    "freeJuggle": "JC0. Any attack that can hit an airborne opponent can work, subject to spacing and timing.",
+    "limitedJuggle": "JC1+. Only attacks with enough juggle potential can work.",
+    "driveRushNormal": {
+      "juggleStart": 0,
+      "juggleIncrease": 0,
+      "juggleLimitBonus": 3,
+      "source": "SuperCombo general juggle rules"
+    }
+  },
+  "moves": {
+    "5hp": {
+      "canHitLimitedJuggle": true,
+      "resultOnAirHit": "knockdown",
+      "confidence": "medium",
+      "evidence": [
+        "UFD: Limited juggle potential.",
+        "Current app already treats this move as LJS-compatible and KD-ending in LJS."
+      ]
+    },
+    "5hk": {
+      "canHitLimitedJuggle": true,
+      "resultOnAirHit": "limitedJuggle",
+      "punishCounterState": "crumple",
+      "confidence": "medium",
+      "evidence": [
+        "UFD: Limited juggle potential.",
+        "SuperCombo notes a higher launch on Punish Counter.",
+        "Current app has special 5HK Punish Counter crumple handling."
+      ]
+    },
+    "2hk": {
+      "canHitLimitedJuggle": true,
+      "resultOnGroundHit": "knockdown",
+      "resultOnAirHit": "knockdown",
+      "confidence": "high",
+      "evidence": [
+        "UFD: Limited juggle potential; Knockdown on hit.",
+        "Current app treats this as LJS-compatible and KD-ending."
+      ]
+    },
+    "6hp": {
+      "canHitLimitedJuggle": true,
+      "resultOnAirHit": "limitedJuggleOtgBounce",
+      "confidence": "high",
+      "evidence": [
+        "UFD: Limited juggle potential; ground bounces into a limited juggle state on airborne opponents.",
+        "SuperCombo: Slams airborne opponents down into limited juggle OTG state."
+      ]
+    },
+    "3hk": {
+      "canHitLimitedJuggle": true,
+      "resultOnGroundHit": "knockdown",
+      "resultOnAirHit": "knockdown",
+      "confidence": "high",
+      "evidence": [
+        "UFD: Limited juggle potential; Knockdown on hit.",
+        "SuperCombo: Has juggle potential; not a Hard Knockdown when juggled into."
+      ]
+    },
+    "tc-shadow-hammer": {
+      "canHitLimitedJuggle": true,
+      "resultOnAirHit": "limitedJuggleOtgBounce",
+      "confidence": "medium",
+      "evidence": [
+        "The second hit is Bison's 6HP follow-up.",
+        "SuperCombo: This follow-up acts like 6HP and can be used in juggle routes for a ground bounce."
+      ]
+    },
+    "tc-shadow-spear": {
+      "canHitLimitedJuggle": true,
+      "resultOnAirHit": "knockdown",
+      "confidence": "medium",
+      "evidence": [
+        "The second hit is Bison's 2HK follow-up.",
+        "2HK has limited juggle potential and ends in KD."
+      ]
+    },
+    "tc-hell-attack": {
+      "canHitLimitedJuggle": true,
+      "resultOnAirHit": "limitedJuggle",
+      "confidence": "medium",
+      "evidence": [
+        "SuperCombo: Keeps airborne opponents in a limited juggle state after j.MP."
+      ]
+    },
+    "jmp": {
+      "canHitLimitedJuggle": true,
+      "resultOnAirHit": "limitedJuggle",
+      "confidence": "medium",
+      "evidence": [
+        "SuperCombo: j.MP puts airborne opponents into limited juggle state and can route into Hell Attack."
+      ]
+    },
+    "46lp": {
+      "resultOnGroundHit": "knockdown",
+      "mineVariantResult": "limitedJuggle",
+      "confidence": "medium",
+      "evidence": [
+        "UFD: Knockdown on normal hit; Psycho Mine data in parentheses.",
+        "SuperCombo mine-enhanced Crusher entries put opponent into limited juggle state."
+      ]
+    },
+    "46mp": {
+      "resultOnGroundHit": "knockdown",
+      "mineVariantResult": "limitedJuggle",
+      "confidence": "medium",
+      "evidence": [
+        "UFD: Knockdown on normal hit; Psycho Mine data in parentheses.",
+        "SuperCombo mine-enhanced Crusher entries put opponent into limited juggle state."
+      ]
+    },
+    "46hp": {
+      "resultOnGroundHit": "knockdown",
+      "mineVariantResult": "limitedJuggle",
+      "confidence": "medium",
+      "evidence": [
+        "UFD: Knockdown on normal hit; Psycho Mine data in parentheses.",
+        "SuperCombo: HP Crusher with mine gives higher launch and follow-up juggle routes."
+      ]
+    },
+    "46pp": {
+      "resultOnGroundHit": "knockdown",
+      "mineVariantResult": "limitedJuggleOtgBounce",
+      "confidence": "high",
+      "evidence": [
+        "UFD: Normal hit is knockdown; mine variant shows Limited Juggle/OTG.",
+        "SuperCombo: Mine-enhanced OD Crusher ends with a ground bounce and allows follow-up juggles."
+      ]
+    },
+    "236lk": {
+      "canHitLimitedJuggle": true,
+      "resultOnAirHit": "knockdown",
+      "confidence": "low",
+      "evidence": [
+        "Current app treats meterless Double Knee Press as LJS-compatible and KD-ending when used in LJS.",
+        "UFD does not explicitly mark meterless Double Knee Press with limited juggle notes."
+      ]
+    },
+    "236mk": {
+      "canHitLimitedJuggle": true,
+      "resultOnAirHit": "knockdown",
+      "confidence": "low",
+      "evidence": [
+        "Current app treats meterless Double Knee Press as LJS-compatible and KD-ending when used in LJS.",
+        "UFD does not explicitly mark meterless Double Knee Press with limited juggle notes."
+      ]
+    },
+    "236hk": {
+      "canHitLimitedJuggle": true,
+      "resultOnAirHit": "knockdown",
+      "confidence": "low",
+      "evidence": [
+        "Current app treats meterless Double Knee Press as LJS-compatible and KD-ending when used in LJS.",
+        "UFD does not explicitly mark meterless Double Knee Press with limited juggle notes."
+      ]
+    },
+    "236kk": {
+      "resultOnHit": "limitedJuggle",
+      "resultOnAirHit": "limitedJuggle",
+      "confidence": "high",
+      "evidence": [
+        "UFD: Limited juggle state on hit.",
+        "SuperCombo: 3rd hit puts opponent into limited juggle state."
+      ]
+    },
+    "214lp": {
+      "resultOnGroundHit": "knockdown",
+      "resultOnAirHit": "limitedJuggleOtg",
+      "confidence": "medium",
+      "evidence": [
+        "UFD: Knockdown on hit.",
+        "SuperCombo: Backfist Combo puts airborne opponents into limited juggle OTG state."
+      ]
+    },
+    "214mp": {
+      "resultOnGroundHit": "knockdown",
+      "resultOnAirHit": "limitedJuggleOtg",
+      "confidence": "medium",
+      "evidence": [
+        "UFD: Knockdown on hit.",
+        "SuperCombo: Backfist Combo puts airborne opponents into limited juggle OTG state."
+      ]
+    },
+    "214hp": {
+      "resultOnGroundHit": "knockdown",
+      "resultOnAirHit": "limitedJuggleOtg",
+      "confidence": "medium",
+      "evidence": [
+        "UFD: Knockdown on hit.",
+        "SuperCombo: Backfist Combo puts airborne opponents into limited juggle OTG state."
+      ]
+    },
+    "214pp": {
+      "resultOnGroundHit": "knockdown",
+      "resultOnAirHit": "limitedJuggleOtgBounce",
+      "confidence": "medium",
+      "evidence": [
+        "UFD: Knockdown on hit.",
+        "SuperCombo mine-enhanced OD Backfist entry mentions limited juggle OTG bounce and follow-up juggles."
+      ]
+    },
+    "head-press": {
+      "resultOnAirHit": "limitedJuggleOtgIntoHardKnockdown",
+      "forcedKnockdownUntilLanding": true,
+      "confidence": "high",
+      "evidence": [
+        "SuperCombo: Puts airborne opponents into limited juggle OTG state, followed by HKD."
+      ]
+    },
+    "od-head-press": {
+      "resultOnAirHit": "limitedJuggleOtg",
+      "forcedKnockdownUntilLanding": true,
+      "confidence": "high",
+      "evidence": [
+        "SuperCombo: Puts airborne opponents into limited juggle OTG state.",
+        "SuperCombo: Airborne hit allows a follow-up juggle from the ground bounce."
+      ]
+    },
+    "skull-diver": {
+      "resultOnAirHit": "limitedJuggle",
+      "forcedKnockdownUntilLanding": true,
+      "confidence": "high",
+      "evidence": [
+        "SuperCombo: Puts airborne opponents into limited juggle state."
+      ]
+    },
+    "devil-reverse": {
+      "resultOnHit": "limitedJuggle",
+      "forcedKnockdownUntilLanding": true,
+      "confidence": "high",
+      "evidence": [
+        "SuperCombo: Puts opponents into limited juggle state; Forced Knockdown state until landing."
+      ]
+    },
+    "od-devil-reverse": {
+      "resultOnHit": "limitedJuggle",
+      "forcedKnockdownUntilLanding": true,
+      "confidence": "high",
+      "evidence": [
+        "SuperCombo: Puts opponents into limited juggle state; Forced Knockdown state until landing.",
+        "SuperCombo: Mine variant follow-ups possible in the corner."
+      ]
+    },
+    "psycho-mine": {
+      "timerDetonationResult": "freeJuggle",
+      "specialDetonationResult": "limitedJuggle",
+      "confidence": "medium",
+      "evidence": [
+        "UFD: Expired timer detonation creates a free juggle state.",
+        "SuperCombo: Mine-enhanced special move entries often put opponent into limited juggle state."
+      ]
+    },
+    "sa1": {
+      "resultOnHit": "knockdown",
+      "canHitLimitedJuggle": true,
+      "confidence": "low",
+      "evidence": [
+        "UFD: Knockdown on hit.",
+        "Current app allows supers during LJS; exact JL not sourced."
+      ]
+    },
+    "sa2": {
+      "resultOnHit": "knockdown",
+      "canHitLimitedJuggle": true,
+      "confidence": "low",
+      "evidence": [
+        "UFD: Knockdown on hit.",
+        "Current app allows supers during LJS; exact JL not sourced."
+      ]
+    },
+    "sa3": {
+      "resultOnHit": "knockdown",
+      "canHitLimitedJuggle": true,
+      "confidence": "low",
+      "evidence": [
+        "UFD: Knockdown on hit.",
+        "Current app allows supers during LJS; exact JL not sourced."
+      ]
+    }
+  },
+  "needsVerification": [
+    "Exact JS/JI/JL values per hit.",
+    "Whether meterless Double Knee Press truly has enough juggle potential in all current app cases.",
+    "Whether regular Backfist Combo should always create limited juggle OTG on airborne hit, or only in specific juggle routes/heights.",
+    "How Psycho Mine special detonation should differ from timer detonation.",
+    "Whether SA1/SA2/SA3 should be represented with explicit juggle limit values instead of a generic canHitLimitedJuggle flag."
+  ]
+}

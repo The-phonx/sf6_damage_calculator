@@ -41,6 +41,7 @@ export interface MoveData {
   punishCounterHitAdvantage?: number;
   hitstun?: number;
   knockdown?: boolean;
+  terminalKnockdown?: boolean;
   canComboInLimitedJuggleState?: boolean;
   entersLimitedJuggleState?: boolean;
   endsLimitedJuggleStateInKnockdown?: boolean;

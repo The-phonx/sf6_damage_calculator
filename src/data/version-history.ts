@@ -1,12 +1,14 @@
-export const appVersionLabel = "v0.2.3 Move list completion";
+export const appVersionLabel = "v0.2.3 Juggle limit system updates";
 
 export const versionHistory = [
   {
     version: "v0.2.3",
-    title: "Move list completion",
+    title: "Juggle limit system updates",
     changes: [
-      "Completed Bison's move list. Added Drive Impact.",
-      "Added version history. Bug fixes.",
+      "Updated juggle limit check for airborne combo validation.",
+      "Added current JC and JL information to hover notes.",
+      "Added Version history.",
+      "Bug fixes.",
     ],
   },
   {
